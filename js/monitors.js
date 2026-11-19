@@ -228,7 +228,7 @@
   const pTc = h('span', { class: 'tc tc-main editable', title: 'Cliquer pour saisir un timecode' }, '00:00:00:00');
   const pDur = h('span', { class: 'tc tc-dur', title: 'Durée de la séquence (ou entrée/sortie)' }, '00:00:00:00');
   const pSeqName = h('span', { class: 'mon-title' }, '');
-  const zoomSel = NC.select({ fit: 'Ajuster', 25: '25 %', 50: '50 %', 75: '75 %', 100: '100 %', 150: '150 %', 200: '200 %' }, 'fit', (v) => { P.zoom = v === 'fit' ? 'fit' : +v; layout(); });
+  const zoomSel = NC.select({ fit: 'Adapter', 25: '25 %', 50: '50 %', 75: '75 %', 100: '100 %', 150: '150 %', 200: '200 %' }, 'fit', (v) => { P.zoom = v === 'fit' ? 'fit' : +v; layout(); });
   const resSel = NC.select({ 1: 'Intégrale', 0.5: '1/2', 0.25: '1/4', 0.125: '1/8' }, String(NC.ui.resolution), (v) => { NC.ui.resolution = +v; NC.engine.resize(); layout(); });
   zoomSel.title = 'Niveau de zoom';
   resSel.title = 'Résolution de lecture';
@@ -350,7 +350,9 @@
     const lt = t - c.start;
     const mo = c.motion;
     const [sw, sh, fit] = sourceSize(c);
+    NC.ensureMotion(c);
     const px = NC.val(mo.posX, lt), py = NC.val(mo.posY, lt), s = (NC.val(mo.scale, lt) / 100) * fit;
+    const sX = mo.uniform === false ? (NC.val(mo.scaleW, lt) / 100) * fit : s;
     const rot = (NC.val(mo.rotation, lt) * Math.PI) / 180, ax = NC.val(mo.anchorX, lt), ay = NC.val(mo.anchorY, lt);
     const cos = Math.cos(rot), sin = Math.sin(rot);
     let bx0 = 0, by0 = 0, bx1 = sw, by1 = sh;
@@ -364,7 +366,7 @@
       bx0 = sw / 2 - w / 2; bx1 = sw / 2 + w / 2; by0 = sh / 2 - hh / 2; by1 = sh / 2 + hh / 2;
     }
     const map = (x, y) => {
-      const lx = (x - sw / 2 - ax) * s, ly = (y - sh / 2 - ay) * s;
+      const lx = (x - sw / 2 - ax) * sX, ly = (y - sh / 2 - ay) * s;
       return [px + lx * cos - ly * sin, py + lx * sin + ly * cos];
     };
     return { pts: [map(bx0, by0), map(bx1, by0), map(bx1, by1), map(bx0, by1)], center: [px, py], rot };

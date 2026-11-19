@@ -3,7 +3,7 @@
   'use strict';
   const NC = window.NC;
   const h = NC.h, I = NC.I;
-  const HEADER_W = 150;
+  const HEADER_W = 196;
 
   const TOOLS = [
     { id: 'select', icon: I.select, label: 'Outil Sélection', key: 'v' },
@@ -21,7 +21,7 @@
   ];
   NC.TOOLS = TOOLS;
 
-  const tp = NC.registerPanel('timeline', 'Séquence', { key: 'Maj+3' });
+  const tp = NC.registerPanel('timeline', 'Montage', { key: 'Maj+3' });
   tp.el.classList.add('timeline-panel');
 
   /* ---------- Structure ---------- */
@@ -35,13 +35,15 @@
   const markBtn = h('button', { class: 'tbtn', html: I.marker, title: 'Ajouter un marqueur (M)', onclick: () => NC.ops.addMarker() });
   const kfBtn = h('button', { class: 'tbtn on', html: I.keyframe, title: 'Afficher les images clés (opacité / volume) sur les clips', onclick: () => { NC.ui.showKeyframes = !NC.ui.showKeyframes; kfBtn.classList.toggle('on', NC.ui.showKeyframes); render(); } });
   const setBtn = h('button', { class: 'tbtn', html: I.wrench, title: 'Paramètres d’affichage de la séquence', onclick: (e) => settingsMenu(e) });
+  const nestBtn = h('button', { class: 'tbtn', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h16M12 3v18"/></svg>', title: 'Ajouter un montage à toutes les pistes (Ctrl+Maj+K)', onclick: () => NC.ops.addEdit(true) });
+  const ccBtn = h('button', { class: 'tbtn', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10.5a2 2 0 100 3M16 10.5a2 2 0 100 3"/></svg>', title: 'Nouveau sous-titre (titre en bas de l’image)', onclick: () => NC.newTitleAtPlayhead('Texte du sous-titre', (c) => { Object.assign(c.text, { size: 48, weight: 600, bg: true, bgColor: '#000000', bgOpacity: 55, shadow: false }); c.motion.posY.value = NC.project.settings.height * 0.88; }) });
   const seqName = h('span', { class: 'tl-seqname' }, '');
-  const toolbar = h('div', { class: 'tl-toolbar' }, tcEl, snapBtn, linkBtn, markBtn, kfBtn, setBtn, h('span', { class: 'spacer' }), seqName);
+  const emptyMsg = h('div', { class: 'tl-empty' }, 'Déposer le média ici pour créer une séquence');
 
   const scroll = h('div', { class: 'tl-scroll' });
   const content = h('div', { class: 'tl-content' });
   const rulerRow = h('div', { class: 'tl-ruler-row' });
-  const corner = h('div', { class: 'tl-corner' });
+  const corner = h('div', { class: 'tl-corner' }, tcEl, h('div', { class: 'tl-corner-tools' }, nestBtn, snapBtn, linkBtn, markBtn, setBtn, ccBtn, kfBtn));
   const rulerWrap = h('div', { class: 'tl-ruler-wrap' });
   const ruler = h('canvas', { class: 'tl-ruler' });
   rulerWrap.appendChild(ruler);
@@ -53,16 +55,21 @@
   const inoutEl = h('div', { class: 'tl-inout' });
   content.append(rulerRow, tracksEl, inoutEl, playheadEl, snapLine, marquee);
   scroll.appendChild(content);
+  scroll.appendChild(emptyMsg);
 
+  // barre de défilement / zoom à poignées rondes
   const zoomBar = h('div', { class: 'tl-zoombar' });
-  const zoomRange = h('input', { type: 'range', min: 0, max: 1000, value: 500, class: 'zoom-range', title: 'Zoom de la séquence (= / -)' });
-  zoomBar.append(h('span', { class: 'muted' }, 'Zoom'), zoomRange, h('button', { class: 'tbtn small', title: 'Ajuster à la fenêtre (\\)', onclick: () => NC.zoomFit() }, 'Ajuster'));
+  const zTrack = h('div', { class: 'zb-track' });
+  const zThumb = h('div', { class: 'zb-thumb', title: 'Glisser pour faire défiler • poignées : zoom • double-clic : ajuster' }, h('span', { class: 'zb-h l' }), h('span', { class: 'zb-h r' }));
+  zTrack.appendChild(zThumb);
+  zoomBar.append(h('div', { class: 'zb-pad' }), zTrack);
+  const zoomRange = { value: 0 };
 
   const meters = h('div', { class: 'meters' });
   const meterCanvas = h('canvas', { class: 'meter-canvas' });
   meters.appendChild(meterCanvas);
 
-  const main = h('div', { class: 'tl-main' }, toolbar, scroll, zoomBar);
+  const main = h('div', { class: 'tl-main' }, scroll, zoomBar);
   tp.el.append(toolsEl, main, meters);
 
   /* ---------- Échelle ---------- */
@@ -88,7 +95,40 @@
     NC.setZoom(vw / d, 0);
     scroll.scrollLeft = 0;
   };
-  zoomRange.addEventListener('input', () => NC.setZoom(rangeToPps(+zoomRange.value)));
+  function updZoomBar() {
+    const tw = zTrack.clientWidth;
+    const cw = Math.max(1, content.scrollWidth - HEADER_W), vw = Math.max(1, scroll.clientWidth - HEADER_W);
+    const w = Math.max(30, Math.min(tw, (vw / cw) * tw));
+    const l = (scroll.scrollLeft / Math.max(1, cw - vw)) * (tw - w) || 0;
+    zThumb.style.width = w + 'px';
+    zThumb.style.left = NC.clamp(l, 0, tw - w) + 'px';
+  }
+  NC.on('layout', updZoomBar);
+  scroll.addEventListener('scroll', updZoomBar);
+  zThumb.addEventListener('dblclick', () => NC.zoomFit());
+  zThumb.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    zThumb.setPointerCapture(e.pointerId);
+    const handle = e.target.classList.contains('zb-h') ? (e.target.classList.contains('l') ? 'l' : 'r') : null;
+    const x0 = e.clientX, sl0 = scroll.scrollLeft, pps0 = NC.ui.pps;
+    const tw = zTrack.clientWidth, w0 = zThumb.offsetWidth, vw = scroll.clientWidth - HEADER_W;
+    const cw0 = content.scrollWidth - HEADER_W;
+    const tStart = x2t(sl0), tEnd = x2t(sl0 + vw);
+    const mv = (ev) => {
+      const dx = ev.clientX - x0;
+      if (!handle) { scroll.scrollLeft = sl0 + (dx / Math.max(1, tw - w0)) * (cw0 - vw); return; }
+      const nw = Math.max(20, w0 + (handle === 'r' ? dx : -dx));
+      const span = (tEnd - tStart) * (nw / w0);
+      NC.ui.pps = NC.clamp(vw / Math.max(0.05, span), MIN_PPS, MAX_PPS);
+      render();
+      scroll.scrollLeft = t2x(handle === 'r' ? tStart : Math.max(0, tEnd - vw / NC.ui.pps));
+      drawRuler();
+      updZoomBar();
+    };
+    const up = () => { zThumb.removeEventListener('pointermove', mv); zThumb.removeEventListener('pointerup', up); void pps0; };
+    zThumb.addEventListener('pointermove', mv);
+    zThumb.addEventListener('pointerup', up);
+  });
 
   NC.setTool = function (id) {
     NC.ui.tool = id;
@@ -115,25 +155,29 @@
   }
   function headerFor(track) {
     const isV = track.kind === 'video';
-    const hd = h('div', { class: 'tl-header ' + track.kind + (track.targeted ? ' targeted' : '') });
+    const hd = h('div', { class: 'tl-header ' + track.kind });
+    const idx = NC.project.seq.tracks[track.kind].indexOf(track);
+    const label = (isV ? 'V' : 'A') + (idx + 1);
+    const patched = (isV ? NC.ui.srcPatchV : NC.ui.srcPatchA) === track.id;
     const patch = h('button', {
-      class: 'patch' + ((isV ? NC.ui.srcPatchV : NC.ui.srcPatchA) === track.id ? ' on' : ''),
-      title: 'Ciblage de la source (où vont les montages Insérer/Écraser)',
+      class: 'patch' + (patched ? ' on' : ''),
+      title: 'Ciblage de la source : les montages Insérer / Écraser arrivent sur cette piste',
       onclick: () => { if (isV) NC.ui.srcPatchV = track.id; else NC.ui.srcPatchA = track.id; render(); },
-    }, isV ? 'V' : 'A');
-    const name = h('button', { class: 'tname', title: 'Ciblage de piste (Ctrl+K, flèches haut/bas, Q/W…) — double-clic pour renommer', onclick: () => { track.targeted = !track.targeted; render(); } }, track.name);
+    }, patched ? label : '');
+    const tog = (cls, on, icon, title, fn) => h('button', { class: 'thb ' + cls + (on ? ' on' : ''), html: icon, title, onclick: fn });
+    const lock = tog('lock', track.locked, track.locked ? I.lock : I.unlock, 'Verrouiller la piste', () => NC.edit('Verrouillage de piste', () => (track.locked = !track.locked)));
+    const name = h('button', { class: 'tname' + (track.targeted ? ' on' : ''), title: 'Ciblage de la piste (Ctrl+K, flèches haut/bas, Q/W…) — double-clic pour renommer', onclick: () => { track.targeted = !track.targeted; render(); } }, /^[VA]\d+$/.test(track.name) ? label : track.name);
     name.addEventListener('dblclick', () => NC.prompt('Renommer la piste', 'Nom', track.name, (v) => v && NC.edit('Renommer la piste', () => (track.name = v))));
     const btns = h('div', { class: 'th-btns' });
-    const tog = (cls, on, icon, title, fn) => h('button', { class: 'thb ' + cls + (on ? ' on' : ''), html: icon, title, onclick: fn });
-    btns.appendChild(tog('lock', track.locked, track.locked ? I.lock : I.unlock, 'Verrouiller la piste', () => NC.edit('Verrouillage de piste', () => (track.locked = !track.locked))));
-    btns.appendChild(tog('sync', track.sync, I.sync, 'Verrouillage de la synchronisation (suit les insertions / propagations)', () => NC.edit('Verrouillage de synchro', () => (track.sync = !track.sync))));
+    btns.appendChild(tog('sync', track.sync, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="14" height="12" rx="1"/><path d="M17 10l4-2v8l-4-2M7 10h6M7 14h4"/></svg>', 'Verrouillage de la synchronisation (suit les insertions et propagations)', () => NC.edit('Verrouillage de synchro', () => (track.sync = !track.sync))));
     if (isV) {
       btns.appendChild(tog('eye', !track.hidden, track.hidden ? I.eyeOff : I.eye, 'Activer/désactiver la sortie de la piste', () => NC.edit('Sortie de piste', () => (track.hidden = !track.hidden))));
     } else {
       btns.appendChild(h('button', { class: 'thb txt mute' + (track.muted ? ' on' : ''), title: 'Couper le son de la piste', onclick: () => NC.edit('Muet', () => (track.muted = !track.muted)) }, 'M'));
       btns.appendChild(h('button', { class: 'thb txt solo' + (track.solo ? ' on' : ''), title: 'Solo', onclick: () => NC.edit('Solo', () => (track.solo = !track.solo)) }, 'S'));
     }
-    hd.append(patch, name, btns);
+    hd.append(patch, lock, name, btns);
+    if (!isV && track.height >= 60 && !/^[VA]\d+$/.test(track.name) === false) hd.appendChild(h('span', { class: 'th-sub' }, 'Audio ' + (idx + 1)));
     const rz = h('div', { class: 'th-resize', title: 'Glisser pour redimensionner la piste' });
     rz.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -168,8 +212,9 @@
     const w = Math.max(2, t2x(NC.clipDur(c)));
     const sel = NC.ui.selection.has(c.id);
     const kind = c.gen === 'title' ? 'title' : m ? m.type : 'video';
+    const fromVideo = m && m.type === 'video';
     const el = h('div', {
-      class: 'clip ' + c.type + ' k-' + kind + (sel ? ' selected' : '') + (c.enabled ? '' : ' disabled') + (m && m.offline ? ' offline' : '') + (track.locked ? ' locked' : ''),
+      class: 'clip ' + c.type + ' k-' + kind + (fromVideo ? ' from-video' : '') + (sel ? ' selected' : '') + (c.enabled ? '' : ' disabled') + (m && m.offline ? ' offline' : '') + (track.locked ? ' locked' : ''),
       dataset: { id: c.id },
       style: { left: t2x(c.start) + 'px', width: w + 'px' },
     });
@@ -179,12 +224,13 @@
     }
     if (c.type === 'audio' && m && m.peaks && track.height > 26) el.appendChild(waveCanvas(c, m, w, track.height));
     const badges = [];
-    if (c.effects.length) badges.push(h('span', { class: 'badge fx', title: c.effects.map((f) => NC.EFFECTS[f.type].name).join(', ') }, 'fx'));
     if (c.speed !== 1 || c.reverse) badges.push(h('span', { class: 'badge' }, (c.reverse ? '◀ ' : '') + Math.round(c.speed * 100) + '%'));
     if (c.freeze != null) badges.push(h('span', { class: 'badge' }, 'fixe'));
-    if (c.linkId) badges.push(h('span', { class: 'badge link', title: 'Lié' }, '⛓'));
-    const nm = c.gen === 'title' ? '𝐓 ' + (c.text.text.split('\n')[0] || 'Titre') : c.name;
-    el.appendChild(h('div', { class: 'clip-label' }, ...badges, h('span', { class: 'clip-name' }, nm + (c.linkId && c.type === 'audio' && false ? '' : ''))));
+    const suffix = c.linkId && fromVideo ? (c.type === 'video' ? ' [V]' : ' [A]') : '';
+    const nm = c.gen === 'title' ? (c.text.text.split('\n')[0] || 'Titre') : c.name + suffix;
+    const fx = h('span', { class: 'clip-fx' + (c.effects.length ? ' on' : ''), title: c.effects.length ? c.effects.map((f) => NC.EFFECTS[f.type].name).join(', ') : 'Aucun effet' }, 'fx');
+    const wave = c.type === 'audio' ? h('span', { class: 'clip-wave-ic', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>' }) : null;
+    el.appendChild(h('div', { class: 'clip-label' }, h('span', { class: 'clip-name' }, nm), ...badges, h('span', { class: 'spacer' }), wave, fx));
     if (NC.ui.showKeyframes && track.height >= 34) el.appendChild(rubberBand(c, w, track.height));
     return el;
   }
@@ -197,7 +243,7 @@
     const peaks = m.peaks, perSec = 100;
     const dur = NC.clipDur(c);
     const vol = NC.dbToGain(NC.val(c.audio.volume, 0));
-    x.fillStyle = 'rgba(220,255,240,.65)';
+    x.fillStyle = m.type === 'video' ? '#5fb6f2' : '#93cf62';
     for (let i = 0; i < cw; i++) {
       const t0 = (i / cw) * dur, t1 = ((i + 1) / cw) * dur;
       let s0 = c.reverse ? c.out - t1 * c.speed : c.in + t0 * c.speed;
@@ -295,7 +341,9 @@
       h('div', { class: 'tl-lane empty', style: { width: lw + 'px' } }));
     tracksEl.appendChild(addRow);
     NC.setPanelTitle('timeline', NC.project.settings.name);
-    seqName.textContent = NC.project.settings.name + ' — ' + NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s';
+    seqName.textContent = '';
+    emptyMsg.style.display = s.clips.length ? 'none' : '';
+    requestAnimationFrame(updZoomBar);
     updateInOut();
     updatePlayhead();
     drawRuler();
@@ -326,53 +374,56 @@
   function drawRuler() {
     const dpr = devicePixelRatio || 1;
     const vw = Math.max(10, scroll.clientWidth - HEADER_W);
-    const H = 28;
+    const H = 56;
     if (ruler.width !== Math.round(vw * dpr) || ruler.height !== H * dpr) {
       ruler.width = Math.round(vw * dpr); ruler.height = H * dpr;
       ruler.style.width = vw + 'px'; ruler.style.height = H + 'px';
     }
     const x = ruler.getContext('2d');
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    x.fillStyle = '#1a1c20';
+    x.fillStyle = '#1d1d1d';
     x.fillRect(0, 0, vw, H);
     const sl = scroll.scrollLeft;
     const pps = NC.ui.pps, fps = NC.fps();
-    const steps = [1 / fps, 2 / fps, 5 / fps, 10 / fps, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
-    let major = steps.find((s) => s * pps >= 90) || 3600;
-    const minorDiv = major <= 1 / fps * 10 ? Math.max(1, Math.round(major * fps)) : 5;
+    const steps = [1 / fps, 2 / fps, 5 / fps, 10 / fps, 0.5, 1, 2, 4, 8, 16, 30, 60, 120, 300, 600, 1800, 3600];
+    let major = steps.find((st) => st * pps >= 105) || 3600;
+    const minorDiv = major <= (1 / fps) * 10 ? Math.max(1, Math.round(major * fps)) : 8;
     const minor = major / minorDiv;
     const t0 = Math.floor(x2t(sl) / minor) * minor;
     const t1 = x2t(sl + vw);
-    x.strokeStyle = '#555b64';
-    x.fillStyle = '#9aa3ad';
-    x.font = '10px ui-monospace, monospace';
+    x.strokeStyle = '#6a6a6a';
+    x.fillStyle = '#b8b8b8';
+    x.font = '11px "Segoe UI", system-ui, sans-serif';
     x.beginPath();
     for (let t = t0, i = 0; t <= t1 && i < 5000; t += minor, i++) {
       const px = Math.round(t2x(t) - sl) + 0.5;
       const isMajor = Math.abs(t / major - Math.round(t / major)) < 1e-6;
-      x.moveTo(px, H);
-      x.lineTo(px, isMajor ? H - 12 : H - 5);
-      if (isMajor) x.fillText(NC.tc(t), px + 3, 11);
+      x.moveTo(px, H - 5);
+      x.lineTo(px, isMajor ? H - 17 : H - 10);
+      if (isMajor) x.fillText(NC.tc(t), px - 2, H - 24);
     }
     x.stroke();
     const s = NC.project.seq;
+    // bande jaune : zone contenant des clips
+    const dEnd = NC.seqDuration();
+    if (dEnd > 0) { x.fillStyle = '#e8e23a'; x.fillRect(-sl, H - 4, t2x(dEnd), 3); }
     // entrée / sortie
     if (s.inPoint != null || s.outPoint != null) {
-      const a = t2x(s.inPoint || 0) - sl, b = t2x(s.outPoint != null ? s.outPoint : NC.seqDuration()) - sl;
-      x.fillStyle = 'rgba(45,140,235,.28)';
-      x.fillRect(a, H - 9, b - a, 9);
-      x.fillStyle = '#2d8ceb';
-      if (s.inPoint != null) x.fillRect(a, H - 12, 2, 12);
-      if (s.outPoint != null) x.fillRect(b - 2, H - 12, 2, 12);
+      const a = t2x(s.inPoint || 0) - sl, b = t2x(s.outPoint != null ? s.outPoint : dEnd) - sl;
+      x.fillStyle = 'rgba(255,255,255,.16)';
+      x.fillRect(a, H - 17, b - a, 13);
+      x.fillStyle = '#d0d0d0';
+      if (s.inPoint != null) x.fillRect(a, H - 17, 2, 13);
+      if (s.outPoint != null) x.fillRect(b - 2, H - 17, 2, 13);
     }
     // tête de lecture
     const phx = t2x(NC.ui.playhead) - sl;
     if (phx > -8 && phx < vw + 8) {
       x.fillStyle = '#2d8ceb';
       x.beginPath();
-      x.moveTo(phx - 6, 0); x.lineTo(phx + 6, 0); x.lineTo(phx + 6, 10); x.lineTo(phx, 17); x.lineTo(phx - 6, 10);
+      x.moveTo(phx - 6, H - 18); x.lineTo(phx + 6, H - 18); x.lineTo(phx + 6, H - 9); x.lineTo(phx, H - 4); x.lineTo(phx - 6, H - 9);
       x.closePath(); x.fill();
-      x.fillRect(phx - 0.75, 17, 1.5, H - 17);
+      x.fillRect(phx - 0.75, H - 4, 1.5, 4);
     }
     // marqueurs
     for (const mk of s.markers) {
@@ -380,9 +431,9 @@
       if (px < -10 || px > vw + 10) continue;
       x.fillStyle = mk.color || '#2d8ceb';
       x.beginPath();
-      x.moveTo(px - 5, 13); x.lineTo(px + 5, 13); x.lineTo(px + 5, 20); x.lineTo(px, 25); x.lineTo(px - 5, 20);
+      x.moveTo(px - 5, 4); x.lineTo(px + 5, 4); x.lineTo(px + 5, 11); x.lineTo(px, 16); x.lineTo(px - 5, 11);
       x.closePath(); x.fill();
-      if (mk.name && pps * 2 > 30) { x.fillStyle = '#e6e9ee'; x.fillText(mk.name, px + 8, 22); }
+      if (mk.name && pps * 2 > 30) { x.fillStyle = '#e6e6e6'; x.fillText(mk.name, px + 8, 13); }
     }
   }
   NC.drawRuler = drawRuler;

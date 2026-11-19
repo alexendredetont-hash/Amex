@@ -60,10 +60,12 @@
         let dur = v.duration;
         const finish = () => {
           const target = Math.min(1, (v.duration || 1) * 0.1);
-          v.onseeked = () => {
+          v.onseeked = async () => {
+            v.onseeked = null;
             clearTimeout(to);
             const thumb = makeThumb(v, v.videoWidth, v.videoHeight);
-            res({ duration: v.duration, width: v.videoWidth, height: v.videoHeight, thumb, hasVideo: v.videoWidth > 0 });
+            const fps = await estimateFps(v);
+            res({ duration: v.duration, width: v.videoWidth, height: v.videoHeight, thumb, hasVideo: v.videoWidth > 0, fps });
             v.removeAttribute('src');
             v.load();
           };
@@ -82,6 +84,32 @@
         clearTimeout(to);
         rej(new Error('Format vidéo non pris en charge par ce navigateur'));
       };
+    });
+  }
+  // mesure la cadence réelle en lisant quelques images (requestVideoFrameCallback)
+  function estimateFps(v) {
+    return new Promise((res) => {
+      if (!('requestVideoFrameCallback' in v)) return res(null);
+      const times = [];
+      let done = false;
+      const fin = () => {
+        if (done) return;
+        done = true;
+        try { v.pause(); } catch (e) {}
+        const d = [];
+        for (let i = 1; i < times.length; i++) { const x = times[i] - times[i - 1]; if (x > 0.001) d.push(x); }
+        if (d.length < 3) return res(null);
+        d.sort((a, b) => a - b);
+        const f = 1 / d[0 | (d.length / 3)];
+        const std = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 100, 120];
+        const best = std.reduce((a, b) => (Math.abs(b - f) < Math.abs(a - f) ? b : a));
+        res(Math.abs(best - f) < 1.2 ? best : Math.round(f * 100) / 100);
+      };
+      const cb = (now, meta) => { times.push(meta.mediaTime); if (times.length >= 14) fin(); else v.requestVideoFrameCallback(cb); };
+      v.requestVideoFrameCallback(cb);
+      const p = v.play();
+      if (p && p.catch) p.catch(fin);
+      setTimeout(fin, 1600);
     });
   }
   function probeAudio(url) {
@@ -187,6 +215,7 @@
     if (m.type === 'video') {
       const info = await probeVideo(url);
       Object.assign(m, { duration: info.duration, width: info.width, height: info.height });
+      if (info.fps) m.fps = info.fps;
       m.thumb = info.thumb;
       if (!info.hasVideo) m.type = 'audio';
     } else if (m.type === 'audio') {

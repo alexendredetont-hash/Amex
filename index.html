@@ -13,15 +13,21 @@
     <div class="brand" title="Webcraft"><span class="logo">Wc</span><span class="brand-name">Webcraft</span></div>
     <nav id="menus"></nav>
     <div class="spacer"></div>
+    <span id="save-state" class="saved">●</span>
+  </header>
+  <header id="appbar">
+    <button class="hbtn ghost" id="btn-home" title="Accueil"></button>
     <nav id="modes"></nav>
-    <div class="spacer"></div>
-    <div class="proj-info"><span id="proj-name" title="Renommer le projet">Sans titre</span><span id="save-state" class="saved">●</span></div>
-    <button class="hbtn ws-btn" id="btn-ws" title="Espaces de travail"></button>
-    <button class="hbtn" id="btn-undo" title="Annuler (Ctrl+Z)"></button>
-    <button class="hbtn" id="btn-redo" title="Rétablir (Ctrl+Maj+Z)"></button>
-    <button class="hbtn primary" id="btn-export" title="Exporter (Ctrl+M)"></button>
+    <div class="app-title"><span id="proj-name" title="Renommer le projet">Sans titre</span><span id="proj-mod"></span></div>
+    <div class="app-right">
+      <button class="ws-name" id="btn-ws" title="Espaces de travail"></button>
+      <button class="hbtn ghost" id="btn-undo" title="Annuler (Ctrl+Z)"></button>
+      <button class="hbtn ghost" id="btn-redo" title="Rétablir (Ctrl+Maj+Z)"></button>
+      <button class="hbtn ghost" id="btn-export" title="Exportation rapide (Ctrl+M)"></button>
+    </div>
   </header>
 
+  <section id="mode-page" class="hidden"></section>
   <main id="workspace">
     <section class="frame" id="frameA"><div class="tabs"></div><div class="frame-body"></div></section>
     <div class="splitter sv" data-split="colL" style="grid-area: s1"></div>
@@ -58,6 +64,7 @@
   <script src="js/panels.js"></script>
   <script src="js/color.js"></script>
   <script src="js/export.js"></script>
+  <script src="js/modes.js"></script>
   <script src="js/shortcuts.js"></script>
   <script src="js/app.js"></script>
 </body>

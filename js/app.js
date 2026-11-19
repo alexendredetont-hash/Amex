@@ -19,6 +19,7 @@
         '-',
         { label: 'Importer…', key: K('import'), action: run('import') },
         { label: 'Nouveau', sub: [
+          { label: 'Séquence…', action: () => NC.sequenceSettings(true) },
           { label: 'Titre', key: K('newTitle'), action: () => NC.newTitleAtPlayhead() },
           { label: 'Cache couleur…', action: () => NC.colorMatteDialog() },
           { label: 'Calque d’effets', action: () => NC.newAdjustmentLayer() },
@@ -94,7 +95,7 @@
         { label: 'Ajouter des pistes…', action: addTracksDialog },
         { label: 'Lecture en boucle', checked: NC.engine.loopPlayback, key: K('loop'), action: run('loop') },
       ] },
-      { label: 'Marqueurs', items: () => [
+      { label: 'Marques', items: () => [
         { label: 'Marquer l’entrée', key: K('markIn'), action: run('markIn') },
         { label: 'Marquer la sortie', key: K('markOut'), action: run('markOut') },
         { label: 'Marquer le clip', key: K('markClip'), action: run('markClip') },
@@ -135,12 +136,18 @@
         { label: 'Agrandir le cadre actif', key: K('maximize'), action: run('maximize') },
       ] },
       { label: 'Fenêtre', items: () => [
-        { label: 'Espaces de travail', sub: Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => NC.applyWorkspace(k) })) },
-        { label: 'Réinitialiser l’espace de travail', action: () => NC.applyWorkspace(NC.ui.workspace) },
+        { label: 'Espaces de travail', sub: [
+          ...Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => { NC.setMode('edit'); NC.applyWorkspace(k); } })),
+          '-',
+          { label: 'Rétablir la disposition enregistrée', action: () => NC.applyWorkspace(NC.ui.workspace) },
+        ] },
         '-',
-        ...Object.values(NC.panels).map((p) => ({ label: p.title, checked: NC.isPanelVisible(p.id), key: p.key ? p.key.replace('Maj', 'shift').toLowerCase() : null, action: () => NC.showPanel(p.id) })),
+        { label: 'Agrandir le groupe', key: K('maximize'), action: run('maximize') },
         '-',
-        { label: 'Agrandir le cadre actif', key: K('maximize'), action: run('maximize') },
+        ...[['lumetri', 'Couleur Lumetri', 'p_lumetri'], ['effects', 'Effets', 'p_effects'], ['history', 'Historique'], ['info', 'Infos'], ['markers', 'Marques'],
+          ['mixer', 'Mixage des pistes audio', 'p_mixer'], ['scopes', 'Moniteur Lumetri'], ['program', 'Moniteur du programme', 'p_program'], ['source', 'Moniteur source', 'p_source'],
+          ['timeline', 'Montage', 'p_timeline'], ['effectControls', 'Options d’effet', 'p_ecp'], ['project', 'Projet', 'p_project'], ['essential', 'Propriétés', 'p_essential']]
+          .map(([id, label, key]) => ({ label, checked: NC.isPanelVisible(id), key: key ? K(key) : null, action: () => { NC.setMode('edit'); NC.showPanel(id); } })),
       ] },
       { label: 'Aide', items: () => [
         { label: 'Guide de démarrage', action: () => welcome(true) },
@@ -270,42 +277,49 @@
 
   /* ---------- En-tête ---------- */
   function header() {
-    document.getElementById('btn-undo').innerHTML = I.undo;
-    document.getElementById('btn-redo').innerHTML = I.redo;
-    const ex = document.getElementById('btn-export');
-    ex.innerHTML = I.export + '<span>Exporter</span>';
-    document.getElementById('btn-undo').onclick = () => NC.undo();
-    document.getElementById('btn-redo').onclick = () => NC.redo();
-    ex.onclick = () => NC.exportDialog();
-    const pn = document.getElementById('proj-name');
+    const $ = (id) => document.getElementById(id);
+    $('btn-home').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>';
+    $('btn-undo').innerHTML = I.undo;
+    $('btn-redo').innerHTML = I.redo;
+    $('btn-export').innerHTML = I.export;
+    $('btn-home').onclick = () => welcome(true);
+    $('btn-undo').onclick = () => NC.undo();
+    $('btn-redo').onclick = () => NC.redo();
+    $('btn-export').onclick = () => NC.quickExport();
+    const pn = $('proj-name');
     pn.onclick = renameProject;
-    // modes Importer / Montage / Exporter
-    const modes = document.getElementById('modes');
-    const mk = (id, label, fn) => modes.appendChild(h('button', { class: 'mode', dataset: { mode: id }, onclick: fn }, label));
-    mk('import', 'Importer', () => { NC.applyWorkspace('assemblage'); NC.showPanel('project'); NC.importDialog(); });
-    mk('edit', 'Montage', () => NC.applyWorkspace(NC.ui.workspace === 'assemblage' ? 'montage' : NC.ui.workspace));
-    mk('export', 'Exporter', () => NC.exportDialog());
-    const wsBtn = document.getElementById('btn-ws');
+    // modes Importer / Modifier / Exporter
+    const modes = $('modes');
+    const mk = (id, label) => modes.appendChild(h('button', { class: 'mode', dataset: { mode: id }, onclick: () => NC.setMode(id) }, label));
+    mk('import', 'Importer');
+    mk('edit', 'Modifier');
+    mk('export', 'Exporter');
+    const wsBtn = $('btn-ws');
     wsBtn.onclick = () => {
       const r = wsBtn.getBoundingClientRect();
-      NC.contextMenu(r.left - 120, r.bottom + 4, [
-        ...Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => NC.applyWorkspace(k) })),
+      NC.contextMenu(r.left - 140, r.bottom + 4, [
+        ...Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => { NC.setMode('edit'); NC.applyWorkspace(k); } })),
         '-',
-        { label: 'Réinitialiser l’espace de travail actuel', action: () => NC.applyWorkspace(NC.ui.workspace) },
+        { label: 'Rétablir la disposition enregistrée', action: () => NC.applyWorkspace(NC.ui.workspace) },
       ]);
     };
     const updModes = () => {
-      NC.$$('.mode', modes).forEach((b) => b.classList.toggle('active', b.dataset.mode === (NC.ui.workspace === 'assemblage' ? 'import' : 'edit')));
-      wsBtn.innerHTML = I.grid + '<span>' + NC.WORKSPACES[NC.ui.workspace].label + '</span>';
+      NC.$$('.mode', modes).forEach((b) => b.classList.toggle('active', b.dataset.mode === NC.mode));
+      wsBtn.innerHTML = '<span>' + NC.WORKSPACES[NC.ui.workspace].label.toUpperCase() + '</span>' + I.grid;
     };
     NC.on('layout', updModes);
+    NC.on('modeChange', updModes);
+    let dirty = false;
     const upd = () => {
       pn.textContent = NC.project.name;
+      $('proj-mod').textContent = dirty ? ' - Modifié' : '';
       document.title = NC.project.name + ' — Webcraft';
-      document.getElementById('status-seq').textContent = NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s • ' + NC.tc(NC.seqDuration());
-      document.getElementById('btn-undo').disabled = NC.history.index <= 0;
-      document.getElementById('btn-redo').disabled = NC.history.index >= NC.history.stack.length - 1;
+      $('status-seq').textContent = NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s • ' + NC.tc(NC.seqDuration());
+      $('btn-undo').disabled = NC.history.index <= 0;
+      $('btn-redo').disabled = NC.history.index >= NC.history.stack.length - 1;
     };
+    NC.on('dirty', () => { dirty = true; upd(); });
+    NC.on('projectLoaded', () => { dirty = false; upd(); });
     NC.on('change', upd);
     NC.on('history', upd);
     NC.on('settings', upd);

@@ -91,7 +91,7 @@
   NC.on('selection', render);
 
   /* ============================ SCOPES ============================ */
-  const sp = NC.registerPanel('scopes', 'Scopes Lumetri');
+  const sp = NC.registerPanel('scopes', 'Moniteur Lumetri');
   const mode = { v: 'waveform' };
   const sel = NC.select({ waveform: 'Forme d’onde (luminance)', parade: 'Parade RVB', vector: 'Vectorscope', histogram: 'Histogramme' }, mode.v, (v) => { mode.v = v; draw(); });
   const cv = h('canvas', { class: 'scope-canvas' });

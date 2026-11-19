@@ -259,7 +259,7 @@
       effects: [],
     };
     if (c.type === 'video') {
-      c.motion = { posX: NC.P(S.width / 2), posY: NC.P(S.height / 2), scale: NC.P(100), rotation: NC.P(0), anchorX: NC.P(0), anchorY: NC.P(0) };
+      c.motion = { posX: NC.P(S.width / 2), posY: NC.P(S.height / 2), scale: NC.P(100), scaleW: NC.P(100), uniform: true, rotation: NC.P(0), anchorX: NC.P(0), anchorY: NC.P(0), cropL: NC.P(0), cropT: NC.P(0), cropR: NC.P(0), cropB: NC.P(0) };
       c.opacity = { opacity: NC.P(100), blend: 'source-over' };
     } else {
       c.audio = { volume: NC.P(0), pan: NC.P(0) };
@@ -426,5 +426,13 @@
         break;
       }
     }
+  };
+
+  // complète les clips créés avant l'ajout de ces paramètres
+  NC.ensureMotion = function (c) {
+    const m = c.motion;
+    if (!m) return;
+    for (const k of ['scaleW', 'cropL', 'cropT', 'cropR', 'cropB']) if (!m[k]) m[k] = NC.P(k === 'scaleW' ? 100 : 0);
+    if (m.uniform === undefined) m.uniform = true;
   };
 })();

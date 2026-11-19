@@ -19,27 +19,92 @@
     '1080x1920': 'Vertical 9:16 — Reels / TikTok / Shorts (1080×1920)', '1080x1080': 'Carré 1:1 (1080×1080)', '1080x1350': 'Portrait 4:5 (1080×1350)', '2048x858': 'Cinéma 2.39:1 (2048×858)', 'custom': 'Personnalisé',
   };
   const FPS = { 23.976: '23,976 i/s', 24: '24 i/s', 25: '25 i/s (PAL)', 29.97: '29,97 i/s', 30: '30 i/s', 50: '50 i/s', 59.94: '59,94 i/s', 60: '60 i/s' };
-  NC.sequenceSettings = function () {
+  const PRESET_TREE = [
+    ['HD 1080p', [[1920, 1080, 23.976], [1920, 1080, 25], [1920, 1080, 29.97], [1920, 1080, 30], [1920, 1080, 50], [1920, 1080, 59.94], [1920, 1080, 60]]],
+    ['UHD (4K)', [[3840, 2160, 23.976], [3840, 2160, 25], [3840, 2160, 29.97], [3840, 2160, 50], [3840, 2160, 59.94]]],
+    ['HD 720p', [[1280, 720, 25], [1280, 720, 29.97], [1280, 720, 50], [1280, 720, 59.94]]],
+    ['QHD 1440p', [[2560, 1440, 25], [2560, 1440, 29.97], [2560, 1440, 60]]],
+    ['Médias sociaux', [[1080, 1920, 30, 'Vertical 9:16 (Reels, TikTok, Shorts)'], [1080, 1080, 30, 'Carré 1:1'], [1080, 1350, 30, 'Portrait 4:5'], [1920, 1080, 30, 'Paysage 16:9']]],
+    ['Cinéma', [[2048, 858, 24, 'Scope 2.39:1 (2K)'], [1998, 1080, 24, 'Flat 1.85:1 (2K)']]],
+  ];
+  const fpsLabel = (f) => String(f).replace('.', ',');
+  const presetName = (p) => p[3] || (p[1] >= 2160 ? 'UHD (4K) 2160p ' : p[1] === 1440 ? 'QHD 1440p ' : p[1] === 720 ? 'HD 720p ' : 'HD 1080p ') + fpsLabel(p[2]) + ' i/s';
+  NC.sequenceSettings = function (isNew) {
     const S = NC.project.settings;
-    const name = h('input', { class: 'inp wide', value: S.name });
-    const key = S.width + 'x' + S.height;
-    const w = h('input', { class: 'inp num', type: 'number', value: S.width, min: 16, max: 7680 });
-    const hh = h('input', { class: 'inp num', type: 'number', value: S.height, min: 16, max: 4320 });
-    const preset = NC.select(PRESETS, PRESETS[key] ? key : 'custom', (v) => { if (v !== 'custom') { const [a, b] = v.split('x'); w.value = a; hh.value = b; } });
-    const fps = NC.select(FPS, String(S.fps), () => {});
-    const bg = h('input', { type: 'color', class: 'color-inp', value: S.bg || '#000000' });
+    const st = { width: S.width, height: S.height, fps: S.fps, bg: S.bg || '#000000', name: S.name, vTracks: NC.project.seq.tracks.video.length, aTracks: NC.project.seq.tracks.audio.length };
+    const open = new Set(['HD 1080p']);
+    let tab = 'presets';
+    const body = h('div', { class: 'seqdlg' });
+    const nameInp = h('input', { class: 'inp wide', value: st.name });
+    nameInp.addEventListener('input', () => (st.name = nameInp.value));
+    const desc = () => h('div', { class: 'seq-desc' },
+      h('div', { class: 'seq-desc-top' }, 'Séquence ' + st.width + '×' + st.height + ' à ' + fpsLabel(st.fps) + ' images par seconde.'),
+      h('div', { class: 'seq-desc-body' },
+        h('b', null, 'Général'), h('div', null, 'Mode de montage : Personnalisé'), h('div', null, 'Base de temps : ' + fpsLabel(st.fps) + ' i/s'), h('br'),
+        h('b', null, 'Réglages vidéo'), h('div', null, 'Taille d’image : ' + st.width + 'h ' + st.height + 'v (1,0000)'), h('div', null, 'Fréquence d’images : ' + fpsLabel(st.fps) + ' images/seconde'), h('div', null, 'Rapport L/H en pixels : Pixels carrés (1,0)'), h('div', null, 'Trames : Aucune trame (Balayage progressif)'), h('br'),
+        h('b', null, 'Réglages audio'), h('div', null, 'Échantillonnage : 48000 échantillons/seconde'), h('br'),
+        h('b', null, 'Séquence par défaut'), h('div', null, 'Total des pistes vidéo : ' + st.vTracks), h('div', null, 'Pistes audio : ' + st.aTracks + ' (stéréo)')));
+    function render() {
+      body.innerHTML = '';
+      const tabs = h('div', { class: 'seq-tabs' }, ...[['presets', 'Préconfigurations de la séquence'], ['settings', 'Réglages'], ['tracks', 'Pistes']].map(([k, l]) => h('button', { class: 'seq-tab' + (tab === k ? ' on' : ''), onclick: () => { tab = k; render(); } }, l)));
+      body.appendChild(tabs);
+      if (tab === 'presets') {
+        const tree = h('div', { class: 'seq-tree' });
+        for (const [grp, list] of PRESET_TREE) {
+          const isOpen = open.has(grp);
+          const g = h('div', { class: 'seq-grp' + (isOpen ? ' open' : '') }, h('i', { html: NC.I.chevron }), h('span', { class: 'seq-folder', html: NC.I.folder }), grp);
+          g.onclick = () => { isOpen ? open.delete(grp) : open.add(grp); render(); };
+          tree.appendChild(g);
+          if (isOpen) for (const p of list) {
+            const on = p[0] === st.width && p[1] === st.height && p[2] === st.fps;
+            const it = h('div', { class: 'seq-item' + (on ? ' on' : '') }, h('span', { class: 'seq-file', html: NC.I.film }), presetName(p));
+            it.onclick = () => { st.width = p[0]; st.height = p[1]; st.fps = p[2]; render(); };
+            tree.appendChild(it);
+          }
+        }
+        body.appendChild(h('div', { class: 'seq-cols' }, h('div', { class: 'seq-col' }, h('div', { class: 'seq-coltitle' }, 'Préconfigurations disponibles'), tree), h('div', { class: 'seq-col wide' }, h('div', { class: 'seq-coltitle' }, 'Description de la préconfiguration'), desc())));
+      } else if (tab === 'settings') {
+        const num = (k) => { const i = h('input', { class: 'inp num', type: 'number', value: st[k], min: 16, max: 7680 }); i.addEventListener('input', () => (st[k] = parseInt(i.value, 10) || st[k])); return i; };
+        const row = (label, ...c) => h('div', { class: 'seq-row' }, h('span', { class: 'seq-lab' }, label), h('span', { class: 'seq-ctl' }, ...c));
+        const ratio = () => { const g = (a, b) => (b ? g(b, a % b) : a); const d = g(st.width, st.height) || 1; return st.width / d + ':' + st.height / d; };
+        body.append(
+          row('Mode de montage :', h('span', { class: 'ex-static' }, 'Personnalisé')),
+          row('Base de temps :', NC.select(FPS, String(st.fps), (v) => { st.fps = +v; })),
+          h('div', { class: 'seq-box' }, h('div', { class: 'seq-boxtitle' }, 'Vidéo'),
+            row('Taille de l’image :', num('width'), h('span', { class: 'muted' }, 'Horizontalement'), num('height'), h('span', { class: 'muted' }, 'Verticalement'), h('span', { class: 'muted' }, ratio())),
+            row('Rapport L/H en pixels :', h('span', { class: 'ex-static' }, 'Pixels carrés (1,0)')),
+            row('Trames :', h('span', { class: 'ex-static' }, 'Aucune trame (Balayage progressif)')),
+            row('Couleur de fond :', (() => { const c = h('input', { type: 'color', class: 'color-inp', value: st.bg }); c.oninput = () => (st.bg = c.value); return c; })())),
+          h('div', { class: 'seq-box' }, h('div', { class: 'seq-boxtitle' }, 'Audio'),
+            row('Taux d’échantillonnage :', h('span', { class: 'ex-static' }, '48000 Hz')),
+            row('Format d’affichage :', h('span', { class: 'ex-static' }, 'Échantillons audio'))));
+      } else {
+        const cnt = (k, max) => { const i = h('input', { class: 'inp num', type: 'number', value: st[k], min: 1, max }); i.addEventListener('input', () => (st[k] = NC.clamp(parseInt(i.value, 10) || 1, 1, max))); return i; };
+        body.append(
+          h('div', { class: 'seq-box' }, h('div', { class: 'seq-boxtitle' }, 'Vidéo'), h('div', { class: 'seq-row' }, h('span', { class: 'seq-lab' }, 'Pistes vidéo :'), cnt('vTracks', 20))),
+          h('div', { class: 'seq-box' }, h('div', { class: 'seq-boxtitle' }, 'Audio'), h('div', { class: 'seq-row' }, h('span', { class: 'seq-lab' }, 'Pistes audio (stéréo) :'), cnt('aTracks', 20))),
+          h('p', { class: 'muted small' }, 'Les pistes en trop ne sont supprimées que si elles sont vides.'));
+      }
+      body.appendChild(h('div', { class: 'seq-name' }, h('span', null, 'Nom de la séquence :'), nameInp));
+    }
+    render();
     NC.modal({
-      title: 'Paramètres de séquence',
-      body: h('div', { class: 'form' },
-        h('label', { class: 'field' }, h('span', null, 'Nom de la séquence'), name),
-        h('label', { class: 'field' }, h('span', null, 'Préréglage'), preset),
-        h('div', { class: 'field' }, h('span', null, 'Taille de l’image'), h('span', { class: 'row' }, w, ' × ', hh)),
-        h('label', { class: 'field' }, h('span', null, 'Cadence'), fps),
-        h('label', { class: 'field' }, h('span', null, 'Couleur de fond'), bg),
-        h('p', { class: 'muted' }, 'Les clips existants sont repositionnés proportionnellement.')),
+      title: isNew ? 'Nouvelle séquence' : 'Paramètres de séquence',
+      wide: true,
+      cls: 'seq-modal',
+      body,
       buttons: [{ label: 'Annuler' }, { label: 'OK', primary: true, action: () => {
-        const nw = NC.clamp(parseInt(w.value, 10) || 1920, 16, 7680) & ~1, nh = NC.clamp(parseInt(hh.value, 10) || 1080, 16, 4320) & ~1;
-        NC.edit('Paramètres de séquence', () => applySettings({ name: name.value || 'Séquence 01', width: nw, height: nh, fps: +fps.value, bg: bg.value }));
+        const nw = NC.clamp(st.width | 0, 16, 7680) & ~1, nh = NC.clamp(st.height | 0, 16, 4320) & ~1;
+        NC.edit('Paramètres de séquence', () => {
+          applySettings({ name: st.name || 'Séquence 01', width: nw, height: nh, fps: st.fps, bg: st.bg });
+          const T = NC.project.seq.tracks;
+          while (T.video.length < st.vTracks) T.video.push(NC.defaultTrack('video', T.video.length));
+          while (T.audio.length < st.aTracks) T.audio.push(NC.defaultTrack('audio', T.audio.length));
+          for (const k of ['video', 'audio']) {
+            const want = k === 'video' ? st.vTracks : st.aTracks;
+            while (T[k].length > want && !NC.project.seq.clips.some((c) => c.trackId === T[k][T[k].length - 1].id)) T[k].pop();
+          }
+        });
         NC.emit('settings');
       } }],
     });
@@ -67,6 +132,13 @@
   NC.maybeMatchSequence = function (medias, cont) {
     const S = NC.project.settings;
     const m = medias.find((x) => x.type === 'video' && x.width);
+    if (m && !NC.project.seq.clips.length && (m.width !== S.width || m.height !== S.height)) {
+      // séquence vide : elle prend automatiquement le format du premier clip déposé
+      applySettings({ width: m.width & ~1, height: m.height & ~1 });
+      NC.emit('settings');
+      NC.toast('Séquence adaptée au clip : ' + m.width + '×' + m.height);
+      return cont();
+    }
     if (!m || NC.project.seq.clips.length || (m.width === S.width && m.height === S.height) || NC._askedMatch) return cont();
     NC._askedMatch = true;
     NC.modal({
@@ -164,6 +236,7 @@
     });
   };
 
+  NC.runExport = runExport;
   function runExport(o) {
     const bar = h('div', { class: 'progress-bar' }, h('div', { class: 'progress-fill' }));
     const info = h('p', { class: 'muted' }, 'Préparation…');

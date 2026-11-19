@@ -152,6 +152,7 @@
     volume: 0, // dB
     pan: 0,
     sync: true,
+    targeted: kind === 'audio' || idx === 0,
   });
 
   NC.newProject = function (name) {

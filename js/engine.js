@@ -425,7 +425,7 @@
   }
 
   NC.drawTitle = function (x, T, W, H) {
-    const lines = String(T.text || '').split('\n');
+    const lines = String(T.caps ? String(T.text || '').toUpperCase() : T.text || '').split('\n');
     const size = T.size;
     x.font = (T.italic ? 'italic ' : '') + (T.weight || 400) + ' ' + size + 'px ' + T.font;
     x.textBaseline = 'middle';
@@ -459,7 +459,12 @@
         x.shadowColor = 'transparent';
       }
       x.fillStyle = T.color;
-      x.fillText(l, ax, y);
+      if (T.fill !== false) x.fillText(l, ax, y);
+      if (T.underline) {
+        const lw = x.measureText(l).width, lx = T.align === 'left' ? ax : T.align === 'right' ? ax - lw : ax - lw / 2;
+        x.shadowColor = 'transparent';
+        x.fillRect(lx, y + size * 0.42, lw, Math.max(2, size * 0.06));
+      }
       x.restore();
     });
   };
@@ -509,7 +514,9 @@
     }
     const mo = c.motion;
     const posX = NC.val(mo.posX, lt), posY = NC.val(mo.posY, lt);
+    NC.ensureMotion(c);
     const sc = NC.val(mo.scale, lt) / 100, rot = NC.val(mo.rotation, lt);
+    const scX = mo.uniform === false ? NC.val(mo.scaleW, lt) / 100 : sc;
     const ax = NC.val(mo.anchorX, lt), ay = NC.val(mo.anchorY, lt);
     const fit = c.fit === false || kind === 'adjust' || kind === 'title' ? 1 : Math.min(S.width / sw, S.height / sh);
     // effets
@@ -528,10 +535,15 @@
       else if (def.kind === 'post') postFx.push([fx.type, p]);
       else if (fx.type === 'shadow') shadow = p;
     }
+    const mc = [NC.val(mo.cropL, lt), NC.val(mo.cropT, lt), NC.val(mo.cropR, lt), NC.val(mo.cropB, lt)];
+    if (mc.some((v) => v > 0)) {
+      const b = crop || { left: 0, top: 0, right: 0, bottom: 0 };
+      crop = { left: b.left + mc[0], top: b.top + mc[1], right: b.right + mc[2], bottom: b.bottom + mc[3] };
+    }
     lctx.setTransform(r, 0, 0, r, 0, 0);
     lctx.translate(posX, posY);
     if (rot) lctx.rotate((rot * Math.PI) / 180);
-    lctx.scale(sc * fit * flipH, sc * fit * flipV);
+    lctx.scale(scX * fit * flipH, sc * fit * flipV);
     lctx.translate(-sw / 2 - ax, -sh / 2 - ay);
     if (crop) {
       lctx.beginPath();

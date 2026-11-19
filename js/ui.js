@@ -124,7 +124,7 @@
   NC.scrub = function (o) {
     const step = o.step || 1;
     const dec = o.decimals != null ? o.decimals : step < 1 ? (String(step).split('.')[1] || '').length : 0;
-    const fmt = o.format || ((v) => (+v).toFixed(dec) + (o.unit ? ' ' + o.unit : ''));
+    const fmt = o.format || ((v) => (+v).toFixed(dec).replace('.', ',') + (o.unit ? ' ' + o.unit : ''));
     const el = h('span', { class: 'scrub', title: 'Glisser pour modifier • clic pour saisir • Maj : ×10 • Ctrl : fin' });
     let value = o.value;
     const set = (v, commit) => {
@@ -164,7 +164,7 @@
       el.addEventListener('pointerup', up);
     });
     function edit() {
-      const inp = h('input', { class: 'scrub-inp', value: (+value).toFixed(dec) });
+      const inp = h('input', { class: 'scrub-inp', value: (+value).toFixed(dec).replace('.', ',') });
       el.replaceWith(inp);
       inp.focus();
       inp.select();

@@ -7,14 +7,14 @@
   /* ============================ PROJET ============================ */
   const pj = NC.registerPanel('project', 'Projet', { key: 'Maj+1' });
   pj.el.classList.add('project-panel');
-  const pjState = { view: 'icon', filter: '', sel: new Set(), sort: 'name' };
-  try { pjState.view = localStorage.getItem('kinora.pjview') || 'icon'; } catch (e) {}
-  const search = h('input', { class: 'inp search', placeholder: 'Rechercher…', oninput: () => { pjState.filter = search.value.toLowerCase(); renderProject(); } });
+  const pjState = { view: 'list', filter: '', sel: new Set(), sort: 'name' };
+  try { pjState.view = localStorage.getItem('kinora.pjview') || 'list'; } catch (e) {}
+  const search = h('input', { class: 'inp search', placeholder: '', oninput: () => { pjState.filter = search.value.toLowerCase(); renderProject(); } });
   const viewBtn = h('button', { class: 'tbtn', title: 'Affichage liste / icônes', onclick: () => { pjState.view = pjState.view === 'icon' ? 'list' : 'icon'; try { localStorage.setItem('kinora.pjview', pjState.view); } catch (e) {} renderProject(); } });
-  const pjHead = h('div', { class: 'panel-toolbar' },
-    h('span', { class: 'pj-title' }, ''),
-    h('span', { class: 'spacer' }),
-    search);
+  const pjCount = h('span', { class: 'pj-count' });
+  const pjHead = h('div', { class: 'pj-headwrap' },
+    h('div', { class: 'pj-title' }, ''),
+    h('div', { class: 'panel-toolbar' }, h('span', { class: 'pj-search' }, h('i', { html: I.search }), search), h('button', { class: 'tbtn', html: I.folder, title: 'Importer (Ctrl+I)', onclick: () => NC.importDialog() }), h('span', { class: 'spacer' }), pjCount));
   const pjBody = h('div', { class: 'pj-body' });
   const zoomThumb = h('input', { type: 'range', min: 70, max: 220, value: 120, class: 'zoom-range small', title: 'Taille des vignettes', oninput: () => pjBody.style.setProperty('--thumb', zoomThumb.value + 'px') });
   const pjFoot = h('div', { class: 'panel-footbar' },
@@ -74,28 +74,42 @@
     viewBtn.innerHTML = pjState.view === 'icon' ? I.list : I.grid;
     const items = NC.project.media.filter((m) => !pjState.filter || m.name.toLowerCase().includes(pjState.filter));
     NC.setPanelTitle('project', 'Projet : ' + (NC.project.name || 'Sans titre'));
-    pjHead.querySelector('.pj-title').textContent = (NC.project.name || 'Projet') + ' • ' + NC.project.media.length + ' élément(s)';
+    const nSel = pjState.sel.size, nTot = NC.project.media.length + 1;
+    pjHead.querySelector('.pj-title').innerHTML = '';
+    pjHead.querySelector('.pj-title').append(h('i', { class: 'pj-proj-ic', html: I.folder }), (NC.project.name || 'Sans titre') + '.webcraft');
+    pjCount.textContent = nSel ? nSel + ' sur ' + nTot + ' éléments sélectionnés' : nTot + ' élément(s)';
     pjBody.innerHTML = '';
     pjBody.className = 'pj-body ' + pjState.view;
     if (!NC.project.media.length) {
       pjBody.appendChild(h('div', { class: 'pj-empty' },
-        h('div', { class: 'big-icon', html: I.export }),
-        h('p', null, 'Importez des médias pour commencer'),
-        h('p', { class: 'muted' }, 'Glissez-déposez des fichiers ici ou n’importe où dans la fenêtre.'),
-        h('button', { class: 'btn primary', onclick: () => NC.importDialog() }, 'Importer des médias…'),
-        h('button', { class: 'btn', onclick: () => NC.loadDemo() }, 'Charger un projet de démonstration')));
+        h('div', { class: 'big-icon', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 3h8l4 4v11H8z"/><path d="M4 7v14h11"/><circle cx="13" cy="12" r="3"/><path d="M13 10.5v3M11.5 12h3"/></svg>' }),
+        h('b', null, 'Ajouter vos médias'),
+        h('p', { class: 'muted' }, 'Faire glisser les médias ici ou les importer pour commencer'),
+        h('button', { class: 'pill primary small-pill', onclick: () => NC.importDialog() }, 'Importer'),
+        h('a', { class: 'pj-link', onclick: () => NC.loadDemo() }, 'Charger le projet de démonstration')));
       return;
     }
+    const S = NC.project.settings;
+    const fpsTxt = (f) => (f ? String(f).replace('.', ',') + (String(f).includes('.') ? '' : ',00') + ' i/s' : '');
+    const labelColor = { video: '#2f7fb5', audio: '#3f8a2a', image: '#7b5ec9', color: '#b9862e', adjust: '#8a8a8a', bars: '#b9862e' };
     if (pjState.view === 'list') {
       const tbl = h('div', { class: 'pj-list' });
-      tbl.appendChild(h('div', { class: 'pj-row head' }, h('span', null, 'Nom'), h('span', null, 'Type'), h('span', null, 'Durée'), h('span', null, 'Format'), h('span', null, 'Util.')));
+      tbl.appendChild(h('div', { class: 'pj-row head' }, h('span'), h('span', null, 'Nom ↑'), h('span', null, 'Fréquence d’image'), h('span', null, 'Infos vidéo'), h('span', null, 'Durée')));
+      const seqRow = h('div', { class: 'pj-row item seq', title: 'Séquence — double-clic pour l’ouvrir dans le Montage' },
+        h('span', { class: 'pj-lab', style: { background: '#5b7f1f' } }),
+        h('span', { class: 'nm' }, h('i', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h10M4 12h16M4 18h12M17 4v4M9 10v4M13 16v4"/></svg>' }), S.name),
+        h('span', null, fpsTxt(S.fps)),
+        h('span', null, S.width + ' x ' + S.height + ' (1,0)'),
+        h('span', null, NC.tc(NC.seqDuration())));
+      seqRow.addEventListener('dblclick', () => NC.showPanel('timeline'));
+      tbl.appendChild(seqRow);
       for (const m of items) {
-        const row = h('div', { class: 'pj-row item' + (pjState.sel.has(m.id) ? ' sel' : '') + (m.offline ? ' offline' : ''), dataset: { id: m.id }, draggable: 'true' },
+        const row = h('div', { class: 'pj-row item' + (pjState.sel.has(m.id) ? ' sel' : '') + (m.offline ? ' offline' : ''), dataset: { id: m.id }, draggable: 'true', title: m.name + (usage(m) ? ' — utilisé ' + usage(m) + ' fois' : '') },
+          h('span', { class: 'pj-lab', style: { background: labelColor[m.type] || '#777' } }),
           h('span', { class: 'nm' }, h('i', { html: typeIcon[m.type] || I.film }), m.name),
-          h('span', null, typeLabel[m.type] || m.type),
-          h('span', null, isFinite(m.duration) ? NC.tc(m.duration) : '—'),
-          h('span', null, m.width ? m.width + '×' + m.height : m.type === 'audio' ? (m.hasAudio ? 'Stéréo' : '') : ''),
-          h('span', null, String(usage(m) || '')));
+          h('span', null, m.type === 'video' ? fpsTxt(m.fps) : m.type === 'audio' ? 'Audio' : ''),
+          h('span', null, m.width ? m.width + ' x ' + m.height + ' (1,0)' : ''),
+          h('span', null, isFinite(m.duration) ? NC.tc(m.duration) : ''));
         bindItem(row, m);
         tbl.appendChild(row);
       }
@@ -321,9 +335,9 @@
   }
   function lt(c) { return NC.clamp(NC.ui.playhead - c.start, 0, NC.clipDur(c)); }
 
-  function paramRow(c, p, def, label, onLabel) {
-    // p : paramètre animable { value, keys }
-    const row = h('div', { class: 'ec-row' });
+  function paramRow(c, p, def, label, onLabel, p2, def2) {
+    // p : paramètre animable { value, keys } ; p2 : second paramètre affiché sur la même ligne (X / Y)
+    const row = h('div', { class: 'ec-row' + (def.disabled ? ' dim' : '') });
     const sw = h('button', { class: 'sw' + (NC.isAnimated(p) ? ' on' : ''), html: I.stopwatch, title: 'Activer/désactiver l’animation' });
     sw.onclick = () => {
       if (NC.isAnimated(p)) NC.confirm('Désactiver l’animation', 'Toutes les images clés de ce paramètre seront supprimées.', () => NC.edit('Désactiver l’animation', () => NC.toggleAnim(p, lt(c))));
@@ -336,16 +350,31 @@
       onCommit: (v) => { NC.setParam(p, v, lt(c)); ecDrag = false; NC.commit((onLabel || label)); },
     });
     updaters.push(() => val.setValue(NC.val(p, lt(c))));
+    let val2 = null;
+    if (p2) {
+      val2 = NC.scrub({
+        value: NC.val(p2, lt(c)), min: def2.min, max: def2.max, step: def2.step, unit: def2.unit, sensitivity: def2.sens,
+        onInput: (v) => { ecDrag = true; NC.setParam(p2, v, lt(c)); NC.engine.requestRender(); NC.emit('paramLive'); },
+        onCommit: (v) => { NC.setParam(p2, v, lt(c)); ecDrag = false; NC.commit(onLabel || label); },
+      });
+      updaters.push(() => val2.setValue(NC.val(p2, lt(c))));
+      // le chronomètre agit sur les deux composantes
+      sw.onclick = () => NC.edit(NC.isAnimated(p) ? 'Désactiver l’animation' : 'Activer l’animation', () => { NC.toggleAnim(p, lt(c)); NC.toggleAnim(p2, lt(c)); });
+    }
+    const reset = h('button', { class: 'ec-reset', html: I.reset, title: 'Réinitialiser le paramètre', onclick: () => NC.edit('Réinitialiser ' + label, () => {
+      NC.setParam(p, def.def != null ? def.def : p.value, lt(c));
+      if (p2) NC.setParam(p2, def2.def != null ? def2.def : p2.value, lt(c));
+    }) });
     const nav = h('span', { class: 'kf-nav' },
       h('button', { class: 'kfb', html: I.prevKf, title: 'Image clé précédente', onclick: () => gotoKf(c, p, -1) }),
       h('button', { class: 'kfb add', html: I.keyframe, title: 'Ajouter/supprimer une image clé', onclick: () => toggleKf(c, p) }),
       h('button', { class: 'kfb', html: I.nextKf, title: 'Image clé suivante', onclick: () => gotoKf(c, p, 1) }));
     const lane = kfLane(c, p);
-    row.append(h('div', { class: 'ec-left' }, sw, h('span', { class: 'ec-label' }, label), h('span', { class: 'spacer' }), val, nav), lane);
+    row.append(h('div', { class: 'ec-left' }, sw, h('span', { class: 'ec-label' }, label), h('span', { class: 'ec-vals' }, val, val2), h('span', { class: 'spacer' }), nav, reset), lane);
     return row;
   }
   function staticRow(label, ctrl) {
-    return h('div', { class: 'ec-row' }, h('div', { class: 'ec-left' }, h('span', { class: 'sw-pad' }), h('span', { class: 'ec-label' }, label), h('span', { class: 'spacer' }), ctrl), h('div', { class: 'kf-lane empty' }));
+    return h('div', { class: 'ec-row' }, h('div', { class: 'ec-left' }, h('span', { class: 'sw-pad' }), h('span', { class: 'ec-label' }, label), h('span', { class: 'ec-vals' }, ctrl), h('span', { class: 'spacer' })), h('div', { class: 'kf-lane empty' }));
   }
   function gotoKf(c, p, dir) {
     if (!NC.isAnimated(p)) return;
@@ -421,43 +450,75 @@
     if (tr) return renderTransitionECP(tr);
     const c = curClip();
     if (!c) {
-      ecBody.appendChild(h('div', { class: 'empty-msg' }, h('p', null, 'Aucun clip sélectionné'), h('p', { class: 'muted' }, 'Sélectionnez un clip dans la séquence pour régler son mouvement, son opacité, son volume et ses effets.')));
+      ecBody.appendChild(h('div', { class: 'ec-none' }, '(aucun élément sélectionné)'));
       return;
     }
     const S = NC.project.settings;
-    const head = h('div', { class: 'ec-head' }, h('span', { class: 'ec-src' }, NC.project.settings.name + ' • ' + (c.gen === 'title' ? 'Titre' : c.name)), h('span', { class: 'spacer' }), h('span', { class: 'ec-tc' }, NC.tc(c.start) + ' → ' + NC.tc(NC.clipEnd(c))));
+    const srcName = c.gen === 'title' ? 'Graphique' : c.name;
+    const head = h('div', { class: 'ec-head' },
+      h('span', { class: 'ec-pill' }, h('i', { html: I.film }), 'Source • ' + srcName),
+      h('span', { class: 'ec-pill on' }, h('i', { html: I.list }), S.name + ' • ' + srcName),
+      h('span', { class: 'spacer' }));
     const ph = h('div', { class: 'ec-playhead' });
     updaters.push(() => { const d = NC.clipDur(c); const x = (NC.ui.playhead - c.start) / d; ph.style.left = NC.clamp(x, 0, 1) * 100 + '%'; ph.style.display = x < 0 || x > 1 ? 'none' : ''; });
     const grid = h('div', { class: 'ec-grid' }, h('div', { class: 'ec-lane-head' }, ph));
     ecBody.append(head, grid);
     const L = (label, key, min, max, step, unit, extra) => Object.assign({ min, max, step, unit, key, label }, extra || {});
+    const fxb = () => h('span', { class: 'fx-badge', html: I.fx });
+    const rst = (label, fn) => h('button', { class: 'icon-btn', html: I.reset, title: 'Réinitialiser', onclick: () => NC.edit(label, fn) });
+    const linkedAudio = c.type === 'video' ? NC.linked(c).find((o) => o.type === 'audio' && NC.ui.selection.has(o.id)) : null;
+    const blocks = [c];
+    if (linkedAudio) blocks.push(linkedAudio);
+    for (const k of blocks) renderClipSections(k, grid, L, fxb, rst, S);
+    ecBody.appendChild(h('div', { class: 'ec-foot' }, addFxBtn(c), linkedAudio ? addFxBtn(linkedAudio) : null));
+    updaters.forEach((u) => u());
+  }
+  function addFxBtn(c) {
+    return h('button', { class: 'btn small add-fx', onclick: (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const list = Object.entries(NC.EFFECTS).filter(([, d]) => d.media === c.type);
+      const cats = {};
+      list.forEach(([k, d]) => (cats[d.cat] = cats[d.cat] || []).push({ label: d.name, action: () => NC.ops.addEffect([c], k) }));
+      NC.contextMenu(r.left, r.bottom, Object.entries(cats).map(([k, items]) => ({ label: k, sub: items })));
+    } }, c.type === 'video' ? '+ Effet vidéo' : '+ Effet audio');
+  }
+  function renderClipSections(c, grid, L, fxb, rst, S) {
     if (c.type === 'video') {
+      NC.ensureMotion(c);
+      grid.appendChild(h('div', { class: 'ec-group' }, 'Vidéo'));
       const mo = c.motion;
+      const uni = mo.uniform !== false;
       const mBody = h('div', null,
-        paramRow(c, mo.posX, L('Position X', 'posX', -S.width * 2, S.width * 3, 0.1, '', { sens: 2 }), 'Position X'),
-        paramRow(c, mo.posY, L('Position Y', 'posY', -S.height * 2, S.height * 3, 0.1, '', { sens: 2 }), 'Position Y'),
-        paramRow(c, mo.scale, L('Échelle', 'scale', 0, 1000, 0.1, '%', { sens: 0.5 }), 'Échelle'),
-        paramRow(c, mo.rotation, L('Rotation', 'rotation', -3600, 3600, 0.1, '°', { sens: 0.5 }), 'Rotation'),
-        paramRow(c, mo.anchorX, L('Ancrage X', 'anchorX', -S.width * 2, S.width * 2, 0.1, '', { sens: 2 }), 'Point d’ancrage X'),
-        paramRow(c, mo.anchorY, L('Ancrage Y', 'anchorY', -S.height * 2, S.height * 2, 0.1, '', { sens: 2 }), 'Point d’ancrage Y'),
+        paramRow(c, mo.posX, L('Position', 'posX', -S.width * 2, S.width * 3, 0.1, '', { sens: 2, def: S.width / 2 }), 'Position', 'Position', mo.posY, L('', 'posY', -S.height * 2, S.height * 3, 0.1, '', { sens: 2, def: S.height / 2 })),
+        paramRow(c, mo.scale, L('Échelle', 'scale', 0, 1000, 0.1, '', { sens: 0.5, def: 100 }), uni ? 'Échelle' : 'Hauteur d’échelle'),
+        paramRow(c, mo.scaleW, L('Largeur d’échelle', 'scaleW', 0, 1000, 0.1, '', { sens: 0.5, def: 100, disabled: uni }), 'Largeur d’échelle'),
+        staticRow('', NC.checkbox('Échelle uniforme', uni, (v) => NC.edit('Échelle uniforme', () => { mo.uniform = v; if (!v) { mo.scaleW.value = NC.val(mo.scale, lt(c)); mo.scaleW.keys = null; } }))),
+        paramRow(c, mo.rotation, L('Rotation', 'rotation', -3600, 3600, 0.1, '', { sens: 0.5, def: 0 }), 'Rotation'),
+        paramRow(c, mo.anchorX, L('Point d’ancrage', 'anchorX', -S.width * 2, S.width * 2, 0.1, '', { sens: 2, def: 0 }), 'Point d’ancrage', 'Point d’ancrage', mo.anchorY, L('', 'anchorY', -S.height * 2, S.height * 2, 0.1, '', { sens: 2, def: 0 })),
+        paramRow(c, mo.cropL, L('Recadrage Gauche', 'cropL', 0, 100, 0.1, '%', { def: 0 }), 'Recadrage Gauche'),
+        paramRow(c, mo.cropT, L('Recadrage Haut', 'cropT', 0, 100, 0.1, '%', { def: 0 }), 'Recadrage Haut'),
+        paramRow(c, mo.cropR, L('Recadrage Droite', 'cropR', 0, 100, 0.1, '%', { def: 0 }), 'Recadrage Droite'),
+        paramRow(c, mo.cropB, L('Recadrage Bas', 'cropB', 0, 100, 0.1, '%', { def: 0 }), 'Recadrage Bas'),
         staticRow('Taille de l’image', NC.select({ fit: 'Ajuster à l’image', orig: 'Taille d’origine' }, c.fit === false ? 'orig' : 'fit', (v) => NC.edit('Taille de l’image', () => (c.fit = v === 'fit')))));
-      grid.appendChild(section('motion', 'Mouvement', mBody, { pre: [h('span', { class: 'fx-badge', html: I.fx })], post: [h('button', { class: 'icon-btn', html: I.reset, title: 'Réinitialiser', onclick: () => NC.edit('Réinitialiser le mouvement', () => { c.motion = NC.makeClip({ type: 'video', trackId: c.trackId }).motion; }) })] }));
+      grid.appendChild(section('motion' + c.id, 'Trajectoire', mBody, { pre: [fxb()], post: [rst('Réinitialiser la trajectoire', () => { c.motion = NC.makeClip({ type: 'video', trackId: c.trackId }).motion; })] }));
       const oBody = h('div', null,
-        paramRow(c, c.opacity.opacity, L('Opacité', 'opacity', 0, 100, 0.1, '%'), 'Opacité'),
+        paramRow(c, c.opacity.opacity, L('Opacité', 'opacity', 0, 100, 0.1, '%', { def: 100 }), 'Opacité'),
         staticRow('Mode de fusion', NC.select(NC.BLEND_MODES, c.opacity.blend, (v) => NC.edit('Mode de fusion', () => (c.opacity.blend = v)))));
-      grid.appendChild(section('opacity', 'Opacité', oBody, { pre: [h('span', { class: 'fx-badge', html: I.fx })], post: [h('button', { class: 'icon-btn', html: I.reset, title: 'Réinitialiser', onclick: () => NC.edit('Réinitialiser l’opacité', () => { c.opacity = { opacity: NC.P(100), blend: 'source-over' }; }) })] }));
-      const spd = h('div', null, staticRow('Vitesse', h('button', { class: 'btn small', onclick: () => NC.speedDialog() }, Math.round(c.speed * 100) + ' %' + (c.reverse ? ' (inversé)' : ''))));
-      grid.appendChild(section('time', 'Remappage temporel', spd, { pre: [h('span', { class: 'fx-badge', html: I.fx })] }));
-      if (c.gen === 'title') {
-        grid.appendChild(section('text', 'Texte', h('div', null, staticRow('Contenu', h('button', { class: 'btn small', onclick: () => NC.showPanel('essential') }, 'Modifier dans Graphiques essentiels')))));
-      }
+      grid.appendChild(section('opacity' + c.id, 'Opacité', oBody, { pre: [fxb()], post: [rst('Réinitialiser l’opacité', () => { c.opacity = { opacity: NC.P(100), blend: 'source-over' }; })] }));
+      const spd = h('div', null, staticRow('Vitesse', h('button', { class: 'ec-link', onclick: () => NC.speedDialog() }, (Math.round(c.speed * 10000) / 100).toFixed(2).replace('.', ',') + ' %' + (c.reverse ? ' (inversée)' : ''))));
+      grid.appendChild(section('time' + c.id, 'Modification de vitesse', spd, { pre: [fxb()] }));
+      if (c.gen === 'title') grid.appendChild(section('text' + c.id, 'Texte', h('div', null, staticRow('Contenu', h('button', { class: 'ec-link', onclick: () => NC.showPanel('essential') }, 'Modifier dans Propriétés')))));
     } else {
+      grid.appendChild(h('div', { class: 'ec-group' }, 'Audio'));
       const vBody = h('div', null,
         staticRow('Contourner', NC.checkbox('', c.audio.bypass, (v) => NC.edit('Contourner le volume', () => (c.audio.bypass = v)))),
-        paramRow(c, c.audio.volume, L('Niveau', 'volume', -96, 15, 0.1, 'dB', { sens: 0.15 }), 'Niveau'));
-      grid.appendChild(section('volume', 'Volume', vBody, { pre: [h('span', { class: 'fx-badge', html: I.fx })] }));
-      grid.appendChild(section('pan', 'Panoramique', h('div', null, paramRow(c, c.audio.pan, L('Panoramique', 'pan', -100, 100, 1, ''), 'Balance')), { pre: [h('span', { class: 'fx-badge', html: I.fx })] }));
+        paramRow(c, c.audio.volume, L('Niveau', 'volume', -96, 15, 0.1, 'dB', { sens: 0.15, def: 0 }), 'Niveau'));
+      grid.appendChild(section('volume' + c.id, 'Volume', vBody, { pre: [fxb()] }));
+      grid.appendChild(section('pan' + c.id, 'Panoramique', h('div', null, paramRow(c, c.audio.pan, L('Balance', 'pan', -100, 100, 1, '', { def: 0 }), 'Balance')), { pre: [fxb()] }));
     }
+    renderEffectsOf(c, grid);
+  }
+  function renderEffectsOf(c, grid) {
     // effets appliqués
     c.effects.forEach((fx, idx) => {
       const def = NC.EFFECTS[fx.type];
@@ -482,15 +543,6 @@
       ];
       grid.appendChild(section(fx.id, def.name, body, { pre: [tog], post }));
     });
-    const addFx = h('button', { class: 'btn small add-fx', onclick: (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      const list = Object.entries(NC.EFFECTS).filter(([, d]) => d.media === c.type);
-      const cats = {};
-      list.forEach(([k, d]) => (cats[d.cat] = cats[d.cat] || []).push({ label: d.name, action: () => NC.ops.addEffect([c], k) }));
-      NC.contextMenu(r.left, r.bottom, Object.entries(cats).map(([k, items]) => ({ label: k, sub: items })));
-    } }, '+ Ajouter un effet');
-    ecBody.appendChild(h('div', { class: 'ec-foot' }, addFx));
-    updaters.forEach((u) => u());
   }
   function renderTransitionECP(tr) {
     const def = NC.TRANSITIONS[tr.type];
@@ -512,7 +564,7 @@
   NC.on('paramLive', () => updaters.forEach((u) => u()));
 
   /* ===================== GRAPHIQUES ESSENTIELS ===================== */
-  const eg = NC.registerPanel('essential', 'Graphiques essentiels');
+  const eg = NC.registerPanel('essential', 'Propriétés');
   const egBody = h('div', { class: 'eg-body' });
   eg.el.appendChild(egBody);
   const FONTS = { 'Inter, Segoe UI, Arial, sans-serif': 'Sans (Inter / Segoe)', 'Arial, Helvetica, sans-serif': 'Arial', 'Helvetica Neue, Helvetica, Arial, sans-serif': 'Helvetica', 'Georgia, serif': 'Georgia', '"Times New Roman", Times, serif': 'Times', '"Courier New", monospace': 'Courier', 'Impact, Haettenschweiler, sans-serif': 'Impact', '"Trebuchet MS", sans-serif': 'Trebuchet', 'Verdana, sans-serif': 'Verdana', '"Palatino Linotype", Palatino, serif': 'Palatino', '"Brush Script MT", cursive': 'Script', 'system-ui, sans-serif': 'Système' };
@@ -531,44 +583,65 @@
       else NC.newTitleAtPlayhead(null, t.fn);
     } }, t.name)));
     if (!c) {
-      egBody.append(h('div', { class: 'empty-msg' }, h('p', null, 'Aucun titre sélectionné'), h('p', { class: 'muted' }, 'Choisissez un modèle, utilisez l’outil Texte (T) dans le moniteur Programme, ou :'), h('button', { class: 'btn primary', onclick: () => NC.newTitleAtPlayhead() }, 'Nouveau titre')), tpl);
+      egBody.append(h('button', { class: 'pp-create', onclick: () => NC.newTitleAtPlayhead() }, h('i', { html: I.type }), 'Créer un graphique'), h('div', { class: 'empty-msg' }, h('p', { class: 'muted' }, 'Sélectionnez un titre dans la séquence, utilisez l’outil Texte (T) dans le moniteur du programme ou choisissez un modèle.')), tpl);
       return;
     }
     const T = c.text;
-    const live = (fn) => (v) => { fn(v); E(); };
     const E = () => { NC.engine.requestRender(); NC.renderTimeline(); };
-    const commit = (label) => () => NC.commit(label || 'Modifier le texte');
-    const ta = h('textarea', { class: 'inp eg-text', rows: 3 }, T.text);
+    const live = (fn) => (v) => { fn(v); E(); };
+    const ta = h('textarea', { class: 'inp eg-text', rows: 2 }, T.text);
     ta.addEventListener('input', () => { T.text = ta.value; E(); });
-    ta.addEventListener('change', commit('Modifier le texte'));
+    ta.addEventListener('change', () => NC.commit('Modifier le texte'));
     ta.addEventListener('keydown', (e) => e.stopPropagation());
-    const row = (label, ...ctrl) => h('div', { class: 'eg-row' }, h('span', { class: 'eg-label' }, label), h('span', { class: 'eg-ctrl' }, ...ctrl));
     const sc = (k, o) => NC.scrub(Object.assign({ value: T[k], onInput: live((v) => (T[k] = v)), onCommit: (v) => { T[k] = v; NC.commit('Texte'); } }, o));
-    const alignBtns = h('span', { class: 'seg' }, ...['left', 'center', 'right'].map((a) => h('button', { class: 'seg-b' + (T.align === a ? ' on' : ''), onclick: () => NC.edit('Alignement', () => (T.align = a)) }, { left: '⇤', center: '↔', right: '⇥' }[a])));
     const col = (k) => NC.colorInput(T[k], live((v) => (T[k] = v)), (v) => { T[k] = v; NC.commit('Couleur'); });
-    const chk = (k, label) => NC.checkbox(label, T[k], (v) => NC.edit(label, () => (T[k] = v)));
+    const sec = (title, ...kids) => h('div', { class: 'pp-sec' }, h('div', { class: 'pp-head' }, h('i', { html: I.chevron }), h('span', null, title), h('span', { class: 'spacer' }), h('span', { class: 'pp-wrench', html: I.wrench })), h('div', { class: 'pp-body' }, ...kids));
+    const styles = { regular: 'Regular', italic: 'Italic', semibold: 'Semibold', bold: 'Bold', bolditalic: 'Bold Italic', black: 'Black' };
+    const curStyle = T.weight >= 900 ? 'black' : T.weight >= 700 ? (T.italic ? 'bolditalic' : 'bold') : T.weight >= 600 ? 'semibold' : T.italic ? 'italic' : 'regular';
+    const setStyle = (v) => NC.edit('Style de police', () => { T.weight = { regular: 400, italic: 400, semibold: 600, bold: 700, bolditalic: 700, black: 900 }[v]; T.italic = v === 'italic' || v === 'bolditalic'; });
+    const tb = (label, on, title, fn, cls) => h('button', { class: 'pp-tb' + (on ? ' on' : '') + (cls ? ' ' + cls : ''), title, onclick: fn }, label);
+    const size = h('input', { type: 'range', min: 6, max: 400, value: T.size, class: 'pp-slider' });
+    const sizeVal = h('span', { class: 'pp-val' }, String(Math.round(T.size)));
+    size.addEventListener('input', () => { T.size = +size.value; sizeVal.textContent = size.value; E(); });
+    size.addEventListener('change', () => NC.commit('Taille de la police'));
+    const alignIc = (a) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="' + { left: 'M4 6h16M4 10h10M4 14h16M4 18h10', center: 'M4 6h16M7 10h10M4 14h16M7 18h10', right: 'M4 6h16M10 10h10M4 14h16M10 18h10' }[a] + '"/></svg>';
+    const aligns = h('div', { class: 'pp-aligns' }, ...['left', 'center', 'right'].map((a) => h('button', { class: 'pp-al' + (T.align === a ? ' on' : ''), html: alignIc(a), title: { left: 'Aligner à gauche', center: 'Centrer', right: 'Aligner à droite' }[a], onclick: () => NC.edit('Alignement', () => (T.align = a)) })));
+    const metric = (icon, title, el) => h('div', { class: 'pp-metric', title }, h('span', { class: 'pp-mic' }, icon), el);
+    const look = (k, label, ...extra) => h('div', { class: 'pp-look' }, NC.checkbox('', T[k] !== false && (k === 'fill' ? true : T[k]), (v) => NC.edit(label, () => (T[k] = v))), h('span', { class: 'pp-sw' }, ...extra.slice(0, 1)), h('span', { class: 'pp-lab' }, label), h('span', { class: 'spacer' }), ...extra.slice(1));
     egBody.append(
-      h('div', { class: 'eg-subhead' }, 'Texte'), ta,
-      row('Police', NC.select(FONTS, T.font, (v) => NC.edit('Police', () => (T.font = v)))),
-      row('Taille', sc('size', { min: 6, max: 600, unit: 'px' })),
-      row('Graisse', NC.select({ 300: 'Légère', 400: 'Normale', 600: 'Semi-grasse', 700: 'Grasse', 800: 'Très grasse', 900: 'Noire' }, String(T.weight), (v) => NC.edit('Graisse', () => (T.weight = +v)))),
-      row('Style', NC.checkbox('Italique', T.italic, (v) => NC.edit('Italique', () => (T.italic = v))), alignBtns),
-      row('Interlettrage', sc('tracking', { min: -50, max: 200, unit: 'px' })),
-      row('Interligne', sc('lineHeight', { min: 0.6, max: 3, step: 0.01 })),
-      h('div', { class: 'eg-subhead' }, 'Aspect'),
-      row('Fond (remplissage)', col('color')),
-      row(chk('stroke', 'Contour'), col('strokeColor'), sc('strokeWidth', { min: 0, max: 60, unit: 'px' })),
-      row(chk('shadow', 'Ombre'), col('shadowColor'), sc('shadowBlur', { min: 0, max: 120, unit: 'px' })),
-      row(chk('bg', 'Arrière-plan'), col('bgColor'), sc('bgOpacity', { min: 0, max: 100, unit: '%' })),
-      h('div', { class: 'eg-subhead' }, 'Alignement et transformation'),
-      row('Position', h('button', { class: 'btn small', onclick: () => NC.edit('Centrer', () => { c.motion.posX.value = NC.project.settings.width / 2; c.motion.posY.value = NC.project.settings.height / 2; c.motion.posX.keys = c.motion.posY.keys = null; }) }, 'Centrer'), h('button', { class: 'btn small', onclick: () => NC.showPanel('effectControls') }, 'Options d’effet…')),
+      h('div', { class: 'pp-layer-head' }, h('i', { html: I.type }), h('b', null, c.name || 'texte'), h('span', { class: 'spacer' }), h('span', { class: 'muted' }, '•••')),
+      h('div', { class: 'pp-layers' }, h('div', { class: 'pp-layer on' }, h('i', { class: 'pp-eye', html: I.eye }), h('span', { class: 'pp-T' }, 'T'), (T.text.split('\n')[0] || 'texte').slice(0, 40))),
+      sec('Texte',
+        ta,
+        NC.select(FONTS, T.font, (v) => NC.edit('Police', () => (T.font = v))),
+        h('div', { class: 'pp-stylerow' }, NC.select(styles, curStyle, setStyle),
+          tb('T', T.weight >= 700, 'Faux gras', () => NC.edit('Faux gras', () => (T.weight = T.weight >= 700 ? 400 : 700)), 'b'),
+          tb('T', T.italic, 'Faux italique', () => NC.edit('Faux italique', () => (T.italic = !T.italic)), 'i'),
+          tb('TT', T.caps, 'Tout en capitales', () => NC.edit('Capitales', () => (T.caps = !T.caps))),
+          tb('T', T.underline, 'Souligné', () => NC.edit('Souligné', () => (T.underline = !T.underline)), 'u')),
+        h('div', { class: 'pp-sizerow' }, h('span', null, 'Taille de la police'), sizeVal),
+        size,
+        aligns,
+        h('div', { class: 'pp-metrics' },
+          metric('VA', 'Approche (interlettrage)', sc('tracking', { min: -50, max: 200 })),
+          metric('A↕', 'Interligne', sc('lineHeight', { min: 0.6, max: 3, step: 0.01 })))),
+      sec('Apparence',
+        look('fill', 'Fond', col('color')),
+        look('stroke', 'Contour', col('strokeColor'), sc('strokeWidth', { min: 0, max: 60 })),
+        look('bg', 'Arrière-plan', col('bgColor'), sc('bgOpacity', { min: 0, max: 100, unit: '%' })),
+        look('shadow', 'Ombre portée', col('shadowColor'), sc('shadowBlur', { min: 0, max: 120 }))),
+      sec('Aligner et transformer',
+        h('div', { class: 'pp-stylerow' },
+          h('button', { class: 'btn small', onclick: () => NC.edit('Centrer horizontalement', () => { c.motion.posX.value = NC.project.settings.width / 2; c.motion.posX.keys = null; }) }, 'Centrer H'),
+          h('button', { class: 'btn small', onclick: () => NC.edit('Centrer verticalement', () => { c.motion.posY.value = NC.project.settings.height / 2; c.motion.posY.keys = null; }) }, 'Centrer V'),
+          h('button', { class: 'btn small', onclick: () => NC.showPanel('effectControls') }, 'Options d’effet'))),
       tpl);
   }
   NC.on('change', () => { if (!document.activeElement || !document.activeElement.classList.contains('eg-text')) renderEG(); });
   NC.on('selection', renderEG);
 
   /* ============================ MIXEUR ============================ */
-  const mx = NC.registerPanel('mixer', 'Mixeur de pistes audio');
+  const mx = NC.registerPanel('mixer', 'Mixage des pistes audio');
   const mxBody = h('div', { class: 'mixer' });
   mx.el.appendChild(mxBody);
   let mxMeters = [];
@@ -647,7 +720,7 @@
   NC.on('change', renderInfo); NC.on('selection', renderInfo); NC.on('time', () => !NC.engine.playing && renderInfo()); NC.on('layout', renderInfo);
 
   /* ============================ MARQUEURS ============================ */
-  const mk = NC.registerPanel('markers', 'Marqueurs');
+  const mk = NC.registerPanel('markers', 'Marques');
   const mkBody = h('div', { class: 'markers-list' });
   mk.el.appendChild(mkBody);
   function renderMarkers() {
