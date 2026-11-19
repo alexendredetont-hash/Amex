@@ -224,8 +224,7 @@ img.mon-media { object-fit: contain; width: 100%; height: 100%; background: tran
 .tl-row.add-row { height: 34px; border-bottom: 0; }
 .tl-divider { height: 6px; background: #121316; border-bottom: 1px solid #22252a; position: relative; }
 .tl-divider-h { position: sticky; left: 0; width: 150px; height: 100%; background: #121316; z-index: 12; }
-.tl-playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--playhead); z-index: 11; pointer-events: none; }
-.tl-ph-head { position: sticky; top: 0; width: 13px; height: 16px; margin-left: -6px; background: var(--playhead); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); z-index: 21; }
+.tl-playhead { position: absolute; top: 0; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--playhead); z-index: 11; pointer-events: none; box-shadow: 0 0 3px rgba(255, 107, 94, .5); }
 .tl-snapline { position: absolute; top: 28px; bottom: 0; width: 1px; background: #f5d547; box-shadow: 0 0 4px #f5d547; z-index: 13; pointer-events: none; display: none; }
 .tl-snapline.razor { background: #fff; box-shadow: none; opacity: .7; }
 .tl-inout { position: absolute; top: 28px; bottom: 0; background: rgba(62, 198, 180, .055); border-left: 1px solid rgba(62, 198, 180, .4); border-right: 1px solid rgba(62, 198, 180, .4); pointer-events: none; z-index: 1; }

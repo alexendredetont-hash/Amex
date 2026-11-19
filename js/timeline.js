@@ -47,7 +47,7 @@
   rulerWrap.appendChild(ruler);
   rulerRow.append(corner, rulerWrap);
   const tracksEl = h('div', { class: 'tl-tracks' });
-  const playheadEl = h('div', { class: 'tl-playhead' }, h('div', { class: 'tl-ph-head' }));
+  const playheadEl = h('div', { class: 'tl-playhead' });
   const snapLine = h('div', { class: 'tl-snapline' });
   const marquee = h('div', { class: 'tl-marquee' });
   const inoutEl = h('div', { class: 'tl-inout' });
@@ -314,11 +314,11 @@
     tcEl.textContent = NC.tc(NC.ui.playhead);
   }
   function followPlayhead() {
-    if (!NC.engine.playing) return;
+    if (document.body.classList.contains('dragging-clip')) return;
     const x = t2x(NC.ui.playhead);
     const vw = scroll.clientWidth - HEADER_W;
-    if (x > scroll.scrollLeft + vw - 20) scroll.scrollLeft = x - 40;
-    else if (x < scroll.scrollLeft) scroll.scrollLeft = Math.max(0, x - 40);
+    if (x > scroll.scrollLeft + vw - 20) scroll.scrollLeft = NC.engine.playing ? x - 40 : x - vw / 2;
+    else if (x < scroll.scrollLeft) scroll.scrollLeft = Math.max(0, NC.engine.playing ? x - 40 : x - vw / 2);
   }
 
   /* ---------- Règle ---------- */
@@ -363,6 +363,15 @@
       x.fillStyle = '#3ec6b4';
       if (s.inPoint != null) x.fillRect(a, H - 12, 2, 12);
       if (s.outPoint != null) x.fillRect(b - 2, H - 12, 2, 12);
+    }
+    // tête de lecture
+    const phx = t2x(NC.ui.playhead) - sl;
+    if (phx > -8 && phx < vw + 8) {
+      x.fillStyle = '#ff6b5e';
+      x.beginPath();
+      x.moveTo(phx - 6, 0); x.lineTo(phx + 6, 0); x.lineTo(phx + 6, 10); x.lineTo(phx, 17); x.lineTo(phx - 6, 10);
+      x.closePath(); x.fill();
+      x.fillRect(phx - 0.75, 17, 1.5, H - 17);
     }
     // marqueurs
     for (const mk of s.markers) {
@@ -1302,7 +1311,7 @@
   NC.on('selection', () => render());
   NC.on('settings', render);
   NC.on('layout', () => { drawRuler(); });
-  NC.on('time', () => { updatePlayhead(); followPlayhead(); });
+  NC.on('time', () => { updatePlayhead(); followPlayhead(); drawRuler(); });
   NC.on('projectLoaded', () => setTimeout(NC.zoomFit, 50));
   setTimeout(() => NC.setTool('select'), 0);
 })();

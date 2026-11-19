@@ -104,7 +104,7 @@
     const dpr = devicePixelRatio || 1;
     const W = Math.max(50, Math.round(wrap.width * dpr)), H = Math.max(50, Math.round(wrap.height * dpr));
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = wrap.width + 'px'; cv.style.height = wrap.height + 'px'; }
-    const x = cv.getContext('2d');
+    const x = cv.getContext('2d', { willReadFrequently: true });
     x.fillStyle = '#0b0c0e'; x.fillRect(0, 0, W, H);
     const pc = NC.engine.canvas;
     const sw = 240, sh = Math.max(1, Math.round((240 * pc.height) / pc.width));
