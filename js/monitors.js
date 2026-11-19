@@ -1,4 +1,4 @@
-/* Webcraft — moniteurs Source et Programme */
+/* Webcut — moniteurs Source et Programme */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -235,6 +235,10 @@
   const pPlayBtn = btn(I.play, 'Lecture/Arrêt (Espace)', () => NC.engine.toggle(), 'play');
   const loopBtn = btn(I.loop, 'Lecture en boucle entre entrée et sortie', () => { NC.engine.loopPlayback = !NC.engine.loopPlayback; loopBtn.classList.toggle('on', NC.engine.loopPlayback); });
   const safeBtn = btn(I.safe, 'Marges de sécurité', () => { P.safe = !P.safe; safeBtn.classList.toggle('on', P.safe); drawOverlay(); });
+  const rulerBtn = btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3h18v5H8v13H3z"/><path d="M6 3v2M9 3v3M12 3v2M15 3v3M18 3v2M3 11h2M3 14h3M3 17h2"/></svg>', 'Afficher les règles', () => { P.rulers = !P.rulers; rulerBtn.classList.toggle('on', P.rulers); drawOverlay(); });
+  const gridBtn = btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg>', 'Afficher la grille (règle des tiers)', () => { P.grid = !P.grid; gridBtn.classList.toggle('on', P.grid); drawOverlay(); });
+  const fxBtn = h('button', { class: 'tbtn fxb on', title: 'Activer/désactiver tous les effets dans l’aperçu' }, 'fx');
+  fxBtn.onclick = () => { NC.engine.bypassFx = !NC.engine.bypassFx; fxBtn.classList.toggle('on', !NC.engine.bypassFx); NC.engine.requestRender(); NC.toast(NC.engine.bypassFx ? 'Effets désactivés dans l’aperçu' : 'Effets activés'); };
   const pBar = h('div', { class: 'mon-row-wrap' },
     h('div', { class: 'mon-row' }, pTc, pSeqName, h('span', { class: 'spacer' }), zoomSel, resSel, pDur),
     h('div', { class: 'mon-row center' },
@@ -250,7 +254,7 @@
       btn(I.lift, 'Élever (;)', () => NC.ops.lift()),
       btn(I.extract, 'Extraire (\')', () => NC.ops.extract()),
       btn(I.camera, 'Exporter l’image (Ctrl+Maj+E)', () => NC.exportFrame()),
-      h('span', { class: 'sep' }), loopBtn, safeBtn));
+      h('span', { class: 'sep' }), loopBtn, safeBtn, rulerBtn, gridBtn, fxBtn));
   pp.el.append(pView, pScrub, h('div', { class: 'mon-bar' }, pBar));
 
   NC.markSeqIn = () => NC.edit('Marquer l’entrée', () => {
@@ -383,6 +387,26 @@
     x.clearRect(0, 0, overlay.width, overlay.height);
     const k = (P.dispScale || 1) * dpr;
     const Sx = NC.project.settings;
+    if (P.grid) {
+      x.strokeStyle = 'rgba(255,255,255,.35)';
+      x.lineWidth = 1;
+      x.beginPath();
+      for (const f of [1 / 3, 2 / 3]) { x.moveTo(overlay.width * f, 0); x.lineTo(overlay.width * f, overlay.height); x.moveTo(0, overlay.height * f); x.lineTo(overlay.width, overlay.height * f); }
+      x.stroke();
+    }
+    if (P.rulers) {
+      const R = 16 * dpr;
+      x.fillStyle = 'rgba(20,20,20,.85)';
+      x.fillRect(0, 0, overlay.width, R); x.fillRect(0, 0, R, overlay.height);
+      x.strokeStyle = '#9a9a9a'; x.fillStyle = '#cfcfcf'; x.font = (9 * dpr) + 'px sans-serif';
+      x.beginPath();
+      for (let i = 0; i <= 100; i += 2) {
+        const px = (overlay.width * i) / 100, py = (overlay.height * i) / 100, L = i % 10 === 0 ? R : R * 0.4;
+        x.moveTo(px, R); x.lineTo(px, R - L); x.moveTo(R, py); x.lineTo(R - L, py);
+        if (i % 10 === 0 && i) { x.fillText(String(i), px + 2, R * 0.55); x.save(); x.translate(R * 0.6, py + 2); x.rotate(Math.PI / 2); x.fillText(String(i), 0, 0); x.restore(); }
+      }
+      x.stroke();
+    }
     if (P.safe) {
       x.strokeStyle = 'rgba(255,255,255,.45)';
       x.lineWidth = 1;

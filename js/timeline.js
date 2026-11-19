@@ -1,4 +1,4 @@
-/* Webcraft — panneau Montage (timeline) : pistes, clips, outils, interactions */
+/* Webcut — panneau Montage (timeline) : pistes, clips, outils, interactions */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -229,7 +229,8 @@
     const suffix = c.linkId && fromVideo ? (c.type === 'video' ? ' [V]' : ' [A]') : '';
     const nm = c.gen === 'title' ? (c.text.text.split('\n')[0] || 'Titre') : c.name + suffix;
     const fx = h('span', { class: 'clip-fx' + (c.effects.length ? ' on' : ''), title: c.effects.length ? c.effects.map((f) => NC.EFFECTS[f.type].name).join(', ') : 'Aucun effet' }, 'fx');
-    const wave = c.type === 'audio' ? h('span', { class: 'clip-wave-ic', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>' }) : null;
+    const tagIc = c.type === 'audio' && c.audio.tag && NC.AUDIO_TAGS ? NC.AUDIO_TAGS[c.audio.tag] : null;
+    const wave = tagIc ? h('span', { class: 'clip-wave-ic tag', title: tagIc.label, html: tagIc.icon }) : c.type === 'audio' ? h('span', { class: 'clip-wave-ic', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>' }) : null;
     el.appendChild(h('div', { class: 'clip-label' }, h('span', { class: 'clip-name' }, nm), ...badges, h('span', { class: 'spacer' }), wave, fx));
     if (NC.ui.showKeyframes && track.height >= 34) el.appendChild(rubberBand(c, w, track.height));
     return el;
@@ -320,6 +321,17 @@
     if (!NC.ui.srcPatchA || !NC.track(NC.ui.srcPatchA)) NC.ui.srcPatchA = s.tracks.audio[0].id;
     const tracks = orderedTracks();
     let lastKind = null;
+    const capList = s.captions || [];
+    if (capList.length) {
+      const st = s.captionStyle || {};
+      const row = h('div', { class: 'tl-row cap-row', style: { height: '30px' } });
+      const hd = h('div', { class: 'tl-header cap' }, h('span', { class: 'cap-name' }, 'Sous-titres'), h('span', { class: 'spacer' }),
+        h('button', { class: 'thb eye' + (st.visible === false ? '' : ' on'), html: st.visible === false ? I.eyeOff : I.eye, title: 'Afficher les sous-titres', onclick: () => NC.edit('Afficher les sous-titres', () => { s.captionStyle = Object.assign({}, s.captionStyle, { visible: st.visible === false }); }) }));
+      const lane = h('div', { class: 'tl-lane cap-lane', style: { width: lw + 'px' } });
+      for (const c of capList) lane.appendChild(h('div', { class: 'cap-block', dataset: { cap: c.id }, title: c.text, style: { left: t2x(c.start) + 'px', width: Math.max(4, t2x(c.end - c.start)) + 'px' } }, c.text.split('\n')[0]));
+      row.append(hd, lane);
+      tracksEl.appendChild(row);
+    }
     for (const track of tracks) {
       if (lastKind === 'video' && track.kind === 'audio') tracksEl.appendChild(h('div', { class: 'tl-divider' }, h('div', { class: 'tl-divider-h' })));
       lastKind = track.kind;
@@ -635,6 +647,37 @@
     if (tool === 'select' || tool === 'ripple' || tool === 'rolling' || tool === 'rate' || tool === 'pen') return startMove(ev, c);
   });
 
+  tracksEl.addEventListener('pointerdown', (ev) => {
+    const b = ev.target.closest('.cap-block');
+    if (!b || ev.button !== 0) return;
+    ev.stopPropagation();
+    const c = (NC.project.seq.captions || []).find((x) => x.id === b.dataset.cap);
+    if (!c) return;
+    const r = b.getBoundingClientRect();
+    const mode = ev.clientX - r.left < 6 ? 'in' : r.right - ev.clientX < 6 ? 'out' : 'move';
+    const t0 = laneTimeAt(ev), s0 = c.start, e0 = c.end;
+    let moved = false;
+    tracksEl.setPointerCapture(ev.pointerId);
+    const mv = (e) => {
+      const d = NC.snapToFrame(laneTimeAt(e) - t0);
+      if (!moved && Math.abs(t2x(d)) < 3) return;
+      moved = true;
+      if (mode === 'move') { c.start = Math.max(0, s0 + d); c.end = c.start + (e0 - s0); }
+      else if (mode === 'in') c.start = NC.clamp(s0 + d, 0, e0 - NC.frame());
+      else c.end = Math.max(s0 + NC.frame(), e0 + d);
+      b.style.left = t2x(c.start) + 'px';
+      b.style.width = Math.max(4, t2x(c.end - c.start)) + 'px';
+      NC.engine.requestRender();
+    };
+    const up = () => {
+      tracksEl.removeEventListener('pointermove', mv);
+      tracksEl.removeEventListener('pointerup', up);
+      if (moved) { NC.project.seq.captions.sort((x, y) => x.start - y.start); NC.commit('Modifier le sous-titre'); }
+      else { NC.engine.seek(c.start); NC.showPanel('textPanel'); }
+    };
+    tracksEl.addEventListener('pointermove', mv);
+    tracksEl.addEventListener('pointerup', up);
+  }, true);
   tracksEl.addEventListener('dblclick', (ev) => {
     const trDom = ev.target.closest('.transition');
     if (trDom) {
@@ -1166,6 +1209,8 @@
       { label: 'Renommer…', action: () => NC.prompt('Renommer le clip', 'Nom', c.name, (v) => v && NC.edit('Renommer', () => (c.name = v))) },
       c.mediaId ? { label: 'Afficher dans le projet', action: () => NC.revealMedia(c.mediaId) } : null,
       c.mediaId ? { label: 'Faire correspondre l’image', key: 'f', action: () => NC.matchFrame() } : null,
+      c.type === 'video' && NC.media(c.mediaId) && NC.media(c.mediaId).type === 'video' ? { label: 'Détection de montage de scène…', action: () => NC.detectScenes(c) } : null,
+      c.type === 'video' && !c.gen ? { label: 'Recadrage automatique (remplir le cadre)', action: () => NC.fillFrame(sel) } : null,
     ]);
   });
 

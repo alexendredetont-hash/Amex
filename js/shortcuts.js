@@ -1,4 +1,4 @@
-/* Webcraft — raccourcis clavier (personnalisables) */
+/* Webcut — raccourcis clavier (personnalisables) */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -99,7 +99,7 @@
   /* --- Fichier --- */
   add('import', 'Importer…', 'Fichier', ['ctrl+i'], () => NC.importDialog());
   add('save', 'Enregistrer', 'Fichier', ['ctrl+s'], () => { NC.autosave(); NC.toast('Projet enregistré dans ce navigateur'); });
-  add('saveAs', 'Enregistrer une copie (.webcraft.json)', 'Fichier', ['ctrl+shift+s'], () => NC.downloadProject());
+  add('saveAs', 'Enregistrer une copie (.webcut.json)', 'Fichier', ['ctrl+shift+s'], () => NC.downloadProject());
   add('export', 'Exporter le média…', 'Fichier', ['ctrl+m'], () => NC.exportDialog());
   add('exportFrame', 'Exporter l’image', 'Fichier', ['ctrl+shift+e'], () => NC.exportFrame());
   add('shortcuts', 'Raccourcis clavier…', 'Fichier', ['ctrl+alt+k'], () => NC.shortcutsDialog());

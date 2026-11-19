@@ -1,4 +1,4 @@
-/* Webcraft — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
+/* Webcut — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -98,17 +98,22 @@
 
   function buildAudioFx(entry, clip) {
     const A = E.actx;
-    const sig = clip.effects.filter((f) => f.enabled && NC.EFFECTS[f.type].kind === 'audio').map((f) => f.id).join('|');
+    const list = clip.effects.filter((f) => f.enabled && NC.EFFECTS[f.type] && NC.EFFECTS[f.type].kind === 'audio').concat(NC.esEffects ? NC.esEffects(clip) : []);
+    const sig = list.map((f) => f.id).join('|');
     if (entry.fxSig === sig) return;
     entry.fxSig = sig;
     try { entry.src.disconnect(); } catch (e) {}
     (entry.fxNodes || []).forEach((n) => n.all.forEach((x) => { try { x.disconnect(); } catch (e) {} }));
     entry.fxNodes = [];
     let last = entry.src;
-    for (const fx of clip.effects) {
-      if (!fx.enabled || NC.EFFECTS[fx.type].kind !== 'audio') continue;
+    for (const fx of list) {
       let node;
       switch (fx.type) {
+        case 'biquad': {
+          const f = A.createBiquadFilter();
+          node = { input: f, output: f, all: [f], update: (p) => { f.type = p.kind; f.frequency.value = p.freq; f.Q.value = p.q || 0.7; f.gain.value = p.db || 0; } };
+          break;
+        }
         case 'gain': { const g = A.createGain(); node = { input: g, output: g, all: [g], update: (p) => g.gain.setTargetAtTime(NC.dbToGain(p.db), A.currentTime, 0.02) }; break; }
         case 'eq3': {
           const lo = A.createBiquadFilter(), mi = A.createBiquadFilter(), hi = A.createBiquadFilter();
@@ -330,7 +335,9 @@
     e.gain.gain.setTargetAtTime(vol, now, 0.012);
     e.pan.pan.setTargetAtTime(NC.clamp(NC.val(c.audio.pan, lt) / 100, -1, 1), now, 0.012);
     e.el.preservesPitch = c.preservePitch !== false;
-    for (const n of e.fxNodes || []) n.update(NC.effectValues(n.fx, lt));
+    const esMap = {};
+    if (NC.esEffects) for (const f of NC.esEffects(c)) esMap[f.id] = f;
+    for (const n of e.fxNodes || []) n.update(NC.effectValues(esMap[n.fx.id] || n.fx, lt));
   }
 
   /* ---------- Lecture ---------- */
@@ -426,8 +433,9 @@
 
   NC.drawTitle = function (x, T, W, H) {
     const lines = String(T.caps ? String(T.text || '').toUpperCase() : T.text || '').split('\n');
-    const size = T.size;
+    const size = T.size * (T.script ? 0.62 : 1);
     x.font = (T.italic ? 'italic ' : '') + (T.weight || 400) + ' ' + size + 'px ' + T.font;
+    if ('fontVariantCaps' in x) x.fontVariantCaps = T.smallCaps ? 'small-caps' : 'normal';
     x.textBaseline = 'middle';
     x.textAlign = T.align;
     if ('letterSpacing' in x) x.letterSpacing = (T.tracking || 0) + 'px';
@@ -436,7 +444,7 @@
     const widths = lines.map((l) => x.measureText(l).width);
     const maxW = Math.max(1, ...widths);
     const ax = T.align === 'left' ? W / 2 - maxW / 2 : T.align === 'right' ? W / 2 + maxW / 2 : W / 2;
-    const y0 = H / 2 - totalH / 2 + lh / 2;
+    const y0 = H / 2 - totalH / 2 + lh / 2 - (T.baseline || 0) + (T.script === 'sup' ? -T.size * 0.35 : T.script === 'sub' ? T.size * 0.2 : 0);
     if (T.bg) {
       const pad = size * 0.35;
       x.save();
@@ -523,8 +531,9 @@
     let css = '', crop = null, flipH = 1, flipV = 1;
     const pixelFx = [], postFx = [];
     let shadow = null;
+    const noFx = (E.exporting && E.exporting.o.fx === false) || E.bypassFx;
     for (const fx of c.effects) {
-      if (!fx.enabled) continue;
+      if (!fx.enabled || noFx) continue;
       const def = NC.EFFECTS[fx.type];
       if (!def || def.media !== 'video') continue;
       const p = NC.effectValues(fx, lt);
@@ -615,6 +624,24 @@
         lctx.globalAlpha = 1;
         lctx.globalCompositeOperation = 'source-over';
       }
+    }
+    const mk = c.opacity.mask;
+    if (mk && mk.type && mk.type !== 'none') {
+      fitSize(tmp2, W, H);
+      t2ctx.setTransform(1, 0, 0, 1, 0, 0);
+      t2ctx.clearRect(0, 0, W, H);
+      const fe = NC.val(mk.feather, lt) * r;
+      t2ctx.filter = fe > 0.5 ? 'blur(' + fe.toFixed(1) + 'px)' : 'none';
+      t2ctx.fillStyle = '#fff';
+      const cx = (NC.val(mk.cx, lt) / 100) * W, cy = (NC.val(mk.cy, lt) / 100) * H, mw = (NC.val(mk.w, lt) / 100) * W, mh = (NC.val(mk.h, lt) / 100) * H;
+      t2ctx.beginPath();
+      if (mk.type === 'ellipse') t2ctx.ellipse(cx, cy, Math.max(1, mw / 2), Math.max(1, mh / 2), 0, 0, Math.PI * 2);
+      else t2ctx.rect(cx - mw / 2, cy - mh / 2, mw, mh);
+      t2ctx.fill();
+      t2ctx.filter = 'none';
+      lctx.globalCompositeOperation = mk.invert ? 'destination-out' : 'destination-in';
+      lctx.drawImage(tmp2, 0, 0);
+      lctx.globalCompositeOperation = 'source-over';
     }
     return {
       opacity: NC.clamp(NC.val(c.opacity.opacity, lt) / 100, 0, 1),
@@ -763,6 +790,7 @@
         if (t >= c.start && t < NC.clipEnd(c)) { E._curOut = out; drawClip(ctx, c, t, null, r); }
       }
     }
+    if (NC.drawCaptions && !(E.exporting && E.exporting.o.captions === false)) NC.drawCaptions(ctx, t, r);
   };
 
   /* ---------- Image fixe (PNG) ---------- */
@@ -784,8 +812,9 @@
   E.startExport = async function (o) {
     E.pause();
     E.ensureAudio();
-    const mime = E.pickMime(o.format);
+    const mime = o.video === false ? ['audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported(m)) : E.pickMime(o.format);
     if (!mime) throw new Error('Ce format n’est pas pris en charge par votre navigateur.');
+    if (o.video === false && !o.audio) throw new Error('Rien à exporter : la vidéo et l’audio sont désactivés.');
     const S = NC.project.settings;
     E.exporting = { scale: o.scale, start: o.start, end: o.end, o, waiting: false };
     E.resize();
@@ -795,10 +824,10 @@
     await waitReady(o.start, 6000);
     E.render(o.start, E.canvas);
     const vs = E.canvas.captureStream(o.fps || S.fps);
-    const tracks = [...vs.getVideoTracks()];
+    const tracks = o.video === false ? [] : [...vs.getVideoTracks()];
     if (o.audio) tracks.push(...E.recDest.stream.getAudioTracks());
     const stream = new MediaStream(tracks);
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: o.vbr * 1e6, audioBitsPerSecond: 192000 });
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: o.vbr * 1e6, audioBitsPerSecond: (o.abr || 192) * 1000 });
     const chunks = [];
     rec.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
     rec.onstop = () => {

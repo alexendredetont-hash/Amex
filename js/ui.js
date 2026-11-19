@@ -1,4 +1,4 @@
-/* Webcraft — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
+/* Webcut — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -224,12 +224,15 @@
   };
 
   NC.WORKSPACES = {
-    montage: { label: 'Montage', frames: { A: ['source', 'effectControls', 'mixer', 'markers'], B: ['program'], C: ['project', 'effects', 'history', 'info'], D: ['timeline'], E: [] } },
+    debase: { label: 'De base', frames: { A: ['source', 'effectControls', 'mixer'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential', 'essentialSound', 'textPanel', 'lumetri'] }, layout: { colE: 22 } },
+    vertical: { label: 'Vertical', frames: { A: ['source', 'effectControls'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential', 'textPanel'] }, layout: { colL: 38, colE: 26, rowT: 60 } },
     assemblage: { label: 'Assemblage', frames: { A: ['project', 'source'], B: ['program'], C: ['effects', 'history', 'markers'], D: ['timeline'], E: [] }, layout: { colL: 46, rowT: 58 } },
+    montage: { label: 'Montage', frames: { A: ['source', 'effectControls', 'mixer', 'markers'], B: ['program'], C: ['project', 'effects', 'history', 'info'], D: ['timeline'], E: [] } },
     couleur: { label: 'Couleur', frames: { A: ['scopes', 'source', 'effectControls'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['lumetri'] } },
     effets: { label: 'Effets', frames: { A: ['effectControls', 'source', 'markers'], B: ['program'], C: ['project', 'history', 'info'], D: ['timeline'], E: ['effects'] } },
-    audio: { label: 'Audio', frames: { A: ['mixer', 'effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: [] } },
-    titres: { label: 'Légendes et graphiques', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential'] } },
+    audio: { label: 'Audio', frames: { A: ['mixer', 'effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essentialSound'] } },
+    titres: { label: 'Légendes et graphiques', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['textPanel', 'essential'] } },
+    tous: { label: 'Tous les panneaux', frames: { A: ['source', 'effectControls', 'mixer', 'markers', 'scopes'], B: ['program'], C: ['project', 'effects', 'history', 'info'], D: ['timeline'], E: ['essential', 'essentialSound', 'textPanel', 'lumetri'] } },
   };
   const frameActive = {};
   NC.applyWorkspace = function (name) {
@@ -272,10 +275,32 @@
       t.addEventListener('dblclick', () => NC.toggleMaximize(frame));
       tabs.appendChild(t);
     }
+    const more = h('button', { class: 'tab-more', title: 'Autres panneaux' }, '»');
+    tabs.appendChild(more);
     tabs.appendChild(h('div', { class: 'tab-spacer' }));
     tabs.appendChild(h('button', { class: 'icon-btn tab-max', html: NC.I.maximize, title: 'Agrandir le cadre (`)', onclick: () => NC.toggleMaximize(frame) }));
     for (const id of ids) NC.panels[id].el.classList.toggle('hidden', frameActive[f] !== id);
+    requestAnimationFrame(() => fitTabs(tabs, more, f));
   }
+  function fitTabs(tabs, more, f) {
+    const els = [...tabs.querySelectorAll('.tab')];
+    els.forEach((e) => (e.style.display = ''));
+    more.style.display = 'none';
+    const hidden = [];
+    let guard = 0;
+    while (tabs.scrollWidth > tabs.clientWidth + 1 && guard++ < 30) {
+      const cand = els.filter((e) => e.style.display !== 'none' && !e.classList.contains('active')).pop();
+      if (!cand) break;
+      cand.style.display = 'none';
+      hidden.unshift(cand);
+      more.style.display = '';
+    }
+    more.onclick = (ev) => {
+      const r = ev.currentTarget.getBoundingClientRect();
+      NC.contextMenu(r.left, r.bottom, hidden.map((e) => ({ label: e.textContent, action: () => e.dispatchEvent(new MouseEvent('mousedown')) })));
+    };
+  }
+  NC.on('layout', () => { for (const f of ['A', 'B', 'C', 'D', 'E']) { const fr = document.getElementById('frame' + f); const t = fr && fr.querySelector('.tabs'); const m = t && t.querySelector('.tab-more'); if (m) fitTabs(t, m, f); } });
   NC.setPanelTitle = function (id, title) {
     const p = NC.panels[id];
     if (!p || p.title === title) return;

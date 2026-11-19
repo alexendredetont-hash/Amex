@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Webcraft — Studio de montage vidéo en ligne</title>
-<meta name="description" content="Webcraft : montage vidéo dans le navigateur.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='2' width='30' height='28' rx='5' fill='%2312233d' stroke='%234a9ff0' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='%238cc3ff' text-anchor='middle'%3EWc%3C/text%3E%3C/svg%3E">
+<title>Webcut — Studio de montage vidéo en ligne</title>
+<meta name="description" content="Webcut : montage vidéo dans le navigateur.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='5' fill='%2312233d' stroke='%234a9ff0' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='12' fill='%238cc3ff' text-anchor='middle'%3EWc%3C/text%3E%3C/svg%3E">
 <style>
-/* Webcraft — thème sombre */
+/* Webcut — thème sombre */
 :root {
   --bg: #1b1b1b;
   --bg2: #232323;
@@ -797,12 +797,162 @@ body { background: var(--bg); }
 .seq-name { display: flex; align-items: center; gap: 10px; margin-top: auto; }
 .seq-name span { white-space: nowrap; color: #cfcfcf; }
 
+/* logo carré Webcut */
+.logo, #menubar .logo { width: 20px; height: 20px; aspect-ratio: 1; border-radius: 4px; font-size: 9px; letter-spacing: -.3px; padding: 0; flex: none; }
+.logo.big { width: 56px; height: 56px; border-radius: 12px; font-size: 22px; }
+
+/* onglets : bouton » */
+.tab-more { background: none; border: 0; color: #d0d0d0; font-size: 15px; padding: 0 8px; cursor: pointer; }
+.tab-more:hover { color: #fff; }
+.pj-row { grid-template-columns: 22px minmax(120px, 2fr) 0.9fr 0.95fr 0.95fr 1.1fr; }
+
+/* Amélioration essentielle de l'audio + Texte */
+.es-body, .tx-body { flex: 1; overflow: auto; padding: 4px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.es-tabs { display: flex; gap: 22px; border-bottom: 1px solid #2c2c2c; margin: 0 -14px; padding: 0 14px; flex: none; }
+.es-tab { background: none; border: 0; color: #b5b5b5; padding: 8px 0 7px; cursor: pointer; border-bottom: 2px solid transparent; font-size: 13px; }
+.es-tab.on { color: #fff; border-bottom-color: #fff; }
+.es-title { font-size: 16px; font-weight: 600; color: #e8e8e8; margin-top: 4px; }
+.es-field { display: flex; flex-direction: column; gap: 6px; color: #c8c8c8; }
+.es-field.dim { opacity: .5; }
+.es-field select.inp, .es-presetrow select.inp { width: 100%; background: #141414; padding: 6px; }
+.es-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 40px 0 20px; }
+.es-wave { width: 60px; height: 40px; color: #cfcfcf; }
+.es-empty b { font-size: 15px; }
+.es-tagbtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.es-tagbtns.big { justify-content: flex-start; }
+.es-tagbtn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 4px; background: #1a1a1a; border: 1px solid #3a3a3a; color: #e6e6e6; cursor: pointer; font-size: 13px; }
+.es-tagbtn i { width: 16px; height: 16px; }
+.es-tagbtn:hover:not(:disabled) { border-color: #8a8a8a; }
+.es-tagbtn:disabled { opacity: .45; cursor: default; }
+.es-tagbtn.on { border-color: #2d8ceb; }
+.es-typerow { display: flex; align-items: center; gap: 10px; color: #e6e6e6; }
+.es-typerow i { width: 20px; height: 20px; }
+.es-btn { background: #1a1a1a; border: 1px solid #3a3a3a; color: #e6e6e6; padding: 6px 14px; border-radius: 4px; cursor: pointer; align-self: flex-start; }
+.es-btn:hover:not(:disabled) { border-color: #8a8a8a; }
+.es-btn:disabled { opacity: .45; }
+.es-sec { border-top: 1px solid #2c2c2c; }
+.es-sec.off .es-sec-body { opacity: .45; pointer-events: none; }
+.es-sec-head { display: flex; align-items: center; gap: 10px; padding: 12px 0; font-weight: 600; cursor: pointer; font-size: 13px; }
+.es-sec-head i { width: 12px; height: 12px; transition: transform .15s; }
+.es-sec-head.open i { transform: rotate(90deg); }
+.es-sec-body { display: flex; flex-direction: column; gap: 12px; padding: 0 0 14px 2px; }
+.es-slider { display: flex; flex-direction: column; gap: 4px; }
+.es-sl-top { display: flex; justify-content: space-between; color: #d0d0d0; }
+.es-val { color: #9a9a9a; }
+.es-val.blue { color: #2d8ceb; }
+.es-range { width: 100%; accent-color: #d6d6d6; }
+.es-ends { display: flex; justify-content: space-between; color: #7a7a7a; font-size: 11px; }
+.es-clipvol { border-top: 1px solid #2c2c2c; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.es-clipvol.off .es-range { opacity: .4; }
+.es-cv-top { display: flex; align-items: center; gap: 10px; }
+.es-browse-cat { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 600; }
+.es-browse-cat i { width: 16px; height: 16px; }
+.es-browse-item { text-align: left; background: #1a1a1a; border: 1px solid #333; color: #e0e0e0; border-radius: 4px; padding: 7px 10px; cursor: pointer; }
+.es-browse-item:hover:not(:disabled) { border-color: #2d8ceb; }
+.es-browse-item:disabled { opacity: .5; cursor: default; }
+.clip-wave-ic.tag { width: 15px; height: 15px; opacity: 1; }
+.tx-toolbar { display: flex; align-items: center; gap: 6px; }
+.tx-list { display: flex; flex-direction: column; gap: 6px; }
+.tx-item { border: 1px solid #2c2c2c; border-radius: 4px; padding: 6px 8px; background: #191919; cursor: pointer; }
+.tx-item.on { border-color: #2d8ceb; }
+.tx-tc { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #2d8ceb; margin-bottom: 4px; }
+.tx-tc span { cursor: pointer; }
+.tx-text { color: #e6e6e6; }
+.tx-edit { width: 100%; background: transparent; border: 0; color: #eee; resize: vertical; font: inherit; outline: none; user-select: text; }
+.tx-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 40px 10px; }
+.pill-ic { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.cap-row .tl-lane { background: #191919; }
+.tl-header.cap { gap: 6px; }
+.cap-name { color: #d6d6d6; font-size: 12px; padding-left: 8px; }
+.cap-block { position: absolute; top: 4px; bottom: 4px; background: #5a5a5a; border: 1px solid #8a8a8a; border-radius: 2px; color: #fff; font-size: 11px; padding: 2px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: grab; }
+.cap-block:hover { background: #6a6a6a; }
+
+/* Mixage des pistes audio */
+.mixer { gap: 0; padding: 6px 4px; }
+.mx-strip { width: 132px; background: transparent; border: 0; border-right: 1px solid #2a2a2a; border-radius: 0; padding: 4px 8px; gap: 8px; }
+.mx-strip.master { background: transparent; border-color: transparent; }
+.mx-sel { width: 100%; background: #141414; border: 1px solid #3a3a3a; color: #ddd; border-radius: 3px; padding: 3px 4px; font-size: 12px; }
+.mx-knobwrap { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 74px; }
+.mx-knobrow { display: flex; align-items: flex-end; gap: 2px; }
+.mx-knob { width: 46px; height: 46px; color: #e6e6e6; cursor: ns-resize; }
+.mx-g { color: #2d8ceb; font-size: 12px; }
+.mx-kval { color: #2d8ceb; font-size: 12px; }
+.mx-ms { display: flex; gap: 14px; justify-content: center; }
+.mx-msb { background: none; border: 0; color: #cfcfcf; font-size: 12px; cursor: pointer; width: 20px; border-radius: 3px; }
+.mx-msb.on.mute { background: #3b8f4d; color: #fff; }
+.mx-msb.on.solo { background: #c9a227; color: #222; }
+.mx-faderzone { flex: 1; display: flex; gap: 4px; min-height: 170px; width: 100%; justify-content: center; }
+.mx-fwrap { position: relative; display: flex; gap: 2px; padding: 12px 0; }
+.mx-scale { position: relative; width: 22px; font-size: 10px; color: #a8a8a8; }
+.mx-scale span { position: absolute; right: 0; transform: translateY(-50%); }
+.mx-scale.r span { left: 2px; right: auto; }
+.mx-scale .mx-dbl { top: -10px; }
+.mx-ftrack { position: relative; width: 8px; background: #0c0c0c; border-left: 1px dotted #555; border-right: 1px dotted #555; cursor: pointer; }
+.mx-fthumb { position: absolute; left: 50%; width: 14px; height: 24px; transform: translate(-50%, -50%); background: #222; border: 2px solid #d6d6d6; border-radius: 3px; }
+.mx-fthumb::after { content: ""; position: absolute; left: 2px; right: 2px; top: 50%; height: 2px; background: #d6d6d6; }
+.mx-mwrap { position: relative; display: flex; gap: 2px; padding: 12px 0; }
+.mx-meter { width: 14px; height: 100%; border-radius: 1px; }
+.mx-db { color: #2d8ceb; font-family: "Segoe UI", system-ui, sans-serif; font-size: 12px; }
+.mx-name { display: flex; gap: 12px; color: #d6d6d6; font-size: 12px; }
+.mx-idx { color: #e6e6e6; }
+
+/* sélecteur de polices */
+.fp { display: flex; align-items: stretch; background: #0f0f0f; border: 1px solid #3a3a3a; border-radius: 3px; }
+.fp:focus-within { border-color: #2d8ceb; }
+.fp-input { flex: 1; min-width: 0; background: transparent; border: 0; color: #eee; padding: 6px 8px; outline: none; font-size: 13px; }
+.fp-btn { width: 30px; border: 0; border-left: 1px solid #3a3a3a; background: transparent; color: #ccc; padding: 6px; cursor: pointer; }
+.fp-pop { position: fixed; z-index: 450; background: #252525; border: 1px solid #3c3c3c; border-radius: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.6); display: flex; flex-direction: column; max-height: 320px; }
+.fp-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #333; color: #d0d0d0; }
+.fp-fav { width: 22px; height: 22px; padding: 3px; border: 0; background: none; color: #bbb; cursor: pointer; border-radius: 3px; }
+.fp-fav.on { color: #fff; background: #3a3a3a; }
+.fp-list { overflow: auto; padding: 4px 0; }
+.fp-row { display: flex; align-items: center; gap: 10px; padding: 4px 10px; cursor: pointer; }
+.fp-row:hover, .fp-row.on { background: #353535; }
+.fp-star { width: 18px; height: 18px; padding: 1px; border: 0; background: none; color: #8a8a8a; cursor: pointer; flex: none; }
+.fp-star.on { color: #f0c94a; }
+.fp-name { flex: 1; color: #e6e6e6; font-size: 13px; }
+.fp-sample { font-size: 17px; color: #fff; width: 90px; text-align: left; }
+.fp-none { padding: 14px; }
+
+/* page Exporter (version capture) */
+.ex-left { width: 290px; padding: 0; }
+.ex-src { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid #2c2c2c; }
+.ex-src i { width: 16px; height: 16px; color: #a6c86a; }
+.ex-left-head { display: flex; justify-content: space-between; padding: 14px 16px 8px; }
+.ex-left .ex-dest { margin: 2px 10px; padding: 9px 10px; }
+.ex-left .ex-dest small { font-size: 11px; }
+.ex-group { color: #9a9a9a; font-size: 11px; font-weight: 700; padding: 14px 16px 6px; letter-spacing: .3px; }
+.ex-note { padding: 0 16px; }
+.ex-center { max-width: none; padding: 0; gap: 0; border-right: 1px solid #2c2c2c; }
+.ex-center-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; }
+.ex-center-head i { width: 16px; height: 16px; }
+.ex-center > .ex-field { padding: 8px 18px; grid-template-columns: 120px minmax(0, 1fr) auto; }
+.ex-name { background: #0f0f0f; border: 1px solid #2d8ceb; color: #fff; padding: 6px 8px; border-radius: 3px; }
+.ex-blue { color: #2d8ceb; }
+.ex-secwrap { border-top: 1px solid #2c2c2c; }
+.ex-secwrap:first-of-type { margin-top: 10px; }
+.ex-sec { border-top: 0; padding: 10px 18px; font-size: 11px; font-weight: 700; letter-spacing: .3px; }
+.ex-sec-body { padding: 0 18px 12px 36px; }
+.ex-sec-body .ex-field { grid-template-columns: 150px 1fr; }
+.ex-inline { display: flex; align-items: center; gap: 10px; }
+.ex-right { width: auto; flex: 1.2; min-width: 380px; }
+.ex-prevtitle { font-size: 13px; }
+.ex-prev-wrap { background: #111; min-height: 200px; }
+.ex-ruler { position: relative; height: 22px; cursor: pointer; background: repeating-linear-gradient(90deg, transparent 0 11px, #6a6a6a 11px 12px) bottom / 100% 7px no-repeat; border-bottom: 2px solid #3a3a3a; }
+.ex-rhead { position: absolute; top: 2px; width: 10px; height: 12px; margin-left: -5px; background: #2d8ceb; clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
+.ex-transport { display: flex; align-items: center; gap: 6px; }
+.ex-transport select.inp { background: #141414; }
+.ex-sum { flex-direction: row; gap: 24px; font-size: 12px; }
+.ex-sumcol { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ex-sumhead { margin-bottom: 2px; }
+.tbtn.fxb { font-style: italic; font-family: Georgia, serif; font-size: 14px; width: 28px; }
+
 </style>
 </head>
 <body>
 
   <header id="menubar">
-    <div class="brand" title="Webcraft"><span class="logo">Wc</span><span class="brand-name">Webcraft</span></div>
+    <div class="brand" title="Webcut"><span class="logo">Wc</span><span class="brand-name">Webcut</span></div>
     <nav id="menus"></nav>
     <div class="spacer"></div>
     <span id="save-state" class="saved">●</span>
@@ -815,7 +965,8 @@ body { background: var(--bg); }
       <button class="ws-name" id="btn-ws" title="Espaces de travail"></button>
       <button class="hbtn ghost" id="btn-undo" title="Annuler (Ctrl+Z)"></button>
       <button class="hbtn ghost" id="btn-redo" title="Rétablir (Ctrl+Maj+Z)"></button>
-      <button class="hbtn ghost" id="btn-export" title="Exportation rapide (Ctrl+M)"></button>
+      <button class="hbtn ghost" id="btn-export" title="Exportation rapide"></button>
+      <button class="hbtn ghost" id="btn-full" title="Plein écran"></button>
     </div>
   </header>
 
@@ -845,7 +996,7 @@ body { background: var(--bg); }
   <div id="drop-overlay"><div>Déposez vos vidéos, sons et images pour les importer</div></div>
 
   <script>
-/* Webcraft — noyau : utilitaires, modèle de projet, historique, bus d'événements */
+/* Webcut — noyau : utilitaires, modèle de projet, historique, bus d'événements */
 (function () {
   'use strict';
   const NC = (window.NC = window.NC || {});
@@ -1172,7 +1323,7 @@ body { background: var(--bg); }
   };
 })();
 
-/* Webcraft — jeu d'icônes SVG (dessinées pour Webcraft) */
+/* Webcut — jeu d'icônes SVG (dessinées pour Webcut) */
 (function () {
   'use strict';
   const s = (d, vb) => '<svg viewBox="' + (vb || '0 0 24 24') + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
@@ -1244,7 +1395,7 @@ body { background: var(--bg); }
   };
 })();
 
-/* Webcraft — définitions des effets, transitions et fabrique de clips */
+/* Webcut — définitions des effets, transitions et fabrique de clips */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -1683,7 +1834,7 @@ body { background: var(--bg); }
   };
 })();
 
-/* Webcraft — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
+/* Webcut — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -1863,7 +2014,7 @@ body { background: var(--bg); }
     files = Array.from(files || []);
     const added = [];
     for (const file of files) {
-      if (/\.(webcraft|kinora)(\.json)?$/i.test(file.name) || file.type === 'application/json') {
+      if (/\.(webcut|webcraft|kinora)(\.json)?$/i.test(file.name) || file.type === 'application/json') {
         await NC.openProjectFile(file);
         continue;
       }
@@ -2010,7 +2161,7 @@ body { background: var(--bg); }
   /* ---------- Sauvegarde / chargement du projet ---------- */
   function projectJSON() {
     return JSON.stringify({
-      app: 'webcraft', version: 1, savedAt: new Date().toISOString(),
+      app: 'webcut', version: 1, savedAt: new Date().toISOString(),
       name: NC.project.name, settings: NC.project.settings,
       media: NC.project.media.map(NC.serializeMedia), seq: NC.project.seq,
     });
@@ -2082,13 +2233,13 @@ body { background: var(--bg); }
   };
   NC.downloadProject = function () {
     const blob = new Blob([projectJSON()], { type: 'application/json' });
-    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.webcraft.json');
+    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.webcut.json');
     NC.toast('Projet enregistré (les médias restent à relier sur un autre appareil)');
   };
   NC.openProjectFile = async function (file) {
     try {
       const data = JSON.parse(await file.text());
-      if (data.app !== 'webcraft' && data.app !== 'kinora') throw new Error('Ce fichier n’est pas un projet Webcraft.');
+      if (!['webcut', 'webcraft', 'kinora'].includes(data.app)) throw new Error('Ce fichier n’est pas un projet Webcut.');
       await loadProjectData(data, false);
       NC.toast('Projet ouvert : ' + data.name);
     } catch (e) {
@@ -2131,7 +2282,7 @@ body { background: var(--bg); }
   };
 })();
 
-/* Webcraft — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
+/* Webcut — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -2231,17 +2382,22 @@ body { background: var(--bg); }
 
   function buildAudioFx(entry, clip) {
     const A = E.actx;
-    const sig = clip.effects.filter((f) => f.enabled && NC.EFFECTS[f.type].kind === 'audio').map((f) => f.id).join('|');
+    const list = clip.effects.filter((f) => f.enabled && NC.EFFECTS[f.type] && NC.EFFECTS[f.type].kind === 'audio').concat(NC.esEffects ? NC.esEffects(clip) : []);
+    const sig = list.map((f) => f.id).join('|');
     if (entry.fxSig === sig) return;
     entry.fxSig = sig;
     try { entry.src.disconnect(); } catch (e) {}
     (entry.fxNodes || []).forEach((n) => n.all.forEach((x) => { try { x.disconnect(); } catch (e) {} }));
     entry.fxNodes = [];
     let last = entry.src;
-    for (const fx of clip.effects) {
-      if (!fx.enabled || NC.EFFECTS[fx.type].kind !== 'audio') continue;
+    for (const fx of list) {
       let node;
       switch (fx.type) {
+        case 'biquad': {
+          const f = A.createBiquadFilter();
+          node = { input: f, output: f, all: [f], update: (p) => { f.type = p.kind; f.frequency.value = p.freq; f.Q.value = p.q || 0.7; f.gain.value = p.db || 0; } };
+          break;
+        }
         case 'gain': { const g = A.createGain(); node = { input: g, output: g, all: [g], update: (p) => g.gain.setTargetAtTime(NC.dbToGain(p.db), A.currentTime, 0.02) }; break; }
         case 'eq3': {
           const lo = A.createBiquadFilter(), mi = A.createBiquadFilter(), hi = A.createBiquadFilter();
@@ -2463,7 +2619,9 @@ body { background: var(--bg); }
     e.gain.gain.setTargetAtTime(vol, now, 0.012);
     e.pan.pan.setTargetAtTime(NC.clamp(NC.val(c.audio.pan, lt) / 100, -1, 1), now, 0.012);
     e.el.preservesPitch = c.preservePitch !== false;
-    for (const n of e.fxNodes || []) n.update(NC.effectValues(n.fx, lt));
+    const esMap = {};
+    if (NC.esEffects) for (const f of NC.esEffects(c)) esMap[f.id] = f;
+    for (const n of e.fxNodes || []) n.update(NC.effectValues(esMap[n.fx.id] || n.fx, lt));
   }
 
   /* ---------- Lecture ---------- */
@@ -2559,8 +2717,9 @@ body { background: var(--bg); }
 
   NC.drawTitle = function (x, T, W, H) {
     const lines = String(T.caps ? String(T.text || '').toUpperCase() : T.text || '').split('\n');
-    const size = T.size;
+    const size = T.size * (T.script ? 0.62 : 1);
     x.font = (T.italic ? 'italic ' : '') + (T.weight || 400) + ' ' + size + 'px ' + T.font;
+    if ('fontVariantCaps' in x) x.fontVariantCaps = T.smallCaps ? 'small-caps' : 'normal';
     x.textBaseline = 'middle';
     x.textAlign = T.align;
     if ('letterSpacing' in x) x.letterSpacing = (T.tracking || 0) + 'px';
@@ -2569,7 +2728,7 @@ body { background: var(--bg); }
     const widths = lines.map((l) => x.measureText(l).width);
     const maxW = Math.max(1, ...widths);
     const ax = T.align === 'left' ? W / 2 - maxW / 2 : T.align === 'right' ? W / 2 + maxW / 2 : W / 2;
-    const y0 = H / 2 - totalH / 2 + lh / 2;
+    const y0 = H / 2 - totalH / 2 + lh / 2 - (T.baseline || 0) + (T.script === 'sup' ? -T.size * 0.35 : T.script === 'sub' ? T.size * 0.2 : 0);
     if (T.bg) {
       const pad = size * 0.35;
       x.save();
@@ -2656,8 +2815,9 @@ body { background: var(--bg); }
     let css = '', crop = null, flipH = 1, flipV = 1;
     const pixelFx = [], postFx = [];
     let shadow = null;
+    const noFx = (E.exporting && E.exporting.o.fx === false) || E.bypassFx;
     for (const fx of c.effects) {
-      if (!fx.enabled) continue;
+      if (!fx.enabled || noFx) continue;
       const def = NC.EFFECTS[fx.type];
       if (!def || def.media !== 'video') continue;
       const p = NC.effectValues(fx, lt);
@@ -2748,6 +2908,24 @@ body { background: var(--bg); }
         lctx.globalAlpha = 1;
         lctx.globalCompositeOperation = 'source-over';
       }
+    }
+    const mk = c.opacity.mask;
+    if (mk && mk.type && mk.type !== 'none') {
+      fitSize(tmp2, W, H);
+      t2ctx.setTransform(1, 0, 0, 1, 0, 0);
+      t2ctx.clearRect(0, 0, W, H);
+      const fe = NC.val(mk.feather, lt) * r;
+      t2ctx.filter = fe > 0.5 ? 'blur(' + fe.toFixed(1) + 'px)' : 'none';
+      t2ctx.fillStyle = '#fff';
+      const cx = (NC.val(mk.cx, lt) / 100) * W, cy = (NC.val(mk.cy, lt) / 100) * H, mw = (NC.val(mk.w, lt) / 100) * W, mh = (NC.val(mk.h, lt) / 100) * H;
+      t2ctx.beginPath();
+      if (mk.type === 'ellipse') t2ctx.ellipse(cx, cy, Math.max(1, mw / 2), Math.max(1, mh / 2), 0, 0, Math.PI * 2);
+      else t2ctx.rect(cx - mw / 2, cy - mh / 2, mw, mh);
+      t2ctx.fill();
+      t2ctx.filter = 'none';
+      lctx.globalCompositeOperation = mk.invert ? 'destination-out' : 'destination-in';
+      lctx.drawImage(tmp2, 0, 0);
+      lctx.globalCompositeOperation = 'source-over';
     }
     return {
       opacity: NC.clamp(NC.val(c.opacity.opacity, lt) / 100, 0, 1),
@@ -2896,6 +3074,7 @@ body { background: var(--bg); }
         if (t >= c.start && t < NC.clipEnd(c)) { E._curOut = out; drawClip(ctx, c, t, null, r); }
       }
     }
+    if (NC.drawCaptions && !(E.exporting && E.exporting.o.captions === false)) NC.drawCaptions(ctx, t, r);
   };
 
   /* ---------- Image fixe (PNG) ---------- */
@@ -2917,8 +3096,9 @@ body { background: var(--bg); }
   E.startExport = async function (o) {
     E.pause();
     E.ensureAudio();
-    const mime = E.pickMime(o.format);
+    const mime = o.video === false ? ['audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported(m)) : E.pickMime(o.format);
     if (!mime) throw new Error('Ce format n’est pas pris en charge par votre navigateur.');
+    if (o.video === false && !o.audio) throw new Error('Rien à exporter : la vidéo et l’audio sont désactivés.');
     const S = NC.project.settings;
     E.exporting = { scale: o.scale, start: o.start, end: o.end, o, waiting: false };
     E.resize();
@@ -2928,10 +3108,10 @@ body { background: var(--bg); }
     await waitReady(o.start, 6000);
     E.render(o.start, E.canvas);
     const vs = E.canvas.captureStream(o.fps || S.fps);
-    const tracks = [...vs.getVideoTracks()];
+    const tracks = o.video === false ? [] : [...vs.getVideoTracks()];
     if (o.audio) tracks.push(...E.recDest.stream.getAudioTracks());
     const stream = new MediaStream(tracks);
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: o.vbr * 1e6, audioBitsPerSecond: 192000 });
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: o.vbr * 1e6, audioBitsPerSecond: (o.abr || 192) * 1000 });
     const chunks = [];
     rec.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
     rec.onstop = () => {
@@ -3006,7 +3186,7 @@ body { background: var(--bg); }
   };
 })();
 
-/* Webcraft — opérations de montage */
+/* Webcut — opérations de montage */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -3622,9 +3802,63 @@ body { background: var(--bg); }
     }
     return best != null ? { t: best, snapped: best } : { t, snapped: null };
   };
+
+  /* ---------- Détection de montage de scène : coupe aux changements de plan ---------- */
+  NC.detectScenes = async function (clip) {
+    const m = NC.media(clip.mediaId);
+    if (!m || m.type !== 'video' || !m.url) return NC.toast('Média vidéo indisponible');
+    const bar = NC.h('div', { class: 'progress-bar' }, NC.h('div', { class: 'progress-fill' }));
+    const info = NC.h('p', { class: 'muted' }, 'Analyse des images…');
+    let cancel = false;
+    const dlg = NC.modal({ title: 'Détection de montage de scène', sticky: true, body: NC.h('div', { class: 'form' }, bar, info), buttons: [{ label: 'Annuler', action: () => { cancel = true; } }] });
+    const v = document.createElement('video');
+    v.muted = true; v.preload = 'auto'; v.src = m.url;
+    await new Promise((res) => { v.onloadeddata = res; v.onerror = res; setTimeout(res, 8000); });
+    const cv = document.createElement('canvas'); cv.width = 48; cv.height = 27;
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    const seek = (t) => new Promise((res) => { const done = () => { v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); v.currentTime = t; setTimeout(done, 1500); });
+    const a = clip.in, b = clip.out;
+    const step = Math.max(1 / (m.fps || 25) * 2, (b - a) / 1200);
+    let prev = null, last = a;
+    const cuts = [], diffs = [];
+    for (let t = a; t < b && !cancel; t += step) {
+      await seek(t);
+      x.drawImage(v, 0, 0, 48, 27);
+      const d = x.getImageData(0, 0, 48, 27).data;
+      const hist = new Float32Array(24);
+      for (let i = 0; i < d.length; i += 4) { hist[d[i] >> 5]++; hist[8 + (d[i + 1] >> 5)]++; hist[16 + (d[i + 2] >> 5)]++; }
+      const n = d.length / 4;
+      if (prev) {
+        let diff = 0;
+        for (let k = 0; k < 24; k++) diff += Math.abs(hist[k] - prev[k]) / n;
+        diff /= 3;
+        diffs.push(diff);
+        const recent = diffs.slice(-12, -1);
+        const avg = recent.length ? recent.reduce((p, q) => p + q, 0) / recent.length : 0;
+        if (diff > 0.45 && diff > avg * 3 && t - last > 0.6) { cuts.push(t); last = t; }
+      }
+      prev = hist;
+      bar.firstChild.style.width = (((t - a) / (b - a)) * 100).toFixed(1) + '%';
+      info.textContent = 'Analyse : ' + NC.tc(t - a) + ' / ' + NC.tc(b - a) + ' — ' + cuts.length + ' changement(s) de plan trouvé(s)';
+    }
+    v.removeAttribute('src'); v.load();
+    dlg.close();
+    if (cancel) return;
+    if (!cuts.length) return NC.toast('Aucun changement de plan détecté');
+    NC.edit('Détection de montage de scène', () => {
+      let target = clip;
+      for (const sc of cuts) {
+        const tt = NC.snapToFrame(target.start + (sc - target.in) / (target.speed || 1));
+        const parts = O.splitGroup(target, tt, NC.ui.linkedSelection);
+        const nv = parts.find((p) => p.type === 'video');
+        if (nv) target = nv;
+      }
+    });
+    NC.toast(cuts.length + ' coupe(s) ajoutée(s) aux changements de plan');
+  };
 })();
 
-/* Webcraft — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
+/* Webcut — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -3850,12 +4084,15 @@ body { background: var(--bg); }
   };
 
   NC.WORKSPACES = {
-    montage: { label: 'Montage', frames: { A: ['source', 'effectControls', 'mixer', 'markers'], B: ['program'], C: ['project', 'effects', 'history', 'info'], D: ['timeline'], E: [] } },
+    debase: { label: 'De base', frames: { A: ['source', 'effectControls', 'mixer'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential', 'essentialSound', 'textPanel', 'lumetri'] }, layout: { colE: 22 } },
+    vertical: { label: 'Vertical', frames: { A: ['source', 'effectControls'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential', 'textPanel'] }, layout: { colL: 38, colE: 26, rowT: 60 } },
     assemblage: { label: 'Assemblage', frames: { A: ['project', 'source'], B: ['program'], C: ['effects', 'history', 'markers'], D: ['timeline'], E: [] }, layout: { colL: 46, rowT: 58 } },
+    montage: { label: 'Montage', frames: { A: ['source', 'effectControls', 'mixer', 'markers'], B: ['program'], C: ['project', 'effects', 'history', 'info'], D: ['timeline'], E: [] } },
     couleur: { label: 'Couleur', frames: { A: ['scopes', 'source', 'effectControls'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['lumetri'] } },
     effets: { label: 'Effets', frames: { A: ['effectControls', 'source', 'markers'], B: ['program'], C: ['project', 'history', 'info'], D: ['timeline'], E: ['effects'] } },
-    audio: { label: 'Audio', frames: { A: ['mixer', 'effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: [] } },
-    titres: { label: 'Légendes et graphiques', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential'] } },
+    audio: { label: 'Audio', frames: { A: ['mixer', 'effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essentialSound'] } },
+    titres: { label: 'Légendes et graphiques', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['textPanel', 'essential'] } },
+    tous: { label: 'Tous les panneaux', frames: { A: ['source', 'effectControls', 'mixer', 'markers', 'scopes'], B: ['program'], C: ['project', 'effects', 'history', 'info'], D: ['timeline'], E: ['essential', 'essentialSound', 'textPanel', 'lumetri'] } },
   };
   const frameActive = {};
   NC.applyWorkspace = function (name) {
@@ -3898,10 +4135,32 @@ body { background: var(--bg); }
       t.addEventListener('dblclick', () => NC.toggleMaximize(frame));
       tabs.appendChild(t);
     }
+    const more = h('button', { class: 'tab-more', title: 'Autres panneaux' }, '»');
+    tabs.appendChild(more);
     tabs.appendChild(h('div', { class: 'tab-spacer' }));
     tabs.appendChild(h('button', { class: 'icon-btn tab-max', html: NC.I.maximize, title: 'Agrandir le cadre (`)', onclick: () => NC.toggleMaximize(frame) }));
     for (const id of ids) NC.panels[id].el.classList.toggle('hidden', frameActive[f] !== id);
+    requestAnimationFrame(() => fitTabs(tabs, more, f));
   }
+  function fitTabs(tabs, more, f) {
+    const els = [...tabs.querySelectorAll('.tab')];
+    els.forEach((e) => (e.style.display = ''));
+    more.style.display = 'none';
+    const hidden = [];
+    let guard = 0;
+    while (tabs.scrollWidth > tabs.clientWidth + 1 && guard++ < 30) {
+      const cand = els.filter((e) => e.style.display !== 'none' && !e.classList.contains('active')).pop();
+      if (!cand) break;
+      cand.style.display = 'none';
+      hidden.unshift(cand);
+      more.style.display = '';
+    }
+    more.onclick = (ev) => {
+      const r = ev.currentTarget.getBoundingClientRect();
+      NC.contextMenu(r.left, r.bottom, hidden.map((e) => ({ label: e.textContent, action: () => e.dispatchEvent(new MouseEvent('mousedown')) })));
+    };
+  }
+  NC.on('layout', () => { for (const f of ['A', 'B', 'C', 'D', 'E']) { const fr = document.getElementById('frame' + f); const t = fr && fr.querySelector('.tabs'); const m = t && t.querySelector('.tab-more'); if (m) fitTabs(t, m, f); } });
   NC.setPanelTitle = function (id, title) {
     const p = NC.panels[id];
     if (!p || p.title === title) return;
@@ -3976,7 +4235,7 @@ body { background: var(--bg); }
   };
 })();
 
-/* Webcraft — moniteurs Source et Programme */
+/* Webcut — moniteurs Source et Programme */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -4213,6 +4472,10 @@ body { background: var(--bg); }
   const pPlayBtn = btn(I.play, 'Lecture/Arrêt (Espace)', () => NC.engine.toggle(), 'play');
   const loopBtn = btn(I.loop, 'Lecture en boucle entre entrée et sortie', () => { NC.engine.loopPlayback = !NC.engine.loopPlayback; loopBtn.classList.toggle('on', NC.engine.loopPlayback); });
   const safeBtn = btn(I.safe, 'Marges de sécurité', () => { P.safe = !P.safe; safeBtn.classList.toggle('on', P.safe); drawOverlay(); });
+  const rulerBtn = btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3h18v5H8v13H3z"/><path d="M6 3v2M9 3v3M12 3v2M15 3v3M18 3v2M3 11h2M3 14h3M3 17h2"/></svg>', 'Afficher les règles', () => { P.rulers = !P.rulers; rulerBtn.classList.toggle('on', P.rulers); drawOverlay(); });
+  const gridBtn = btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg>', 'Afficher la grille (règle des tiers)', () => { P.grid = !P.grid; gridBtn.classList.toggle('on', P.grid); drawOverlay(); });
+  const fxBtn = h('button', { class: 'tbtn fxb on', title: 'Activer/désactiver tous les effets dans l’aperçu' }, 'fx');
+  fxBtn.onclick = () => { NC.engine.bypassFx = !NC.engine.bypassFx; fxBtn.classList.toggle('on', !NC.engine.bypassFx); NC.engine.requestRender(); NC.toast(NC.engine.bypassFx ? 'Effets désactivés dans l’aperçu' : 'Effets activés'); };
   const pBar = h('div', { class: 'mon-row-wrap' },
     h('div', { class: 'mon-row' }, pTc, pSeqName, h('span', { class: 'spacer' }), zoomSel, resSel, pDur),
     h('div', { class: 'mon-row center' },
@@ -4228,7 +4491,7 @@ body { background: var(--bg); }
       btn(I.lift, 'Élever (;)', () => NC.ops.lift()),
       btn(I.extract, 'Extraire (\')', () => NC.ops.extract()),
       btn(I.camera, 'Exporter l’image (Ctrl+Maj+E)', () => NC.exportFrame()),
-      h('span', { class: 'sep' }), loopBtn, safeBtn));
+      h('span', { class: 'sep' }), loopBtn, safeBtn, rulerBtn, gridBtn, fxBtn));
   pp.el.append(pView, pScrub, h('div', { class: 'mon-bar' }, pBar));
 
   NC.markSeqIn = () => NC.edit('Marquer l’entrée', () => {
@@ -4361,6 +4624,26 @@ body { background: var(--bg); }
     x.clearRect(0, 0, overlay.width, overlay.height);
     const k = (P.dispScale || 1) * dpr;
     const Sx = NC.project.settings;
+    if (P.grid) {
+      x.strokeStyle = 'rgba(255,255,255,.35)';
+      x.lineWidth = 1;
+      x.beginPath();
+      for (const f of [1 / 3, 2 / 3]) { x.moveTo(overlay.width * f, 0); x.lineTo(overlay.width * f, overlay.height); x.moveTo(0, overlay.height * f); x.lineTo(overlay.width, overlay.height * f); }
+      x.stroke();
+    }
+    if (P.rulers) {
+      const R = 16 * dpr;
+      x.fillStyle = 'rgba(20,20,20,.85)';
+      x.fillRect(0, 0, overlay.width, R); x.fillRect(0, 0, R, overlay.height);
+      x.strokeStyle = '#9a9a9a'; x.fillStyle = '#cfcfcf'; x.font = (9 * dpr) + 'px sans-serif';
+      x.beginPath();
+      for (let i = 0; i <= 100; i += 2) {
+        const px = (overlay.width * i) / 100, py = (overlay.height * i) / 100, L = i % 10 === 0 ? R : R * 0.4;
+        x.moveTo(px, R); x.lineTo(px, R - L); x.moveTo(R, py); x.lineTo(R - L, py);
+        if (i % 10 === 0 && i) { x.fillText(String(i), px + 2, R * 0.55); x.save(); x.translate(R * 0.6, py + 2); x.rotate(Math.PI / 2); x.fillText(String(i), 0, 0); x.restore(); }
+      }
+      x.stroke();
+    }
     if (P.safe) {
       x.strokeStyle = 'rgba(255,255,255,.45)';
       x.lineWidth = 1;
@@ -4513,7 +4796,7 @@ body { background: var(--bg); }
   NC.drawProgramOverlay = drawOverlay;
 })();
 
-/* Webcraft — panneau Montage (timeline) : pistes, clips, outils, interactions */
+/* Webcut — panneau Montage (timeline) : pistes, clips, outils, interactions */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -4744,7 +5027,8 @@ body { background: var(--bg); }
     const suffix = c.linkId && fromVideo ? (c.type === 'video' ? ' [V]' : ' [A]') : '';
     const nm = c.gen === 'title' ? (c.text.text.split('\n')[0] || 'Titre') : c.name + suffix;
     const fx = h('span', { class: 'clip-fx' + (c.effects.length ? ' on' : ''), title: c.effects.length ? c.effects.map((f) => NC.EFFECTS[f.type].name).join(', ') : 'Aucun effet' }, 'fx');
-    const wave = c.type === 'audio' ? h('span', { class: 'clip-wave-ic', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>' }) : null;
+    const tagIc = c.type === 'audio' && c.audio.tag && NC.AUDIO_TAGS ? NC.AUDIO_TAGS[c.audio.tag] : null;
+    const wave = tagIc ? h('span', { class: 'clip-wave-ic tag', title: tagIc.label, html: tagIc.icon }) : c.type === 'audio' ? h('span', { class: 'clip-wave-ic', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>' }) : null;
     el.appendChild(h('div', { class: 'clip-label' }, h('span', { class: 'clip-name' }, nm), ...badges, h('span', { class: 'spacer' }), wave, fx));
     if (NC.ui.showKeyframes && track.height >= 34) el.appendChild(rubberBand(c, w, track.height));
     return el;
@@ -4835,6 +5119,17 @@ body { background: var(--bg); }
     if (!NC.ui.srcPatchA || !NC.track(NC.ui.srcPatchA)) NC.ui.srcPatchA = s.tracks.audio[0].id;
     const tracks = orderedTracks();
     let lastKind = null;
+    const capList = s.captions || [];
+    if (capList.length) {
+      const st = s.captionStyle || {};
+      const row = h('div', { class: 'tl-row cap-row', style: { height: '30px' } });
+      const hd = h('div', { class: 'tl-header cap' }, h('span', { class: 'cap-name' }, 'Sous-titres'), h('span', { class: 'spacer' }),
+        h('button', { class: 'thb eye' + (st.visible === false ? '' : ' on'), html: st.visible === false ? I.eyeOff : I.eye, title: 'Afficher les sous-titres', onclick: () => NC.edit('Afficher les sous-titres', () => { s.captionStyle = Object.assign({}, s.captionStyle, { visible: st.visible === false }); }) }));
+      const lane = h('div', { class: 'tl-lane cap-lane', style: { width: lw + 'px' } });
+      for (const c of capList) lane.appendChild(h('div', { class: 'cap-block', dataset: { cap: c.id }, title: c.text, style: { left: t2x(c.start) + 'px', width: Math.max(4, t2x(c.end - c.start)) + 'px' } }, c.text.split('\n')[0]));
+      row.append(hd, lane);
+      tracksEl.appendChild(row);
+    }
     for (const track of tracks) {
       if (lastKind === 'video' && track.kind === 'audio') tracksEl.appendChild(h('div', { class: 'tl-divider' }, h('div', { class: 'tl-divider-h' })));
       lastKind = track.kind;
@@ -5150,6 +5445,37 @@ body { background: var(--bg); }
     if (tool === 'select' || tool === 'ripple' || tool === 'rolling' || tool === 'rate' || tool === 'pen') return startMove(ev, c);
   });
 
+  tracksEl.addEventListener('pointerdown', (ev) => {
+    const b = ev.target.closest('.cap-block');
+    if (!b || ev.button !== 0) return;
+    ev.stopPropagation();
+    const c = (NC.project.seq.captions || []).find((x) => x.id === b.dataset.cap);
+    if (!c) return;
+    const r = b.getBoundingClientRect();
+    const mode = ev.clientX - r.left < 6 ? 'in' : r.right - ev.clientX < 6 ? 'out' : 'move';
+    const t0 = laneTimeAt(ev), s0 = c.start, e0 = c.end;
+    let moved = false;
+    tracksEl.setPointerCapture(ev.pointerId);
+    const mv = (e) => {
+      const d = NC.snapToFrame(laneTimeAt(e) - t0);
+      if (!moved && Math.abs(t2x(d)) < 3) return;
+      moved = true;
+      if (mode === 'move') { c.start = Math.max(0, s0 + d); c.end = c.start + (e0 - s0); }
+      else if (mode === 'in') c.start = NC.clamp(s0 + d, 0, e0 - NC.frame());
+      else c.end = Math.max(s0 + NC.frame(), e0 + d);
+      b.style.left = t2x(c.start) + 'px';
+      b.style.width = Math.max(4, t2x(c.end - c.start)) + 'px';
+      NC.engine.requestRender();
+    };
+    const up = () => {
+      tracksEl.removeEventListener('pointermove', mv);
+      tracksEl.removeEventListener('pointerup', up);
+      if (moved) { NC.project.seq.captions.sort((x, y) => x.start - y.start); NC.commit('Modifier le sous-titre'); }
+      else { NC.engine.seek(c.start); NC.showPanel('textPanel'); }
+    };
+    tracksEl.addEventListener('pointermove', mv);
+    tracksEl.addEventListener('pointerup', up);
+  }, true);
   tracksEl.addEventListener('dblclick', (ev) => {
     const trDom = ev.target.closest('.transition');
     if (trDom) {
@@ -5681,6 +6007,8 @@ body { background: var(--bg); }
       { label: 'Renommer…', action: () => NC.prompt('Renommer le clip', 'Nom', c.name, (v) => v && NC.edit('Renommer', () => (c.name = v))) },
       c.mediaId ? { label: 'Afficher dans le projet', action: () => NC.revealMedia(c.mediaId) } : null,
       c.mediaId ? { label: 'Faire correspondre l’image', key: 'f', action: () => NC.matchFrame() } : null,
+      c.type === 'video' && NC.media(c.mediaId) && NC.media(c.mediaId).type === 'video' ? { label: 'Détection de montage de scène…', action: () => NC.detectScenes(c) } : null,
+      c.type === 'video' && !c.gen ? { label: 'Recadrage automatique (remplir le cadre)', action: () => NC.fillFrame(sel) } : null,
     ]);
   });
 
@@ -5883,7 +6211,99 @@ body { background: var(--bg); }
   setTimeout(() => NC.setTool('select'), 0);
 })();
 
-/* Webcraft — panneaux : Projet, Effets, Options d'effet, Graphiques essentiels, Mixeur, Historique, Infos, Marqueurs */
+/* Webcut — sélecteur de polices (aperçu, favoris, polices Google chargées à la demande) */
+(function () {
+  'use strict';
+  const NC = window.NC;
+  const h = NC.h, I = NC.I;
+
+  const SYSTEM = ['Arial', 'Arial Black', 'Helvetica', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Palatino Linotype', 'Courier New', 'Impact', 'Comic Sans MS', 'Brush Script MT', 'Segoe UI'];
+  const GOOGLE = ['Inter', 'Montserrat', 'Roboto', 'Poppins', 'Open Sans', 'Lato', 'Oswald', 'Bebas Neue', 'Anton', 'Archivo Black', 'Raleway', 'Rubik', 'Space Grotesk', 'Playfair Display', 'Merriweather', 'Abril Fatface', 'Lobster', 'Pacifico', 'Dancing Script', 'Caveat', 'Satisfy', 'Permanent Marker', 'Bangers', 'Righteous', 'Russo One', 'Black Ops One', 'Teko', 'Barlow Condensed', 'Shadows Into Light', 'Press Start 2P'];
+  NC.FONT_FAMILIES = [...GOOGLE.map((n) => ({ name: n, google: true })), ...SYSTEM.map((n) => ({ name: n }))].sort((a, b) => a.name.localeCompare(b.name));
+  const loaded = new Set();
+  NC.fontStack = (name) => '"' + name + '", ' + (/(Serif|Georgia|Times|Palatino|Merriweather|Playfair|Abril)/i.test(name) ? 'serif' : /(Courier|Press Start)/.test(name) ? 'monospace' : 'sans-serif');
+  NC.fontName = (stack) => String(stack || '').split(',')[0].replace(/["']/g, '').trim();
+  NC.loadFont = function (name) {
+    const f = NC.FONT_FAMILIES.find((x) => x.name === name);
+    if (!f || !f.google || loaded.has(name)) return;
+    loaded.add(name);
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(name).replace(/%20/g, '+') + ':wght@400;700&display=swap';
+    l.onerror = () => { l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(name).replace(/%20/g, '+') + '&display=swap'; };
+    document.head.appendChild(l);
+    const done = () => { NC.engine.titleCache.clear(); NC.engine.requestRender(); };
+    if (document.fonts && document.fonts.load) setTimeout(() => document.fonts.load('40px "' + name + '"').then(done, done), 300);
+  };
+  function loadAllPreview() {
+    const missing = GOOGLE.filter((n) => !loaded.has(n));
+    if (!missing.length) return;
+    missing.forEach((n) => loaded.add(n));
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?' + missing.map((n) => 'family=' + encodeURIComponent(n).replace(/%20/g, '+')).join('&') + '&display=swap';
+    document.head.appendChild(l);
+  }
+  // charge les polices déjà utilisées par le projet
+  NC.on('projectLoaded', () => { for (const c of NC.project.seq.clips) if (c.text) NC.loadFont(NC.fontName(c.text.font)); });
+
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem('webcut.fontFavs') || '[]'); } catch (e) {}
+  const saveFavs = () => { try { localStorage.setItem('webcut.fontFavs', JSON.stringify(favs)); } catch (e) {} };
+
+  NC.fontPicker = function (stack, onPick) {
+    const cur = NC.fontName(stack);
+    const wrap = h('div', { class: 'fp' });
+    const inp = h('input', { class: 'fp-input', value: cur, spellcheck: 'false' });
+    const btn = h('button', { class: 'fp-btn', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>' });
+    wrap.append(inp, btn);
+    let pop = null, onlyFav = false;
+    const close = () => { if (pop) { pop.remove(); pop = null; document.removeEventListener('mousedown', outside, true); } };
+    const outside = (e) => { if (pop && !pop.contains(e.target) && !wrap.contains(e.target)) { close(); inp.value = cur; } };
+    const open = () => {
+      if (pop) return;
+      loadAllPreview();
+      pop = h('div', { class: 'fp-pop' });
+      const favBtn = h('button', { class: 'fp-fav' + (onlyFav ? ' on' : ''), html: I.star, title: 'Afficher uniquement les favoris' });
+      favBtn.onclick = () => { onlyFav = !onlyFav; favBtn.classList.toggle('on', onlyFav); list(); };
+      const listEl = h('div', { class: 'fp-list' });
+      pop.append(h('div', { class: 'fp-head' }, h('span', null, 'Filtre :'), favBtn, h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, NC.FONT_FAMILIES.length + ' polices')), listEl);
+      const r = wrap.getBoundingClientRect();
+      Object.assign(pop.style, { left: Math.min(r.left, innerWidth - 380) + 'px', top: Math.min(r.bottom + 2, innerHeight - 330) + 'px', width: Math.max(r.width, 340) + 'px' });
+      document.body.appendChild(pop);
+      function list() {
+        listEl.innerHTML = '';
+        const q = inp.value.toLowerCase() === cur.toLowerCase() ? '' : inp.value.toLowerCase();
+        for (const f of NC.FONT_FAMILIES) {
+          if (onlyFav && !favs.includes(f.name)) continue;
+          if (q && !f.name.toLowerCase().includes(q)) continue;
+          const isFav = favs.includes(f.name);
+          const star = h('button', { class: 'fp-star' + (isFav ? ' on' : ''), html: I.star, title: isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' });
+          star.onclick = (e) => { e.stopPropagation(); favs = isFav ? favs.filter((x) => x !== f.name) : favs.concat(f.name); saveFavs(); list(); };
+          const row = h('div', { class: 'fp-row' + (f.name === cur ? ' on' : '') }, star, h('span', { class: 'fp-name' }, f.name), h('span', { class: 'fp-sample', style: { fontFamily: NC.fontStack(f.name) } }, 'Sample'));
+          row.onclick = () => { NC.loadFont(f.name); close(); onPick(NC.fontStack(f.name)); };
+          listEl.appendChild(row);
+        }
+        if (!listEl.children.length) listEl.appendChild(h('div', { class: 'muted fp-none' }, onlyFav ? 'Aucune police favorite : cliquez sur les étoiles.' : 'Aucune police trouvée'));
+        const on = listEl.querySelector('.fp-row.on');
+        on && on.scrollIntoView({ block: 'center' });
+      }
+      list();
+      inp.oninput = list;
+      setTimeout(() => document.addEventListener('mousedown', outside, true));
+    };
+    inp.addEventListener('focus', () => { inp.select(); open(); });
+    inp.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { close(); inp.value = cur; inp.blur(); }
+      if (e.key === 'Enter') { const first = pop && pop.querySelector('.fp-row'); if (first) first.click(); }
+    });
+    btn.onclick = () => (pop ? close() : inp.focus());
+    return wrap;
+  };
+})();
+
+/* Webcut — panneaux : Projet, Effets, Options d'effet, Graphiques essentiels, Mixeur, Historique, Infos, Marqueurs */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -5961,7 +6381,7 @@ body { background: var(--bg); }
     NC.setPanelTitle('project', 'Projet : ' + (NC.project.name || 'Sans titre'));
     const nSel = pjState.sel.size, nTot = NC.project.media.length + 1;
     pjHead.querySelector('.pj-title').innerHTML = '';
-    pjHead.querySelector('.pj-title').append(h('i', { class: 'pj-proj-ic', html: I.folder }), (NC.project.name || 'Sans titre') + '.webcraft');
+    pjHead.querySelector('.pj-title').append(h('i', { class: 'pj-proj-ic', html: I.folder }), (NC.project.name || 'Sans titre') + '.webcut');
     pjCount.textContent = nSel ? nSel + ' sur ' + nTot + ' éléments sélectionnés' : nTot + ' élément(s)';
     pjBody.innerHTML = '';
     pjBody.className = 'pj-body ' + pjState.view;
@@ -5979,13 +6399,14 @@ body { background: var(--bg); }
     const labelColor = { video: '#2f7fb5', audio: '#3f8a2a', image: '#7b5ec9', color: '#b9862e', adjust: '#8a8a8a', bars: '#b9862e' };
     if (pjState.view === 'list') {
       const tbl = h('div', { class: 'pj-list' });
-      tbl.appendChild(h('div', { class: 'pj-row head' }, h('span'), h('span', null, 'Nom ↑'), h('span', null, 'Fréquence d’image'), h('span', null, 'Infos vidéo'), h('span', null, 'Durée')));
+      tbl.appendChild(h('div', { class: 'pj-row head' }, h('span'), h('span', null, 'Nom ↑'), h('span', null, 'Fréquence d’image'), h('span', null, 'Début du média'), h('span', null, 'Fin du média'), h('span', null, 'Infos vidéo')));
       const seqRow = h('div', { class: 'pj-row item seq', title: 'Séquence — double-clic pour l’ouvrir dans le Montage' },
         h('span', { class: 'pj-lab', style: { background: '#5b7f1f' } }),
         h('span', { class: 'nm' }, h('i', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h10M4 12h16M4 18h12M17 4v4M9 10v4M13 16v4"/></svg>' }), S.name),
         h('span', null, fpsTxt(S.fps)),
-        h('span', null, S.width + ' x ' + S.height + ' (1,0)'),
-        h('span', null, NC.tc(NC.seqDuration())));
+        h('span', null, NC.tc(0)),
+        h('span', null, NC.tc(NC.seqDuration())),
+        h('span', null, S.width + ' x ' + S.height + ' (1,0)'));
       seqRow.addEventListener('dblclick', () => NC.showPanel('timeline'));
       tbl.appendChild(seqRow);
       for (const m of items) {
@@ -5993,8 +6414,9 @@ body { background: var(--bg); }
           h('span', { class: 'pj-lab', style: { background: labelColor[m.type] || '#777' } }),
           h('span', { class: 'nm' }, h('i', { html: typeIcon[m.type] || I.film }), m.name),
           h('span', null, m.type === 'video' ? fpsTxt(m.fps) : m.type === 'audio' ? 'Audio' : ''),
-          h('span', null, m.width ? m.width + ' x ' + m.height + ' (1,0)' : ''),
-          h('span', null, isFinite(m.duration) ? NC.tc(m.duration) : ''));
+          h('span', null, isFinite(m.duration) ? NC.tc(0) : ''),
+          h('span', null, isFinite(m.duration) ? NC.tc(m.duration) : ''),
+          h('span', null, m.width ? m.width + ' x ' + m.height + ' (1,0)' : m.type === 'audio' ? '48000 Hz – Stéréo' : ''));
         bindItem(row, m);
         tbl.appendChild(row);
       }
@@ -6388,7 +6810,17 @@ body { background: var(--bg); }
       grid.appendChild(section('motion' + c.id, 'Trajectoire', mBody, { pre: [fxb()], post: [rst('Réinitialiser la trajectoire', () => { c.motion = NC.makeClip({ type: 'video', trackId: c.trackId }).motion; })] }));
       const oBody = h('div', null,
         paramRow(c, c.opacity.opacity, L('Opacité', 'opacity', 0, 100, 0.1, '%', { def: 100 }), 'Opacité'),
-        staticRow('Mode de fusion', NC.select(NC.BLEND_MODES, c.opacity.blend, (v) => NC.edit('Mode de fusion', () => (c.opacity.blend = v)))));
+        staticRow('Mode de fusion', NC.select(NC.BLEND_MODES, c.opacity.blend, (v) => NC.edit('Mode de fusion', () => (c.opacity.blend = v)))),
+        staticRow('Masque', NC.select({ none: 'Aucun', ellipse: 'Ellipse', rect: 'Rectangle' }, (c.opacity.mask && c.opacity.mask.type) || 'none', (v) => NC.edit('Masque', () => {
+          if (v === 'none') delete c.opacity.mask;
+          else c.opacity.mask = Object.assign({ cx: NC.P(50), cy: NC.P(50), w: NC.P(50), h: NC.P(60), feather: NC.P(30), invert: false }, c.opacity.mask || {}, { type: v });
+        }))),
+        ...(c.opacity.mask ? [
+          paramRow(c, c.opacity.mask.cx, L('Centre du masque', 'mcx', -50, 150, 0.1, '%', { def: 50 }), 'Centre du masque', 'Masque', c.opacity.mask.cy, L('', 'mcy', -50, 150, 0.1, '%', { def: 50 })),
+          paramRow(c, c.opacity.mask.w, L('Largeur du masque', 'mw', 0, 200, 0.1, '%', { def: 50 }), 'Largeur du masque'),
+          paramRow(c, c.opacity.mask.h, L('Hauteur du masque', 'mh', 0, 200, 0.1, '%', { def: 60 }), 'Hauteur du masque'),
+          paramRow(c, c.opacity.mask.feather, L('Contour progressif', 'mf', 0, 500, 1, '', { def: 30 }), 'Contour progressif du masque'),
+          staticRow('', NC.checkbox('Inversé', c.opacity.mask.invert, (v) => NC.edit('Masque inversé', () => (c.opacity.mask.invert = v))))] : []));
       grid.appendChild(section('opacity' + c.id, 'Opacité', oBody, { pre: [fxb()], post: [rst('Réinitialiser l’opacité', () => { c.opacity = { opacity: NC.P(100), blend: 'source-over' }; })] }));
       const spd = h('div', null, staticRow('Vitesse', h('button', { class: 'ec-link', onclick: () => NC.speedDialog() }, (Math.round(c.speed * 10000) / 100).toFixed(2).replace('.', ',') + ' %' + (c.reverse ? ' (inversée)' : ''))));
       grid.appendChild(section('time' + c.id, 'Modification de vitesse', spd, { pre: [fxb()] }));
@@ -6498,18 +6930,23 @@ body { background: var(--bg); }
       h('div', { class: 'pp-layers' }, h('div', { class: 'pp-layer on' }, h('i', { class: 'pp-eye', html: I.eye }), h('span', { class: 'pp-T' }, 'T'), (T.text.split('\n')[0] || 'texte').slice(0, 40))),
       sec('Texte',
         ta,
-        NC.select(FONTS, T.font, (v) => NC.edit('Police', () => (T.font = v))),
-        h('div', { class: 'pp-stylerow' }, NC.select(styles, curStyle, setStyle),
+        NC.fontPicker(T.font, (v) => NC.edit('Police', () => (T.font = v))),
+        h('div', { class: 'pp-stylerow' }, NC.select(styles, curStyle, setStyle)),
+        h('div', { class: 'pp-stylerow' },
           tb('T', T.weight >= 700, 'Faux gras', () => NC.edit('Faux gras', () => (T.weight = T.weight >= 700 ? 400 : 700)), 'b'),
           tb('T', T.italic, 'Faux italique', () => NC.edit('Faux italique', () => (T.italic = !T.italic)), 'i'),
-          tb('TT', T.caps, 'Tout en capitales', () => NC.edit('Capitales', () => (T.caps = !T.caps))),
+          tb('TT', T.caps, 'Tout en capitales', () => NC.edit('Capitales', () => { T.caps = !T.caps; if (T.caps) T.smallCaps = false; })),
+          tb('Tᴛ', T.smallCaps, 'Petites capitales', () => NC.edit('Petites capitales', () => { T.smallCaps = !T.smallCaps; if (T.smallCaps) T.caps = false; })),
+          tb('T¹', T.script === 'sup', 'Exposant', () => NC.edit('Exposant', () => (T.script = T.script === 'sup' ? null : 'sup'))),
+          tb('T₁', T.script === 'sub', 'Indice', () => NC.edit('Indice', () => (T.script = T.script === 'sub' ? null : 'sub'))),
           tb('T', T.underline, 'Souligné', () => NC.edit('Souligné', () => (T.underline = !T.underline)), 'u')),
         h('div', { class: 'pp-sizerow' }, h('span', null, 'Taille de la police'), sizeVal),
         size,
         aligns,
         h('div', { class: 'pp-metrics' },
           metric('VA', 'Approche (interlettrage)', sc('tracking', { min: -50, max: 200 })),
-          metric('A↕', 'Interligne', sc('lineHeight', { min: 0.6, max: 3, step: 0.01 })))),
+          metric('A↕', 'Interligne', sc('lineHeight', { min: 0.6, max: 3, step: 0.01 })),
+          metric('Aª', 'Décalage de la ligne de base', sc('baseline', { value: T.baseline || 0, min: -300, max: 300 })))),
       sec('Apparence',
         look('fill', 'Fond', col('color')),
         look('stroke', 'Contour', col('strokeColor'), sc('strokeWidth', { min: 0, max: 60 })),
@@ -6530,31 +6967,80 @@ body { background: var(--bg); }
   const mxBody = h('div', { class: 'mixer' });
   mx.el.appendChild(mxBody);
   let mxMeters = [];
-  function strip(label, obj, key, trackId, extras) {
-    const db = h('span', { class: 'mx-db' }, (obj[key] || 0).toFixed(1) + ' dB');
-    const fader = h('input', { type: 'range', min: -60, max: 12, step: 0.1, value: obj[key] || 0, class: 'mx-fader', orient: 'vertical' });
-    fader.addEventListener('input', () => { obj[key] = +fader.value; db.textContent = (+fader.value).toFixed(1) + ' dB'; });
-    fader.addEventListener('change', () => NC.commit('Volume ' + label));
-    fader.addEventListener('dblclick', () => { obj[key] = 0; NC.commit('Volume ' + label); });
-    const meter = h('canvas', { class: 'mx-meter', width: 8, height: 160 });
-    mxMeters.push([meter, trackId]);
-    return h('div', { class: 'mx-strip' + (trackId === 'master' ? ' master' : '') },
-      h('div', { class: 'mx-name' }, label),
-      extras || h('div', { class: 'mx-pan-pad' }),
-      h('div', { class: 'mx-fader-wrap' }, fader, meter),
-      db);
+  // échelle non linéaire du curseur (comme les consoles) : dB -> position 0 (haut) .. 1 (bas)
+  const FP = [[15, 0], [8, 0.1], [5, 0.16], [0, 0.27], [-1, 0.3], [-4, 0.42], [-7, 0.52], [-10, 0.6], [-13, 0.67], [-16, 0.73], [-22, 0.82], [-31, 0.9], [-60, 1]];
+  const db2pos = (db) => { db = NC.clamp(db, -60, 15); for (let i = 0; i < FP.length - 1; i++) { const [a, pa] = FP[i], [b, pb] = FP[i + 1]; if (db <= a && db >= b) return pa + ((a - db) / (a - b)) * (pb - pa); } return 1; };
+  const pos2db = (p) => { p = NC.clamp(p, 0, 1); for (let i = 0; i < FP.length - 1; i++) { const [a, pa] = FP[i], [b, pb] = FP[i + 1]; if (p >= pa && p <= pb) return a + ((p - pa) / (pb - pa || 1)) * (b - a); } return -60; };
+  const fmtDb = (v) => (v <= -59.9 ? '-∞' : (Math.round(v * 10) / 10).toFixed(1).replace('.', ','));
+  function knob(obj, label) {
+    const val = h('span', { class: 'mx-kval' }, fmtDb(obj.pan || 0).replace('-∞', '0,0'));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 40 40');
+    svg.setAttribute('class', 'mx-knob');
+    svg.innerHTML = '<circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2"/><line x1="20" y1="20" x2="20" y2="6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+    const line = svg.querySelector('line');
+    const draw = () => { line.setAttribute('transform', 'rotate(' + (obj.pan || 0) * 1.35 + ' 20 20)'); val.textContent = String(Math.round(obj.pan || 0)).replace('-0', '0') + ',0'; };
+    draw();
+    svg.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      svg.setPointerCapture(e.pointerId);
+      const y0 = e.clientY, p0 = obj.pan || 0;
+      const mv = (ev) => { obj.pan = NC.clamp(Math.round(p0 + (y0 - ev.clientY)), -100, 100); draw(); };
+      const up = () => { svg.removeEventListener('pointermove', mv); svg.removeEventListener('pointerup', up); NC.commit('Panoramique ' + label); };
+      svg.addEventListener('pointermove', mv);
+      svg.addEventListener('pointerup', up);
+    });
+    svg.addEventListener('dblclick', () => { obj.pan = 0; draw(); NC.commit('Panoramique ' + label); });
+    return h('div', { class: 'mx-knobwrap', title: 'Panoramique (glisser verticalement, double-clic : centre)' }, h('div', { class: 'mx-knobrow' }, h('span', { class: 'mx-g' }, 'G'), svg, h('span', { class: 'mx-g' }, 'D')), val);
+  }
+  function fader(obj, key, label) {
+    const value = h('span', { class: 'mx-db' }, fmtDb(obj[key] || 0));
+    const track = h('div', { class: 'mx-ftrack' });
+    const thumb = h('div', { class: 'mx-fthumb' });
+    track.appendChild(thumb);
+    const place = () => { thumb.style.top = db2pos(obj[key] || 0) * 100 + '%'; value.textContent = fmtDb(obj[key] || 0); };
+    place();
+    track.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      track.setPointerCapture(e.pointerId);
+      const go = (ev) => { const r = track.getBoundingClientRect(); let v = pos2db((ev.clientY - r.top) / r.height); if (Math.abs(v) < 0.4) v = 0; obj[key] = Math.round(v * 10) / 10; place(); };
+      go(e);
+      const up = () => { track.removeEventListener('pointermove', go); track.removeEventListener('pointerup', up); NC.commit('Volume ' + label); };
+      track.addEventListener('pointermove', go);
+      track.addEventListener('pointerup', up);
+    });
+    track.addEventListener('dblclick', () => { obj[key] = 0; place(); NC.commit('Volume ' + label); });
+    const scaleL = h('div', { class: 'mx-scale l' }, h('span', { class: 'mx-dbl' }, 'dB'), ...[15, 8, 5, 0, -1, -4, -7, -10, -13, -16, -22, -31].map((d) => h('span', { style: { top: db2pos(d) * 100 + '%' } }, String(d))), h('span', { style: { top: '100%' } }, '-∞'));
+    return { el: h('div', { class: 'mx-fwrap' }, scaleL, track), value };
+  }
+  function meterEl(trackId) {
+    const cv = h('canvas', { class: 'mx-meter', width: 14, height: 200 });
+    mxMeters.push([cv, trackId]);
+    const scaleR = h('div', { class: 'mx-scale r' }, ...[0, -6, -12, -18, -24, -30, -36, -42, -48, -54].map((d) => h('span', { style: { top: (-d / 54) * 100 + '%' } }, String(d))));
+    return h('div', { class: 'mx-mwrap' }, cv, scaleR);
+  }
+  function strip(track, isMaster) {
+    const obj = isMaster ? NC.project.seq.master : track;
+    const label = isMaster ? 'Mix' : track.name;
+    const f = fader(obj, 'volume', label);
+    const idx = isMaster ? '' : 'A' + (NC.project.seq.tracks.audio.indexOf(track) + 1);
+    const sel = (opts) => { const s = h('select', { class: 'mx-sel', title: 'Mode d’automatisation : les images clés de volume des clips sont lues' }); opts.forEach((o) => s.appendChild(h('option', null, o))); return s; };
+    return h('div', { class: 'mx-strip' + (isMaster ? ' master' : '') },
+      sel([isMaster ? 'Sortie stéréo' : 'Mix']),
+      isMaster ? h('div', { class: 'mx-knobwrap empty' }) : knob(obj, label),
+      sel(['Lecture']),
+      isMaster ? h('div', { class: 'mx-ms' }, h('span', { class: 'muted small' }, 'Général')) : h('div', { class: 'mx-ms' },
+        h('button', { class: 'mx-msb' + (track.muted ? ' on mute' : ''), title: 'Muet', onclick: () => NC.edit('Muet', () => (track.muted = !track.muted)) }, 'M'),
+        h('button', { class: 'mx-msb' + (track.solo ? ' on solo' : ''), title: 'Solo', onclick: () => NC.edit('Solo', () => (track.solo = !track.solo)) }, 'S')),
+      h('div', { class: 'mx-faderzone' }, f.el, meterEl(isMaster ? 'master' : track.id)),
+      f.value,
+      h('div', { class: 'mx-name' }, h('span', { class: 'mx-idx' }, idx), h('span', null, isMaster ? 'Mix' : (/^A\d+$/.test(track.name) ? 'Audio ' + track.name.slice(1) : track.name))));
   }
   function renderMixer() {
     mxBody.innerHTML = '';
     mxMeters = [];
-    for (const t of NC.project.seq.tracks.audio) {
-      const pan = NC.scrub({ value: t.pan || 0, min: -100, max: 100, format: (v) => (v === 0 ? 'C' : v < 0 ? 'G ' + Math.abs(v) : 'D ' + v), onInput: (v) => (t.pan = v), onCommit: (v) => { t.pan = v; NC.commit('Panoramique ' + t.name); } });
-      const ms = h('div', { class: 'mx-ms' },
-        h('button', { class: 'thb txt mute' + (t.muted ? ' on' : ''), onclick: () => NC.edit('Muet', () => (t.muted = !t.muted)) }, 'M'),
-        h('button', { class: 'thb txt solo' + (t.solo ? ' on' : ''), onclick: () => NC.edit('Solo', () => (t.solo = !t.solo)) }, 'S'));
-      mxBody.appendChild(strip(t.name, t, 'volume', t.id, h('div', { class: 'mx-top' }, h('div', { class: 'mx-pan' }, 'Pan ', pan), ms)));
-    }
-    mxBody.appendChild(strip('Général', NC.project.seq.master, 'volume', 'master'));
+    for (const t of NC.project.seq.tracks.audio) mxBody.appendChild(strip(t, false));
+    mxBody.appendChild(strip(null, true));
   }
   NC.on('change', renderMixer);
   NC.on('tick', () => {
@@ -6563,10 +7049,14 @@ body { background: var(--bg); }
     for (const [cv, id] of mxMeters) {
       const db = id === 'master' ? Math.max(lv[0], lv[1]) : NC.engine.trackLevel(id);
       const x = cv.getContext('2d');
-      x.fillStyle = '#0d0e10'; x.fillRect(0, 0, 8, 160);
-      const hh = NC.clamp((db + 60) / 60, 0, 1) * 160;
-      x.fillStyle = db > -3 ? '#e0473a' : db > -12 ? '#e0c23a' : '#2bb673';
-      x.fillRect(0, 160 - hh, 8, hh);
+      const H = cv.height;
+      x.fillStyle = '#050505'; x.fillRect(0, 0, 14, H);
+      const hh = NC.clamp((db + 54) / 54, 0, 1) * H;
+      const g = x.createLinearGradient(0, H, 0, 0);
+      g.addColorStop(0, '#1fae4b'); g.addColorStop(0.75, '#1fae4b'); g.addColorStop(0.88, '#d8c427'); g.addColorStop(1, '#e0402e');
+      x.fillStyle = g;
+      x.fillRect(1, H - hh, 5, hh); x.fillRect(8, H - hh, 5, hh);
+      x.fillStyle = '#d8c427'; x.fillRect(1, H - 2, 12, 2);
     }
   });
 
@@ -6620,7 +7110,7 @@ body { background: var(--bg); }
   NC.on('change', renderMarkers);
 })();
 
-/* Webcraft — panneau Couleur Lumetri et Scopes */
+/* Webcut — panneau Couleur Lumetri et Scopes */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -6804,13 +7294,13 @@ body { background: var(--bg); }
   sp.onShow = () => setTimeout(draw, 20);
 })();
 
-/* Webcraft — export, paramètres de séquence, boîtes de dialogue de montage */
+/* Webcut — export, paramètres de séquence, boîtes de dialogue de montage */
 (function () {
   'use strict';
   const NC = window.NC;
   const h = NC.h;
 
-  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.webcraft,.kinora,.json', true, (files) => NC.importFiles(files));
+  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.webcut,.webcraft,.kinora,.json', true, (files) => NC.importFiles(files));
 
   /* ---------- Image fixe du programme ---------- */
   NC.exportFrame = function () {
@@ -7061,6 +7551,7 @@ body { background: var(--bg); }
       },
       onDone: (blob, mime) => {
         dlg.close();
+        if (o.openAfter === false) { const e2 = mime.startsWith('video/mp4') ? 'mp4' : 'webm'; NC.downloadBlob(blob, NC.safeName(o.name) + '.' + e2); return; }
         const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
         NC.downloadBlob(blob, NC.safeName(o.name) + '.' + ext);
         const url = URL.createObjectURL(blob);
@@ -7075,7 +7566,7 @@ body { background: var(--bg); }
   }
 })();
 
-/* Webcraft — modes plein écran Importer et Exporter (comme l'en-tête des logiciels de montage pro) */
+/* Webcut — modes plein écran Importer et Exporter (comme l'en-tête des logiciels de montage pro) */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -7249,79 +7740,138 @@ body { background: var(--bg); }
     match: { label: 'Correspondance avec la source – débit élevé', scale: 1, vbr: 20 },
     yt1080: { label: 'YouTube 1080p Full HD', scale: 'h1080', vbr: 12 },
     yt4k: { label: 'YouTube 2160p 4K Ultra HD', scale: 'h2160', vbr: 40 },
-    social: { label: 'Réseaux sociaux – débit moyen', scale: 'h1080', vbr: 8 },
-    low: { label: 'Débit faible (aperçu rapide)', scale: 0.5, vbr: 3 },
+    social: { label: 'Réseaux sociaux – 1080p débit moyen', scale: 'h1080', vbr: 8 },
+    hd720: { label: 'HD 720p – débit moyen', scale: 'h720', vbr: 5 },
+    low: { label: 'Débit faible (aperçu rapide)', scale: 0.5, vbr: 2.5 },
   };
+  const exState = { dest: { media: true, png: false, srt: false, project: false }, open: { video: false, audio: false, fx: false, cap: false, gen: false } };
   function buildExport(pg) {
     pg.className = 'mode-page export-page';
     const S = NC.project.settings, s = NC.project.seq;
     const mp4 = !!NC.engine.pickMime('mp4');
-    const st = { name: NC.safeName(NC.project.name !== 'Sans titre' ? NC.project.name : S.name), preset: 'match', format: mp4 ? 'mp4' : 'webm', audio: true, range: s.inPoint != null || s.outPoint != null ? 'io' : 'all', kind: 'media' };
-    const scaleOf = () => { const p = PRESETS[st.preset]; if (typeof p.scale === 'number') return p.scale; const tgt = p.scale === 'h1080' ? 1080 : 2160; return Math.min(1, tgt / Math.min(S.width, S.height)); };
+    const hasIO = s.inPoint != null || s.outPoint != null;
+    const st = Object.assign({ name: NC.safeName(NC.project.name !== 'Sans titre' ? NC.project.name : S.name), preset: 'match', format: mp4 ? 'mp4' : 'webm', video: true, audio: true, fx: true, captions: true, abr: 192, vbr: null, range: hasIO ? 'io' : 'all', openAfter: true }, exState.last || {});
+    if (st.range === 'io' && !hasIO) st.range = 'all';
+    const scaleOf = () => { const p = PRESETS[st.preset]; if (typeof p.scale === 'number') return p.scale; const tgt = { h1080: 1080, h2160: 2160, h720: 720 }[p.scale]; return Math.min(1, tgt / Math.min(S.width, S.height)); };
+    const vbr = () => st.vbr || PRESETS[st.preset].vbr;
     const rng = () => (st.range === 'io' ? [s.inPoint || 0, s.outPoint != null ? s.outPoint : NC.seqDuration()] : [0, NC.seqDuration()]);
-    const info = h('div', { class: 'ex-sum' });
-    const upd = () => {
+    const ext = () => (!st.video ? 'webm' : st.format === 'mp4' ? 'mp4' : 'webm');
+    const save = () => { exState.last = Object.assign({}, st); };
+    const toggle = (on, fn) => { const t = h('button', { class: 'toggle' + (on ? ' on' : ''), role: 'switch' }, h('span')); t.onclick = (e) => { e.stopPropagation(); t.classList.toggle('on'); fn(t.classList.contains('on')); upd(); }; return t; };
+
+    /* --- colonne gauche : destinations --- */
+    const seqIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h10M4 12h16M4 18h12M17 4v4M9 10v4M13 16v4"/></svg>';
+    const dest = (key, icon, label, note) => h('div', { class: 'ex-dest' + (exState.dest[key] ? ' on' : '') }, h('i', { html: icon }), h('span', null, label, note ? h('small', { class: 'muted' }, ' ' + note) : null), h('span', { class: 'spacer' }), toggle(exState.dest[key], (v) => { exState.dest[key] = v; }));
+    const left = h('aside', { class: 'ex-left' },
+      h('div', { class: 'ex-src' }, h('b', null, 'Source :'), h('i', { html: seqIc }), S.name),
+      h('div', { class: 'ex-left-head' }, h('b', null, 'Destinations'), h('span', { class: 'muted' }, '•••')),
+      dest('media', I.export, 'Fichier média'),
+      h('div', { class: 'ex-group' }, '⌄  AUTRES FICHIERS'),
+      dest('png', I.camera, 'Image fixe (PNG)', 'à la tête de lecture'),
+      s.captions && s.captions.length ? dest('srt', I.type, 'Sous-titres (SRT)') : null,
+      dest('project', I.save, 'Fichier de projet'),
+      h('div', { class: 'ex-group' }, '⌄  PUBLIER'),
+      h('p', { class: 'muted small ex-note' }, 'La publication directe (YouTube, TikTok, Vimeo…) nécessite une connexion à vos comptes : exportez le fichier, puis mettez-le en ligne depuis ces sites.'));
+
+    /* --- colonne centrale : réglages --- */
+    const nameInp = h('input', { class: 'inp ex-name', value: st.name + '.' + ext() });
+    nameInp.addEventListener('keydown', (e) => e.stopPropagation());
+    nameInp.addEventListener('input', () => { st.name = nameInp.value.replace(/\.(mp4|webm)$/i, ''); save(); });
+    nameInp.addEventListener('focus', () => nameInp.setSelectionRange(0, st.name.length));
+    const row = (label, ctrl, extra) => h('div', { class: 'ex-field' }, h('span', null, label), ctrl, extra || null);
+    const sec = (key, title, on, setOn, ...kids) => {
+      const isOpen = exState.open[key];
+      const head = h('div', { class: 'ex-sec' + (isOpen ? ' open' : '') }, h('i', { html: I.chevron }), h('span', null, title), h('span', { class: 'spacer' }), setOn ? toggle(on, setOn) : null);
+      const body = h('div', { class: 'ex-sec-body' + (isOpen ? '' : ' hidden') }, ...kids);
+      head.onclick = () => { exState.open[key] = !exState.open[key]; head.classList.toggle('open'); body.classList.toggle('hidden'); };
+      return h('div', { class: 'ex-secwrap' }, head, body);
+    };
+    const vbrOut = h('span', { class: 'ex-blue' });
+    const vbrIn = h('input', { type: 'range', min: 1, max: 60, step: 0.5, value: vbr(), class: 'zoom-range' });
+    vbrIn.oninput = () => { st.vbr = +vbrIn.value; upd(); };
+    const sizeTxt = h('span', { class: 'ex-static' });
+    const center = h('section', { class: 'ex-center' },
+      h('div', { class: 'ex-center-head' }, h('b', null, 'Réglages :'), h('i', { html: I.export }), 'Fichier média'),
+      row('Nom de fichier', nameInp),
+      row('Emplacement', h('span', { class: 'ex-blue' }, 'Téléchargements du navigateur')),
+      row('Préconfiguration', NC.select(Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])), st.preset, (v) => { st.preset = v; st.vbr = null; vbrIn.value = vbr(); upd(); }), h('span', { class: 'muted' }, '•••')),
+      row('Format', NC.select(Object.assign(mp4 ? { mp4: 'H.264' } : {}, { webm: 'VP9 (WebM)' }), st.format, (v) => { st.format = v; upd(); })),
+      sec('video', 'VIDÉO', st.video, (v) => (st.video = v),
+        row('Taille de l’image', sizeTxt),
+        row('Fréquence d’images', h('span', { class: 'ex-static' }, String(S.fps).replace('.', ',') + ' i/s')),
+        row('Ordre des trames', h('span', { class: 'ex-static' }, 'Progressif')),
+        row('Débit cible', h('span', { class: 'ex-inline' }, vbrIn, vbrOut))),
+      sec('audio', 'AUDIO', st.audio, (v) => (st.audio = v),
+        row('Taux d’échantillonnage', h('span', { class: 'ex-static' }, '48000 Hz')),
+        row('Canaux', h('span', { class: 'ex-static' }, 'Stéréo')),
+        row('Débit audio', NC.select({ 128: '128 kbit/s', 192: '192 kbit/s', 320: '320 kbit/s' }, String(st.abr), (v) => { st.abr = +v; upd(); }))),
+      sec('fx', 'EFFETS', st.fx, (v) => (st.fx = v), h('p', { class: 'muted small' }, 'Désactivé, la vidéo est exportée sans les effets appliqués aux clips (Lumetri, flous, incrustation…).')),
+      sec('cap', 'LÉGENDES', st.captions, (v) => (st.captions = v), h('p', { class: 'muted small' }, s.captions && s.captions.length ? 'Les sous-titres sont incrustés dans l’image.' : 'Aucun sous-titre dans la séquence.')),
+      sec('gen', 'GÉNÉRALITÉS', null, null, row('Ouvrir à la fin', NC.checkbox('Afficher la vidéo exportée', st.openAfter, (v) => { st.openAfter = v; save(); }))));
+
+    /* --- colonne droite : prévisualisation --- */
+    const prev = h('canvas', { class: 'ex-prev' });
+    const drawPrev = () => { const c = NC.engine.canvas; prev.width = c.width; prev.height = c.height; prev.getContext('2d').drawImage(c, 0, 0); updHead(); };
+    curPrev = drawPrev;
+    const tcL = h('span', { class: 'tc tc-main' }), tcR = h('span', { class: 'tc tc-dur' });
+    const ruler = h('div', { class: 'ex-ruler' }, h('div', { class: 'ex-rhead' }));
+    const updHead = () => { const [a, b] = rng(); const t = NC.ui.playhead; tcL.textContent = NC.tc(t); tcR.textContent = NC.tc(b - a); ruler.firstChild.style.left = NC.clamp((t - a) / (b - a || 1), 0, 1) * 100 + '%'; };
+    ruler.addEventListener('pointerdown', (e) => {
+      ruler.setPointerCapture(e.pointerId);
+      const go = (ev) => { const r = ruler.getBoundingClientRect(); const [a, b] = rng(); NC.engine.pause(); NC.engine.seek(NC.snapToFrame(a + NC.clamp((ev.clientX - r.left) / r.width, 0, 1) * (b - a))); };
+      go(e);
+      const up = () => { ruler.removeEventListener('pointermove', go); ruler.removeEventListener('pointerup', up); };
+      ruler.addEventListener('pointermove', go); ruler.addEventListener('pointerup', up);
+    });
+    const tb = (icon, title, fn) => h('button', { class: 'tbtn', html: icon, title, onclick: fn });
+    const playB = tb(I.play, 'Lecture', () => { const [a, b] = rng(); if (NC.engine.playing) NC.engine.pause(); else { if (NC.ui.playhead < a || NC.ui.playhead >= b - 0.05) NC.engine.seek(a); NC.engine.play(1); } });
+    NC.on('playstate', (p) => { if (playB.isConnected) playB.innerHTML = p ? I.pause : I.play; });
+    const srcSum = h('div', { class: 'ex-sumcol' }), outSum = h('div', { class: 'ex-sumcol' });
+    const right = h('aside', { class: 'ex-right' },
+      h('b', { class: 'ex-prevtitle' }, 'Prévisualisation'),
+      h('div', { class: 'ex-prev-wrap' }, prev),
+      h('div', { class: 'mon-row' }, tcL, h('span', { class: 'spacer' }), tcR),
+      ruler,
+      h('div', { class: 'ex-transport' },
+        h('span', { class: 'muted' }, 'Étendue'),
+        NC.select(Object.assign({ all: 'Source entière' }, hasIO ? { io: 'Entrée/Sortie de la séquence' } : {}), st.range, (v) => { st.range = v; NC.engine.seek(rng()[0]); upd(); }),
+        h('span', { class: 'spacer' }),
+        tb(I.markIn, 'Définir l’entrée ici', () => { NC.markSeqIn(); st.range = 'io'; NC.setMode('export'); }),
+        tb(I.stepB, 'Image précédente', () => NC.stepFrames(-1)), playB, tb(I.stepF, 'Image suivante', () => NC.stepFrames(1)),
+        tb(I.markOut, 'Définir la sortie ici', () => { NC.markSeqOut(); st.range = 'io'; NC.setMode('export'); })),
+      h('div', { class: 'ex-sum' }, srcSum, outSum));
+    function upd() {
+      save();
       const [a, b] = rng(), sc = scaleOf();
       const w = Math.round(S.width * sc) & ~1, hh = Math.round(S.height * sc) & ~1;
-      const mb = ((PRESETS[st.preset].vbr + (st.audio ? 0.19 : 0)) * (b - a)) / 8;
-      info.innerHTML = '';
-      info.append(
-        h('div', null, h('span', { class: 'muted' }, 'Source'), h('span', null, S.name + ', ' + S.width + '×' + S.height + ', ' + S.fps + ' i/s')),
-        h('div', null, h('span', { class: 'muted' }, 'Sortie'), h('span', null, st.format.toUpperCase() + ', ' + w + '×' + hh + ', ' + PRESETS[st.preset].vbr + ' Mbit/s' + (st.audio ? ', audio' : ''))),
-        h('div', null, h('span', { class: 'muted' }, 'Durée'), h('span', { class: 'tc' }, NC.tc(b - a))),
-        h('div', null, h('span', { class: 'muted' }, 'Taille estimée du fichier'), h('span', null, mb < 1 ? '< 1 Mo' : Math.round(mb) + ' Mo')));
+      vbrOut.textContent = String(vbr()).replace('.', ',') + ' Mbit/s';
+      sizeTxt.textContent = w + ' x ' + hh + ' (1,0)';
+      nameInp.value = st.name + '.' + ext();
+      const dur = NC.tc(b - a);
+      srcSum.innerHTML = ''; outSum.innerHTML = '';
+      srcSum.append(h('div', { class: 'ex-sumhead' }, h('b', null, 'Source :'), ' ', S.name),
+        h('div', null, h('span', { class: 'muted' }, 'Vidéo : '), S.width + 'x' + S.height + ' (1,0) | ' + String(S.fps).replace('.', ',') + ' i/s | Progressif | ' + dur),
+        h('div', null, h('span', { class: 'muted' }, 'Audio : '), '48000 Hz | Stéréo'));
+      const mb = (((st.video ? vbr() : 0) + (st.audio ? st.abr / 1000 : 0)) * (b - a)) / 8;
+      outSum.append(h('div', { class: 'ex-sumhead' }, h('b', null, 'Sortie')),
+        h('div', null, h('span', { class: 'muted' }, 'Vidéo : '), st.video ? (st.format === 'mp4' ? 'H.264' : 'VP9') + ' | ' + w + 'x' + hh + ' (1,0) | ' + String(S.fps).replace('.', ',') + ' i/s | Progressif | ' + dur + ' | VBR, cible ' + String(vbr()).replace('.', ',') + ' Mbit/s' : 'Désactivée'),
+        h('div', null, h('span', { class: 'muted' }, 'Audio : '), st.audio ? (st.format === 'mp4' && st.video ? 'AAC' : 'Opus') + ' | ' + st.abr + ' kbit/s | 48 kHz | Stéréo' : 'Désactivé'),
+        h('div', null, h('span', { class: 'muted' }, 'Taille estimée du fichier : '), mb < 1 ? '< 1 Mo' : Math.round(mb) + ' Mo'));
+    }
+    const go = () => {
+      const [a, b] = rng();
+      const d = exState.dest;
+      if (!d.media && !d.png && !d.srt && !d.project) return NC.toast('Activez au moins une destination');
+      if (d.media && !st.video && !st.audio) return NC.toast('Activez la vidéo ou l’audio');
+      if (d.png) NC.exportFrame();
+      if (d.srt && NC.exportSubtitles) NC.exportSubtitles();
+      if (d.project) NC.downloadProject();
+      NC.setMode('edit');
+      if (d.media) NC.runExport({ name: st.name || 'export', format: st.format, scale: scaleOf(), vbr: vbr(), abr: st.abr, start: a, end: b, audio: st.audio, video: st.video, fx: st.fx, captions: st.captions, openAfter: st.openAfter, fps: S.fps });
     };
-    const field = (label, ctrl) => h('label', { class: 'ex-field' }, h('span', null, label), ctrl);
-    const nameInp = h('input', { class: 'inp wide', value: st.name, oninput: () => (st.name = nameInp.value) });
-    nameInp.addEventListener('keydown', (e) => e.stopPropagation());
-    const sec = (title, ...rows) => {
-      const body = h('div', { class: 'ex-sec-body' }, ...rows);
-      const head = h('div', { class: 'ex-sec open' }, h('i', { html: I.chevron }), title);
-      head.onclick = () => { head.classList.toggle('open'); body.classList.toggle('hidden'); };
-      return h('div', null, head, body);
-    };
-    const left = h('aside', { class: 'ex-left' },
-      h('div', { class: 'ex-left-title' }, 'PARAMÈTRES'),
-      h('div', { class: 'ex-dest on' }, h('i', { html: I.film }), h('span', null, 'Média'), h('span', { class: 'ex-on' }, '●')),
-      h('div', { class: 'ex-dest', onclick: () => NC.exportFrame() }, h('i', { html: I.camera }), h('span', null, 'Image fixe (PNG)')),
-      h('div', { class: 'ex-dest', onclick: () => NC.downloadProject() }, h('i', { html: I.save }), h('span', null, 'Fichier de projet')));
-    const center = h('section', { class: 'ex-center' },
-      h('h2', null, 'Média'),
-      field('Nom du fichier', nameInp),
-      field('Emplacement', h('span', { class: 'ex-static' }, 'Téléchargements du navigateur')),
-      field('Préconfiguration', NC.select(Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])), st.preset, (v) => { st.preset = v; upd(); })),
-      field('Format', NC.select(Object.assign(mp4 ? { mp4: 'H.264 (MP4)' } : {}, { webm: 'WebM (VP9)' }), st.format, (v) => { st.format = v; upd(); })),
-      sec('Vidéo',
-        field('Taille de l’image', h('span', { class: 'ex-static' }, 'Selon la préconfiguration')),
-        field('Fréquence d’images', h('span', { class: 'ex-static' }, S.fps + ' i/s (séquence)'))),
-      sec('Audio',
-        field('Exporter l’audio', NC.checkbox('', st.audio, (v) => { st.audio = v; upd(); })),
-        field('Débit', h('span', { class: 'ex-static' }, '192 kbit/s'))),
-      h('p', { class: 'muted small' }, 'Le rendu se fait en temps réel dans votre navigateur. Gardez l’onglet visible pendant l’exportation.'));
-    const prev = h('canvas', { class: 'ex-prev' });
-    const scrub = h('input', { type: 'range', min: 0, max: 1000, value: 0, class: 'zoom-range wide' });
-    const prevTc = h('span', { class: 'tc tc-main' }, NC.tc(0));
-    const drawPrev = () => {
-      const c = NC.engine.canvas;
-      prev.width = c.width; prev.height = c.height;
-      prev.getContext('2d').drawImage(c, 0, 0);
-    };
-    scrub.oninput = () => { const [a, b] = rng(); const t = a + ((b - a) * scrub.value) / 1000; prevTc.textContent = NC.tc(t); NC.engine.seek(t); };
-    curPrev = drawPrev;
-    const right = h('aside', { class: 'ex-right' },
-      h('div', { class: 'ex-left-title' }, 'APERÇU'),
-      h('div', { class: 'ex-prev-wrap' }, prev),
-      h('div', { class: 'mon-row' }, prevTc, h('span', { class: 'spacer' })),
-      scrub,
-      field('Plage', NC.select(Object.assign({ all: 'Séquence entière' }, s.inPoint != null || s.outPoint != null ? { io: 'Entrée/Sortie de la séquence' } : {}), st.range, (v) => { st.range = v; upd(); })),
-      info);
-    const foot = h('footer', { class: 'mp-foot' }, h('span', { class: 'muted' }, 'Webcraft • rendu local, rien n’est envoyé sur Internet'), h('span', { class: 'spacer' }),
+    const foot = h('footer', { class: 'mp-foot' }, h('span', { class: 'muted' }, 'Webcut • le rendu se fait sur votre ordinateur, rien n’est envoyé sur Internet'), h('span', { class: 'spacer' }),
       h('button', { class: 'pill', onclick: () => NC.setMode('edit') }, 'Annuler'),
-      h('button', { class: 'pill primary', onclick: () => {
-        const [a, b] = rng();
-        NC.setMode('edit');
-        NC.runExport({ name: st.name || 'export', format: st.format, scale: scaleOf(), vbr: PRESETS[st.preset].vbr, start: a, end: b, audio: st.audio, fps: S.fps });
-      } }, 'Exporter'));
+      h('button', { class: 'pill primary', onclick: go }, 'Exporter'));
     pg.append(h('div', { class: 'ex-body' }, left, center, right), foot);
     upd();
     NC.engine.seek(rng()[0]);
@@ -7333,7 +7883,444 @@ body { background: var(--bg); }
   NC.exportDialog = () => NC.setMode('export');
 })();
 
-/* Webcraft — raccourcis clavier (personnalisables) */
+/* Webcut — panneau « Amélioration essentielle de l'audio » (balises Dialogue / Musique / Effets sonores / Ambiance) */
+(function () {
+  'use strict';
+  const NC = window.NC;
+  const h = NC.h, I = NC.I;
+
+  const TAGS = {
+    dialogue: { label: 'Dialogue', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4a5 5 0 015 5v2a5 5 0 01-3 4.6V19H6v-3.4A5 5 0 014 11V9a5 5 0 015-5z"/><path d="M17 8a5 5 0 010 8M19.5 6a8 8 0 010 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' },
+    music: { label: 'Musique', icon: I.music },
+    sfx: { label: 'Effets sonores', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 6l-4.2 5 4.2 5-6.2-2.2L12 22l-1.8-8.2L4 16l4.2-5L4 6l6.2 2.2z"/></svg>' },
+    ambiance: { label: 'Ambiance', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l8-8"/></svg>' },
+  };
+  NC.AUDIO_TAGS = TAGS;
+
+  const defaults = () => ({
+    loud: { on: true, gain: 0, lufs: null },
+    repair: { on: false, noise: 0, rumble: 0, hum: 0, deess: 0 },
+    enhance: { on: false, amount: 5 },
+    duck: { on: false, amount: -15, fade: 0.8, sens: 5 },
+    clipVol: { on: false, db: 0 },
+  });
+  const PRESETS = {
+    dialogue: {
+      '(Par défaut)': {},
+      'Voix claire': { repair: { on: true, noise: 30, rumble: 40, hum: 0, deess: 20 }, enhance: { on: true, amount: 6 } },
+      'Podcast': { repair: { on: true, noise: 20, rumble: 50, hum: 0, deess: 30 }, enhance: { on: true, amount: 8 } },
+      'Voix lointaine (rapprocher)': { enhance: { on: true, amount: 10 }, repair: { on: true, noise: 10, rumble: 60, hum: 0, deess: 0 } },
+      'Entretien en extérieur': { repair: { on: true, noise: 50, rumble: 80, hum: 0, deess: 20 }, enhance: { on: true, amount: 5 } },
+    },
+    music: { '(Par défaut)': {}, 'Musique de fond (atténuée)': { duck: { on: true, amount: -18, fade: 1, sens: 5 }, clipVol: { on: true, db: -6 } }, 'Musique en avant': { clipVol: { on: true, db: 2 } } },
+    sfx: { '(Par défaut)': {}, 'Effet discret': { clipVol: { on: true, db: -8 } }, 'Effet percutant': { clipVol: { on: true, db: 3 } } },
+    ambiance: { '(Par défaut)': {}, 'Ambiance douce': { clipVol: { on: true, db: -12 } } },
+  };
+
+  /* --- effets audio générés pour le moteur --- */
+  NC.esEffects = function (c) {
+    const a = c.audio;
+    if (!a || !a.tag || !a.es) return [];
+    const es = a.es, out = [];
+    const fx = (id, type, params) => out.push({ id: 'es_' + id, type, enabled: true, params });
+    if (a.tag === 'dialogue' && es.repair && es.repair.on) {
+      if (es.repair.rumble > 0) fx('rumble', 'highpass', { freq: 40 + es.repair.rumble * 1.4 });
+      if (es.repair.hum > 0) fx('hum', 'biquad', { kind: 'notch', freq: 50, q: 2 + es.repair.hum / 8, db: 0 });
+      if (es.repair.noise > 0) fx('noise', 'biquad', { kind: 'lowpass', freq: 16000 - es.repair.noise * 95, q: 0.7, db: 0 });
+      if (es.repair.deess > 0) fx('deess', 'biquad', { kind: 'highshelf', freq: 6500, q: 0.7, db: -es.repair.deess * 0.12 });
+    }
+    if (a.tag === 'dialogue' && es.enhance && es.enhance.on) {
+      const m = es.enhance.amount;
+      fx('presence', 'biquad', { kind: 'peaking', freq: 3000, q: 0.9, db: m * 0.6 });
+      fx('body', 'biquad', { kind: 'lowshelf', freq: 160, q: 0.7, db: -m * 0.3 });
+      fx('comp', 'compressor', { threshold: -16 - m, ratio: 2 + m * 0.3, makeup: m * 0.35 });
+    }
+    if (es.loud && es.loud.on && es.loud.gain) fx('loud', 'gain', { db: es.loud.gain });
+    if (es.clipVol && es.clipVol.on && es.clipVol.db) fx('vol', 'gain', { db: es.clipVol.db });
+    return out;
+  };
+
+  /* --- mesures --- */
+  function measure(c) {
+    const m = NC.media(c.mediaId);
+    if (!m || !m.peaks) return null;
+    const a = Math.floor(c.in * 100), b = Math.min(m.peaks.length, Math.ceil(c.out * 100));
+    let sum = 0, n = 0;
+    for (let i = a; i < b; i++) { sum += m.peaks[i] * m.peaks[i]; n++; }
+    if (!n) return null;
+    return NC.gainToDb(Math.sqrt(sum / n)) - 6; // estimation de l'intensité (≈ LUFS)
+  }
+  const TARGET = { dialogue: -23, music: -25, sfx: -24, ambiance: -30 };
+  function autoMatch(clips) {
+    NC.edit('Correspondance automatique de l’intensité', () => {
+      for (const c of clips) {
+        const l = measure(c);
+        if (l == null) continue;
+        const es = ensure(c);
+        es.loud.on = true;
+        es.loud.gain = Math.round(NC.clamp(TARGET[c.audio.tag] - l, -24, 24) * 10) / 10;
+        es.loud.lufs = TARGET[c.audio.tag];
+      }
+    });
+    NC.toast('Intensité sonore ajustée');
+  }
+  function generateDucking(clips) {
+    const seq = NC.project.seq;
+    const dialog = seq.clips.filter((c) => c.type === 'audio' && c.audio.tag === 'dialogue' && c.enabled);
+    if (!dialog.length) return NC.toast('Aucun clip balisé « Dialogue » dans la séquence');
+    let ivs = dialog.map((c) => [c.start, NC.clipEnd(c)]).sort((x, y) => x[0] - y[0]);
+    const merged = [];
+    for (const iv of ivs) { const l = merged[merged.length - 1]; if (l && iv[0] <= l[1] + 0.5) l[1] = Math.max(l[1], iv[1]); else merged.push(iv.slice()); }
+    NC.edit('Générer des images clés d’atténuation', () => {
+      for (const c of clips) {
+        const d = ensure(c).duck, base = c.audio.volume.keys ? c.audio.volume.keys[0].v : c.audio.volume.value;
+        const dur = NC.clipDur(c), fade = Math.max(0.05, d.fade);
+        const ivs2 = merged.map(([a0, b0]) => [a0 - c.start, b0 - c.start]).filter(([a, b]) => b > -fade && a < dur + fade);
+        // niveau à l'instant t : atténué dans les zones de dialogue, rampes de fondu autour
+        const level = (t) => {
+          let k = 0;
+          for (const [a, b] of ivs2) {
+            if (t >= a && t <= b) k = 1;
+            else if (t < a && t > a - fade) k = Math.max(k, 1 - (a - t) / fade);
+            else if (t > b && t < b + fade) k = Math.max(k, 1 - (t - b) / fade);
+          }
+          return Math.round((base + d.amount * k) * 10) / 10;
+        };
+        const ts = new Set([0, dur]);
+        for (const [a, b] of ivs2) [a - fade, a, b, b + fade].forEach((t) => t > 0 && t < dur && ts.add(t));
+        const uniq = [...ts].sort((x, y) => x - y).map((t) => ({ t: NC.snapToFrame(t), v: level(t), ease: 'ease' })).filter((k, i, arr) => !i || k.t > arr[i - 1].t + 1e-6);
+        c.audio.volume.keys = uniq.length > 1 ? uniq : null;
+      }
+    });
+    NC.toast('Images clés d’atténuation générées');
+  }
+  function ensure(c) {
+    if (!c.audio.es) c.audio.es = defaults();
+    const d = defaults();
+    for (const k in d) if (!c.audio.es[k]) c.audio.es[k] = d[k];
+    return c.audio.es;
+  }
+  function targets() {
+    const out = new Set();
+    for (const c of NC.selectedClips()) {
+      if (c.type === 'audio') out.add(c);
+      else NC.linked(c).forEach((l) => l.type === 'audio' && out.add(l));
+    }
+    return [...out];
+  }
+
+  /* --- panneau --- */
+  const p = NC.registerPanel('essentialSound', 'Amélioration essentielle de l’audio');
+  const body = h('div', { class: 'es-body' });
+  p.el.appendChild(body);
+  let tab = 'edit';
+  const open = new Set(['loud', 'repair', 'enhance', 'duck', 'clipVol']);
+  let live = false;
+
+  function slider(label, val, min, max, step, fmt, onInput, onCommit, ends) {
+    const v = h('span', { class: 'es-val' }, fmt(val));
+    const r = h('input', { type: 'range', min, max, step, value: val, class: 'es-range' });
+    r.addEventListener('input', () => { live = true; v.textContent = fmt(+r.value); onInput(+r.value); NC.engine.requestRender(); });
+    r.addEventListener('change', () => { live = false; onCommit(+r.value); });
+    return h('div', { class: 'es-slider' }, h('div', { class: 'es-sl-top' }, h('span', null, label), v), r, ends ? h('div', { class: 'es-ends' }, h('span', null, ends[0]), h('span', null, ends[1])) : null);
+  }
+  function toggle(on, fn) {
+    const t = h('button', { class: 'toggle' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' }, h('span'));
+    t.onclick = (e) => { e.stopPropagation(); fn(!on); };
+    return t;
+  }
+  function section(key, title, on, setOn, ...kids) {
+    const isOpen = open.has(key);
+    const head = h('div', { class: 'es-sec-head' + (isOpen ? ' open' : '') }, h('i', { html: I.chevron }), h('span', null, title), h('span', { class: 'spacer' }), setOn ? toggle(on, setOn) : null);
+    head.onclick = () => { isOpen ? open.delete(key) : open.add(key); render(); };
+    return h('div', { class: 'es-sec' + (setOn && !on ? ' off' : '') }, head, isOpen ? h('div', { class: 'es-sec-body' }, ...kids) : null);
+  }
+
+  function render() {
+    if (live) return;
+    body.innerHTML = '';
+    body.appendChild(h('div', { class: 'es-tabs' }, ...[['browse', 'Parcourir'], ['edit', 'Modifier']].map(([k, l]) => h('button', { class: 'es-tab' + (tab === k ? ' on' : ''), onclick: () => { tab = k; render(); } }, l))));
+    const clips = targets();
+    if (tab === 'browse') {
+      body.appendChild(h('div', { class: 'es-title' }, 'Paramètres prédéfinis'));
+      for (const tg in PRESETS) {
+        body.appendChild(h('div', { class: 'es-browse-cat' }, h('i', { html: TAGS[tg].icon }), TAGS[tg].label));
+        for (const name in PRESETS[tg]) {
+          if (name === '(Par défaut)') continue;
+          body.appendChild(h('button', { class: 'es-browse-item', disabled: !clips.length, title: clips.length ? 'Appliquer aux clips sélectionnés' : 'Sélectionnez des clips audio', onclick: () => applyPreset(clips, tg, name) }, name));
+        }
+      }
+      return;
+    }
+    if (!clips.length) {
+      body.append(h('div', { class: 'es-title' }, 'Aucune sélection'),
+        h('div', { class: 'es-field dim' }, h('span', null, 'Paramètre prédéfini :'), h('select', { class: 'inp', disabled: true })),
+        h('div', { class: 'es-empty' }, h('div', { class: 'es-wave', html: '<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12v8M10 6v20M16 10v12M22 2v28M28 8v16M34 4v24M40 11v10M45 14v4"/></svg>' }),
+          h('b', null, 'Sélectionner des clips avec la balise :'),
+          h('div', { class: 'es-tagbtns' }, ...Object.entries(TAGS).map(([k, t]) => {
+            const has = NC.project.seq.clips.some((c) => c.type === 'audio' && c.audio.tag === k);
+            return h('button', { class: 'es-tagbtn', disabled: !has, title: has ? 'Sélectionner tous les clips « ' + t.label + ' »' : 'Aucun clip avec cette balise', onclick: () => {
+              NC.ui.selection.clear();
+              NC.project.seq.clips.forEach((c) => c.type === 'audio' && c.audio.tag === k && NC.ui.selection.add(c.id));
+              NC.emit('selection');
+            } }, h('i', { html: t.icon }), t.label);
+          }))));
+      return;
+    }
+    const tagsUsed = new Set(clips.map((c) => c.audio.tag || null));
+    const title = clips.length > 1 ? 'Plusieurs clips sélectionnés' : clips[0].name;
+    body.appendChild(h('div', { class: 'es-title' }, title));
+    if (tagsUsed.size !== 1 || tagsUsed.has(null)) {
+      body.appendChild(h('div', { class: 'es-assign' }, h('p', { class: 'muted' }, 'Indiquez le type d’audio pour afficher les outils adaptés :'),
+        h('div', { class: 'es-tagbtns big' }, ...Object.entries(TAGS).map(([k, t]) => h('button', { class: 'es-tagbtn', onclick: () => NC.edit('Type d’audio : ' + t.label, () => clips.forEach((c) => { c.audio.tag = k; ensure(c); })) }, h('i', { html: t.icon }), t.label)))));
+      return;
+    }
+    const tag = [...tagsUsed][0];
+    const c0 = clips[0], es0 = ensure(c0);
+    const set = (path, v) => clips.forEach((c) => { const es = ensure(c); const [a, b] = path.split('.'); es[a][b] = v; });
+    const setC = (label, path) => (v) => NC.edit(label, () => set(path, v));
+    const presetSel = NC.select(Object.fromEntries(Object.keys(PRESETS[tag]).map((k) => [k, k])), '(Par défaut)', (v) => applyPreset(clips, tag, v));
+    body.append(
+      h('div', { class: 'es-typerow' }, h('i', { html: TAGS[tag].icon }), h('span', null, TAGS[tag].label), h('span', { class: 'spacer' }), h('button', { class: 'es-btn', onclick: () => NC.edit('Effacer le type d’audio', () => clips.forEach((c) => { delete c.audio.tag; delete c.audio.es; })) }, 'Effacer le type d’audio')),
+      h('div', { class: 'es-field' }, h('span', null, 'Paramètre prédéfini :'), h('div', { class: 'es-presetrow' }, presetSel)));
+    const lufsTxt = es0.loud.lufs != null ? 'Ajustement à ' + es0.loud.lufs + ' LUFS (' + (es0.loud.gain > 0 ? '+' : '') + String(es0.loud.gain).replace('.', ',') + ' dB)' : 'Pas encore mesurée';
+    body.appendChild(section('loud', 'Intensité sonore', es0.loud.on, setC('Intensité sonore', 'loud.on'),
+      h('button', { class: 'es-btn', onclick: () => autoMatch(clips) }, 'Correspondance automatique'),
+      h('div', { class: 'muted small' }, lufsTxt)));
+    if (tag === 'dialogue') {
+      const r = es0.repair;
+      const rs = (label, key) => slider(label, r[key], 0, 100, 1, (v) => String(v), (v) => set('repair.' + key, v), (v) => { set('repair.' + key, v); NC.commit('Réparer : ' + label); });
+      body.appendChild(section('repair', 'Réparer', r.on, setC('Réparer', 'repair.on'),
+        rs('Réduire le bruit', 'noise'), rs('Réduire le grondement', 'rumble'), rs('Supprimer le bourdonnement (50 Hz)', 'hum'), rs('Atténuer les sifflantes', 'deess')));
+      body.appendChild(section('enhance', 'Optimiser la parole', es0.enhance.on, setC('Optimiser la parole', 'enhance.on'),
+        h('button', { class: 'es-btn', onclick: () => NC.edit('Accentuer', () => { set('enhance.on', true); set('enhance.amount', 8); }) }, 'Accentuer'),
+        slider('Quantité de mixage :', es0.enhance.amount, 0, 10, 0.1, (v) => v.toFixed(1).replace('.', ','), (v) => set('enhance.amount', v), (v) => { set('enhance.amount', v); NC.commit('Quantité de mixage'); }, ['Moins', 'Plus'])));
+    }
+    if (tag === 'music') {
+      const d = es0.duck;
+      body.appendChild(section('duck', 'Atténuation (ducking)', d.on, setC('Atténuation', 'duck.on'),
+        h('div', { class: 'es-field' }, h('span', null, 'Atténuer face à :'), h('div', { class: 'es-tagbtns' }, h('span', { class: 'es-tagbtn on' }, h('i', { html: TAGS.dialogue.icon }), 'Dialogue'))),
+        slider('Sensibilité', d.sens, 0, 10, 0.1, (v) => v.toFixed(1).replace('.', ','), (v) => set('duck.sens', v), (v) => { set('duck.sens', v); NC.commit('Sensibilité'); }),
+        slider('Réduire de', d.amount, -40, 0, 0.5, (v) => v.toFixed(1).replace('.', ',') + ' dB', (v) => set('duck.amount', v), (v) => { set('duck.amount', v); NC.commit('Atténuation'); }),
+        slider('Fondus', d.fade, 0.05, 3, 0.05, (v) => v.toFixed(2).replace('.', ',') + ' s', (v) => set('duck.fade', v), (v) => { set('duck.fade', v); NC.commit('Fondus'); }),
+        h('button', { class: 'es-btn', disabled: !d.on, onclick: () => generateDucking(clips) }, 'Générer des images clés')));
+    }
+    const cv = es0.clipVol;
+    body.appendChild(h('div', { class: 'es-clipvol' + (cv.on ? '' : ' off') },
+      h('div', { class: 'es-cv-top' }, toggle(cv.on, setC('Volume de l’élément', 'clipVol.on')), h('span', null, 'Volume de l’élément'), h('span', { class: 'spacer' }), h('span', { class: 'es-val blue' }, cv.db.toFixed(1).replace('.', ',') + ' dB')),
+      (() => { const r = h('input', { type: 'range', min: -30, max: 15, step: 0.1, value: cv.db, class: 'es-range', disabled: !cv.on }); r.addEventListener('input', () => { live = true; set('clipVol.db', +r.value); r.parentElement.querySelector('.es-val').textContent = (+r.value).toFixed(1).replace('.', ',') + ' dB'; }); r.addEventListener('change', () => { live = false; NC.commit('Volume de l’élément'); }); r.addEventListener('dblclick', () => NC.edit('Volume de l’élément', () => set('clipVol.db', 0))); return r; })()));
+  }
+  function applyPreset(clips, tag, name) {
+    const pr = PRESETS[tag][name];
+    if (!pr) return;
+    NC.edit('Paramètre prédéfini : ' + name, () => clips.forEach((c) => {
+      c.audio.tag = tag;
+      const es = defaults();
+      for (const k in pr) Object.assign(es[k], pr[k]);
+      es.loud = (c.audio.es && c.audio.es.loud) || es.loud;
+      c.audio.es = es;
+    }));
+    NC.toast(name + ' appliqué à ' + clips.length + ' clip(s)');
+  }
+  NC.on('change', render);
+  NC.on('selection', render);
+  p.onShow = render;
+  render();
+})();
+
+/* Webcut — panneau Texte : Transcription / Sous-titres / Graphiques, piste de sous-titres */
+(function () {
+  'use strict';
+  const NC = window.NC;
+  const h = NC.h, I = NC.I;
+
+  const seq = () => NC.project.seq;
+  const caps = () => (seq().captions = seq().captions || []);
+  const style = () => (seq().captionStyle = Object.assign({ size: 54, color: '#ffffff', bg: true, bgColor: '#000000', bgOpacity: 70, pos: 88, font: 'Inter, Segoe UI, Arial, sans-serif', visible: true }, seq().captionStyle || {}));
+
+  /* --- rendu dans le programme --- */
+  NC.activeCaption = (t) => caps().find((c) => t >= c.start && t < c.end);
+  NC.drawCaptions = function (ctx, t, r) {
+    const st = style();
+    if (!st.visible || !seq().captions || !seq().captions.length) return;
+    const c = NC.activeCaption(t);
+    if (!c || !c.text.trim()) return;
+    const S = NC.project.settings;
+    ctx.save();
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    ctx.font = '600 ' + st.size + 'px ' + st.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lines = c.text.split('\n');
+    const lh = st.size * 1.25;
+    const y0 = (S.height * st.pos) / 100 - ((lines.length - 1) * lh) / 2;
+    lines.forEach((l, i) => {
+      const y = y0 + i * lh;
+      const w = ctx.measureText(l).width;
+      if (st.bg) {
+        ctx.globalAlpha = st.bgOpacity / 100;
+        ctx.fillStyle = st.bgColor;
+        ctx.fillRect(S.width / 2 - w / 2 - st.size * 0.35, y - lh / 2, w + st.size * 0.7, lh);
+        ctx.globalAlpha = 1;
+      } else { ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = st.size * 0.2; }
+      ctx.fillStyle = st.color;
+      ctx.fillText(l, S.width / 2, y);
+    });
+    ctx.restore();
+  };
+
+  /* --- SRT / VTT --- */
+  function parseTime(s) {
+    const m = s.trim().replace(',', '.').match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    return (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3];
+  }
+  function parseSubs(text) {
+    const out = [];
+    const blocks = text.replace(/\r/g, '').split(/\n\s*\n/);
+    for (const b of blocks) {
+      const lines = b.split('\n').filter((l) => l.trim() !== '');
+      const ti = lines.findIndex((l) => l.includes('-->'));
+      if (ti < 0) continue;
+      const [a, z] = lines[ti].split('-->');
+      const start = parseTime(a), end = parseTime(z.split(' ').filter(Boolean)[0] || z);
+      if (start == null || end == null) continue;
+      out.push({ id: NC.uid('cap'), start, end, text: lines.slice(ti + 1).join('\n').replace(/<[^>]+>/g, '') });
+    }
+    return out;
+  }
+  function fmtSrt(t) {
+    const ms = Math.round(t * 1000), hh = Math.floor(ms / 3600000), mm = Math.floor(ms / 60000) % 60, ss = Math.floor(ms / 1000) % 60, x = ms % 1000;
+    const p = (n, k) => String(n).padStart(k || 2, '0');
+    return p(hh) + ':' + p(mm) + ':' + p(ss) + ',' + p(x, 3);
+  }
+  NC.importSubtitles = function () {
+    NC.pickFiles('.srt,.vtt,.txt', false, async (files) => {
+      const f = files[0];
+      if (!f) return;
+      const list = parseSubs(await f.text());
+      if (!list.length) return NC.alert('Importer des sous-titres', 'Aucun sous-titre lisible dans ce fichier (formats acceptés : SRT et WebVTT).');
+      NC.edit('Importer des sous-titres', () => { seq().captions = caps().concat(list).sort((a, b) => a.start - b.start); });
+      NC.toast(list.length + ' sous-titre(s) importé(s)');
+      NC.showPanel('textPanel');
+    });
+  };
+  NC.exportSubtitles = function () {
+    if (!caps().length) return NC.toast('Aucun sous-titre à exporter');
+    const srt = caps().map((c, i) => (i + 1) + '\n' + fmtSrt(c.start) + ' --> ' + fmtSrt(c.end) + '\n' + c.text + '\n').join('\n');
+    // l'hébergement claude.ai n'accepte pas l'extension .srt : on enregistre en .txt (contenu SRT)
+    const hosted = !!(window.claude && window.claude.use);
+    NC.downloadBlob(new Blob([srt], { type: 'text/plain' }), NC.safeName(NC.project.settings.name) + (hosted ? '.srt.txt' : '.srt'));
+  };
+  NC.addCaption = function (t, text) {
+    t = NC.snapToFrame(t != null ? t : NC.ui.playhead);
+    const next = caps().filter((c) => c.start > t).sort((a, b) => a.start - b.start)[0];
+    const end = Math.min(t + 3, next ? next.start : Infinity);
+    if (end - t < NC.frame() * 2 || NC.activeCaption(t)) return NC.toast('Un sous-titre occupe déjà cette position');
+    let c;
+    NC.edit('Ajouter un sous-titre', () => { c = { id: NC.uid('cap'), start: t, end, text: text || 'Nouveau sous-titre' }; caps().push(c); caps().sort((a, b) => a.start - b.start); });
+    selCap = c.id;
+    NC.showPanel('textPanel');
+    return c;
+  };
+
+  /* --- panneau --- */
+  const p = NC.registerPanel('textPanel', 'Texte');
+  const body = h('div', { class: 'tx-body' });
+  p.el.appendChild(body);
+  let tab = 'captions', q = '', selCap = null, typing = false;
+
+  function render() {
+    if (typing) return;
+    body.innerHTML = '';
+    body.appendChild(h('div', { class: 'es-tabs tx-tabs' }, ...[['transcript', 'Transcription'], ['captions', 'Sous-titres'], ['graphics', 'Graphiques']].map(([k, l]) => h('button', { class: 'es-tab' + (tab === k ? ' on' : ''), onclick: () => { tab = k; render(); } }, l))));
+    if (tab === 'transcript') {
+      body.appendChild(h('div', { class: 'tx-empty' },
+        h('b', null, 'Transcription non disponible'),
+        h('p', { class: 'muted' }, 'La transcription automatique de la parole demande un service de reconnaissance vocale en ligne, que Webcut n’utilise pas : vos médias restent sur votre ordinateur.'),
+        h('p', { class: 'muted' }, 'Importez une transcription au format SRT ou WebVTT, ou saisissez les sous-titres à la main.'),
+        h('button', { class: 'pill', onclick: NC.importSubtitles }, h('span', { html: I.export, class: 'pill-ic' }), 'Importer des sous-titres du fichier')));
+      return;
+    }
+    if (tab === 'graphics') {
+      const titles = seq().clips.filter((c) => c.gen === 'title').sort((a, b) => a.start - b.start);
+      if (!titles.length) {
+        body.appendChild(h('div', { class: 'tx-empty' }, h('b', null, 'Aucun graphique'), h('p', { class: 'muted' }, 'Les calques de texte de la séquence apparaîtront ici.'), h('button', { class: 'pill primary', onclick: () => NC.newTitleAtPlayhead() }, 'Nouveau calque de texte')));
+        return;
+      }
+      for (const c of titles) {
+        const row = h('div', { class: 'tx-item' + (NC.ui.selection.has(c.id) ? ' on' : '') }, h('div', { class: 'tx-tc' }, NC.tc(c.start) + '  →  ' + NC.tc(NC.clipEnd(c))), h('div', { class: 'tx-text' }, c.text.text));
+        row.onclick = () => { NC.ui.selection.clear(); NC.ui.selection.add(c.id); NC.engine.seek(c.start); NC.emit('selection'); };
+        row.ondblclick = () => NC.showPanel('essential');
+        body.appendChild(row);
+      }
+      return;
+    }
+    // sous-titres
+    const list = caps();
+    const st = style();
+    const more = h('button', { class: 'tbtn', title: 'Options', onclick: (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      NC.contextMenu(r.left - 180, r.bottom, [
+        { label: 'Importer des sous-titres du fichier…', action: NC.importSubtitles },
+        { label: 'Exporter au format SRT', disabled: !list.length, action: NC.exportSubtitles },
+        '-',
+        { label: 'Afficher les sous-titres dans le programme', checked: st.visible, action: () => NC.edit('Afficher les sous-titres', () => (st.visible = !st.visible)) },
+        { label: 'Style des sous-titres…', action: styleDialog },
+        '-',
+        { label: 'Supprimer tous les sous-titres', disabled: !list.length, action: () => NC.confirm('Supprimer les sous-titres', 'Supprimer les ' + list.length + ' sous-titres ?', () => NC.edit('Supprimer les sous-titres', () => (seq().captions = []))) },
+      ]);
+    } }, '•••');
+    const search = h('input', { class: 'inp search', placeholder: 'Rechercher', value: q });
+    search.addEventListener('input', () => { q = search.value.toLowerCase(); renderList(); });
+    search.addEventListener('keydown', (e) => e.stopPropagation());
+    body.appendChild(h('div', { class: 'tx-toolbar' }, h('span', { class: 'pj-search' }, h('i', { html: I.search }), search), h('button', { class: 'tbtn', html: I.plus, title: 'Ajouter un sous-titre à la tête de lecture', onclick: () => NC.addCaption() }), h('span', { class: 'spacer' }), more));
+    const listEl = h('div', { class: 'tx-list' });
+    body.appendChild(listEl);
+    function renderList() {
+      listEl.innerHTML = '';
+      if (!list.length) {
+        listEl.appendChild(h('div', { class: 'tx-empty' }, h('p', null, 'Aucun contenu de sous-titre trouvé'),
+          h('button', { class: 'pill', onclick: () => NC.addCaption(NC.ui.playhead, 'Nouveau sous-titre') }, 'Créer une piste de sous-titres'),
+          h('button', { class: 'pill', onclick: NC.importSubtitles }, 'Importer des sous-titres du fichier')));
+        return;
+      }
+      for (const c of list) {
+        if (q && !c.text.toLowerCase().includes(q)) continue;
+        const ta = h('textarea', { class: 'tx-edit', rows: Math.max(1, c.text.split('\n').length) }, c.text);
+        ta.addEventListener('focus', () => { selCap = c.id; NC.engine.seek(c.start); });
+        ta.addEventListener('input', () => { typing = true; c.text = ta.value; NC.engine.requestRender(); });
+        ta.addEventListener('change', () => { typing = false; NC.commit('Modifier le sous-titre'); });
+        ta.addEventListener('blur', () => { typing = false; });
+        ta.addEventListener('keydown', (e) => e.stopPropagation());
+        const del = h('button', { class: 'icon-btn', html: I.trash, title: 'Supprimer', onclick: () => NC.edit('Supprimer le sous-titre', () => (seq().captions = caps().filter((x) => x !== c))) });
+        const row = h('div', { class: 'tx-item' + (selCap === c.id || NC.activeCaption(NC.ui.playhead) === c ? ' on' : '') },
+          h('div', { class: 'tx-tc' }, h('span', { onclick: () => NC.engine.seek(c.start) }, NC.tc(c.start)), ' → ', h('span', { onclick: () => NC.engine.seek(c.end) }, NC.tc(c.end)), h('span', { class: 'spacer' }), del), ta);
+        listEl.appendChild(row);
+      }
+    }
+    renderList();
+  }
+  function styleDialog() {
+    const st = style();
+    const size = h('input', { class: 'inp num', type: 'number', value: st.size, min: 12, max: 200 });
+    const col = h('input', { type: 'color', class: 'color-inp', value: st.color });
+    const bg = h('input', { type: 'checkbox', checked: st.bg });
+    const bgc = h('input', { type: 'color', class: 'color-inp', value: st.bgColor });
+    const pos = h('input', { type: 'range', min: 10, max: 95, value: st.pos });
+    NC.modal({ title: 'Style des sous-titres', body: h('div', { class: 'form' },
+      h('div', { class: 'field' }, h('span', null, 'Taille'), size), h('div', { class: 'field' }, h('span', null, 'Couleur du texte'), col),
+      h('label', { class: 'chk' }, bg, h('span', null, 'Arrière-plan'), bgc), h('div', { class: 'field' }, h('span', null, 'Position verticale'), pos)),
+    buttons: [{ label: 'Annuler' }, { label: 'OK', primary: true, action: () => NC.edit('Style des sous-titres', () => Object.assign(st, { size: +size.value || 54, color: col.value, bg: bg.checked, bgColor: bgc.value, pos: +pos.value })) }] });
+  }
+  NC.on('change', render);
+  NC.on('selection', () => tab === 'graphics' && render());
+  NC.on('time', () => { if (tab !== 'captions' || typing || NC.engine.playing) return; const a = NC.activeCaption(NC.ui.playhead); NC.$$('.tx-item', body).forEach((el, i) => el.classList.toggle('on', caps()[i] === a)); });
+  p.onShow = render;
+  render();
+})();
+
+/* Webcut — raccourcis clavier (personnalisables) */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -7434,7 +8421,7 @@ body { background: var(--bg); }
   /* --- Fichier --- */
   add('import', 'Importer…', 'Fichier', ['ctrl+i'], () => NC.importDialog());
   add('save', 'Enregistrer', 'Fichier', ['ctrl+s'], () => { NC.autosave(); NC.toast('Projet enregistré dans ce navigateur'); });
-  add('saveAs', 'Enregistrer une copie (.webcraft.json)', 'Fichier', ['ctrl+shift+s'], () => NC.downloadProject());
+  add('saveAs', 'Enregistrer une copie (.webcut.json)', 'Fichier', ['ctrl+shift+s'], () => NC.downloadProject());
   add('export', 'Exporter le média…', 'Fichier', ['ctrl+m'], () => NC.exportDialog());
   add('exportFrame', 'Exporter l’image', 'Fichier', ['ctrl+shift+e'], () => NC.exportFrame());
   add('shortcuts', 'Raccourcis clavier…', 'Fichier', ['ctrl+alt+k'], () => NC.shortcutsDialog());
@@ -7570,7 +8557,7 @@ body { background: var(--bg); }
   };
 })();
 
-/* Webcraft — démarrage : menus, espaces de travail, accueil, démo */
+/* Webcut — démarrage : menus, espaces de travail, accueil, démo */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -7583,7 +8570,7 @@ body { background: var(--bg); }
     NC.menubar([
       { label: 'Fichier', items: () => [
         { label: 'Nouveau projet', action: () => NC.confirm('Nouveau projet', 'Le projet actuel et ses médias stockés dans ce navigateur seront effacés. Enregistrez une copie d’abord si besoin.', () => NC.newProjectReset()) },
-        { label: 'Ouvrir un projet (.webcraft.json)…', action: () => NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
+        { label: 'Ouvrir un projet (.webcut.json)…', action: () => NC.pickFiles('.json,.webcut,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
         '-',
         { label: 'Enregistrer', key: K('save'), action: run('save') },
         { label: 'Enregistrer une copie…', key: K('saveAs'), action: run('saveAs') },
@@ -7665,6 +8652,8 @@ body { background: var(--bg); }
         { label: 'Ajuster à la fenêtre', key: K('zoomFit'), action: run('zoomFit') },
         '-',
         { label: 'Ajouter des pistes…', action: addTracksDialog },
+        { label: 'Recadrage automatique de la séquence', action: () => NC.fillFrame(NC.project.seq.clips.filter((c) => c.type === 'video' && !c.gen && NC.media(c.mediaId) && NC.media(c.mediaId).width)) },
+        { label: 'Détection de montage de scène (clip sélectionné)…', action: () => { const c = NC.selectedClips().find((x) => x.type === 'video' && NC.media(x.mediaId) && NC.media(x.mediaId).type === 'video'); c ? NC.detectScenes(c) : NC.toast('Sélectionnez un clip vidéo'); } },
         { label: 'Lecture en boucle', checked: NC.engine.loopPlayback, key: K('loop'), action: run('loop') },
       ] },
       { label: 'Marques', items: () => [
@@ -7724,7 +8713,7 @@ body { background: var(--bg); }
       { label: 'Aide', items: () => [
         { label: 'Guide de démarrage', action: () => welcome(true) },
         { label: 'Raccourcis clavier…', key: K('shortcuts'), action: run('shortcuts') },
-        { label: 'À propos de Webcraft', action: about },
+        { label: 'À propos de Webcut', action: about },
       ] },
     ]);
   }
@@ -7742,9 +8731,9 @@ body { background: var(--bg); }
       }) }] });
   }
   function about() {
-    NC.modal({ title: 'À propos de Webcraft', body: h('div', { class: 'about' },
-      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Webcraft'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
-      h('p', null, 'Webcraft fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
+    NC.modal({ title: 'À propos de Webcut', body: h('div', { class: 'about' },
+      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Webcut'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
+      h('p', null, 'Webcut fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
       h('p', { class: 'muted' }, 'Interface inspirée des conventions des logiciels de montage non linéaire professionnels (panneaux Source/Programme, outils, J/K/L, montage à 3 points), avec son propre design.')) });
   }
 
@@ -7762,7 +8751,7 @@ body { background: var(--bg); }
     let chosen = false;
     const pick = (fn) => () => { chosen = true; fn(); };
     const box = NC.modal({
-      title: 'Bienvenue dans Webcraft',
+      title: 'Bienvenue dans Webcut',
       onClose: () => { if (!chosen && has && !force) { chosen = true; NC.restoreAutosave(); } },
       wide: true,
       cls: 'welcome',
@@ -7772,7 +8761,7 @@ body { background: var(--bg); }
           has && !force ? h('button', { class: 'wl-card primary', onclick: pick(async () => { box.close(); NC.setStatus('Restauration du projet…'); await NC.restoreAutosave(); NC.setStatus(''); }) }, h('b', null, 'Reprendre le dernier projet'), h('span', null, 'Restauré depuis ce navigateur')) : null,
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); if (has && !force) NC.newProjectReset(); NC.importDialog(); }) }, h('b', null, 'Nouveau projet'), h('span', null, 'Importer des médias')),
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.loadDemo(); }) }, h('b', null, 'Projet de démonstration'), h('span', null, 'Titres, caches, transitions, animations')),
-          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .webcraft.json'))),
+          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.webcut,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .webcut.json'))),
         h('div', { class: 'wl-tips' }, ...tips.map(([a, b]) => h('div', { class: 'wl-tip' }, h('b', null, a), h('span', null, b))))),
       buttons: [{ label: 'Fermer', primary: true }],
     });
@@ -7783,7 +8772,7 @@ body { background: var(--bg); }
     const go = async () => {
       if (NC.project.media.length || NC.project.seq.clips.length) await NC.newProjectReset();
       const P = NC.project;
-      P.name = 'Démo Webcraft';
+      P.name = 'Démo Webcut';
       const S = P.settings;
       const mk = (name, color) => { const m = { id: NC.uid('m'), name, type: 'color', color, duration: Infinity }; m.thumb = NC.solidThumb(color); P.media.push(m); return m; };
       const c1 = mk('Fond nuit', '#1b1f4b'), c2 = mk('Fond corail', '#d9534f'), c3 = mk('Fond sarcelle', '#13807a');
@@ -7802,7 +8791,7 @@ body { background: var(--bg); }
       NC.ops.applyTransition('pushL', b, 'end', 0.8);
       NC.ops.applyTransition('iris', c, 'end', 1);
       NC.ops.applyTransition('dipBlack', a, 'start', 1);
-      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Webcraft');
+      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Webcut');
       t1.out = 4;
       t1.motion.scale.keys = [{ t: 0, v: 80, ease: 'easeOut' }, { t: 1.2, v: 100, ease: 'linear' }];
       t1.opacity.opacity.keys = [{ t: 0, v: 0, ease: 'linear' }, { t: 0.8, v: 100, ease: 'linear' }, { t: 3.2, v: 100, ease: 'linear' }, { t: 3.5, v: 0, ease: 'linear' }];
@@ -7858,6 +8847,8 @@ body { background: var(--bg); }
     $('btn-undo').onclick = () => NC.undo();
     $('btn-redo').onclick = () => NC.redo();
     $('btn-export').onclick = () => NC.quickExport();
+    $('btn-full').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+    $('btn-full').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => NC.toast('Plein écran indisponible ici')); } catch (e) { NC.toast('Plein écran indisponible ici'); } };
     const pn = $('proj-name');
     pn.onclick = renameProject;
     // modes Importer / Modifier / Exporter
@@ -7885,7 +8876,7 @@ body { background: var(--bg); }
     const upd = () => {
       pn.textContent = NC.project.name;
       $('proj-mod').textContent = dirty ? ' - Modifié' : '';
-      document.title = NC.project.name + ' — Webcraft';
+      document.title = NC.project.name + ' — Webcut';
       $('status-seq').textContent = NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s • ' + NC.tc(NC.seqDuration());
       $('btn-undo').disabled = NC.history.index <= 0;
       $('btn-redo').disabled = NC.history.index >= NC.history.stack.length - 1;

@@ -1,4 +1,4 @@
-/* Webcraft — démarrage : menus, espaces de travail, accueil, démo */
+/* Webcut — démarrage : menus, espaces de travail, accueil, démo */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -11,7 +11,7 @@
     NC.menubar([
       { label: 'Fichier', items: () => [
         { label: 'Nouveau projet', action: () => NC.confirm('Nouveau projet', 'Le projet actuel et ses médias stockés dans ce navigateur seront effacés. Enregistrez une copie d’abord si besoin.', () => NC.newProjectReset()) },
-        { label: 'Ouvrir un projet (.webcraft.json)…', action: () => NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
+        { label: 'Ouvrir un projet (.webcut.json)…', action: () => NC.pickFiles('.json,.webcut,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
         '-',
         { label: 'Enregistrer', key: K('save'), action: run('save') },
         { label: 'Enregistrer une copie…', key: K('saveAs'), action: run('saveAs') },
@@ -93,6 +93,8 @@
         { label: 'Ajuster à la fenêtre', key: K('zoomFit'), action: run('zoomFit') },
         '-',
         { label: 'Ajouter des pistes…', action: addTracksDialog },
+        { label: 'Recadrage automatique de la séquence', action: () => NC.fillFrame(NC.project.seq.clips.filter((c) => c.type === 'video' && !c.gen && NC.media(c.mediaId) && NC.media(c.mediaId).width)) },
+        { label: 'Détection de montage de scène (clip sélectionné)…', action: () => { const c = NC.selectedClips().find((x) => x.type === 'video' && NC.media(x.mediaId) && NC.media(x.mediaId).type === 'video'); c ? NC.detectScenes(c) : NC.toast('Sélectionnez un clip vidéo'); } },
         { label: 'Lecture en boucle', checked: NC.engine.loopPlayback, key: K('loop'), action: run('loop') },
       ] },
       { label: 'Marques', items: () => [
@@ -152,7 +154,7 @@
       { label: 'Aide', items: () => [
         { label: 'Guide de démarrage', action: () => welcome(true) },
         { label: 'Raccourcis clavier…', key: K('shortcuts'), action: run('shortcuts') },
-        { label: 'À propos de Webcraft', action: about },
+        { label: 'À propos de Webcut', action: about },
       ] },
     ]);
   }
@@ -170,9 +172,9 @@
       }) }] });
   }
   function about() {
-    NC.modal({ title: 'À propos de Webcraft', body: h('div', { class: 'about' },
-      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Webcraft'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
-      h('p', null, 'Webcraft fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
+    NC.modal({ title: 'À propos de Webcut', body: h('div', { class: 'about' },
+      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Webcut'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
+      h('p', null, 'Webcut fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
       h('p', { class: 'muted' }, 'Interface inspirée des conventions des logiciels de montage non linéaire professionnels (panneaux Source/Programme, outils, J/K/L, montage à 3 points), avec son propre design.')) });
   }
 
@@ -190,7 +192,7 @@
     let chosen = false;
     const pick = (fn) => () => { chosen = true; fn(); };
     const box = NC.modal({
-      title: 'Bienvenue dans Webcraft',
+      title: 'Bienvenue dans Webcut',
       onClose: () => { if (!chosen && has && !force) { chosen = true; NC.restoreAutosave(); } },
       wide: true,
       cls: 'welcome',
@@ -200,7 +202,7 @@
           has && !force ? h('button', { class: 'wl-card primary', onclick: pick(async () => { box.close(); NC.setStatus('Restauration du projet…'); await NC.restoreAutosave(); NC.setStatus(''); }) }, h('b', null, 'Reprendre le dernier projet'), h('span', null, 'Restauré depuis ce navigateur')) : null,
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); if (has && !force) NC.newProjectReset(); NC.importDialog(); }) }, h('b', null, 'Nouveau projet'), h('span', null, 'Importer des médias')),
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.loadDemo(); }) }, h('b', null, 'Projet de démonstration'), h('span', null, 'Titres, caches, transitions, animations')),
-          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .webcraft.json'))),
+          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.webcut,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .webcut.json'))),
         h('div', { class: 'wl-tips' }, ...tips.map(([a, b]) => h('div', { class: 'wl-tip' }, h('b', null, a), h('span', null, b))))),
       buttons: [{ label: 'Fermer', primary: true }],
     });
@@ -211,7 +213,7 @@
     const go = async () => {
       if (NC.project.media.length || NC.project.seq.clips.length) await NC.newProjectReset();
       const P = NC.project;
-      P.name = 'Démo Webcraft';
+      P.name = 'Démo Webcut';
       const S = P.settings;
       const mk = (name, color) => { const m = { id: NC.uid('m'), name, type: 'color', color, duration: Infinity }; m.thumb = NC.solidThumb(color); P.media.push(m); return m; };
       const c1 = mk('Fond nuit', '#1b1f4b'), c2 = mk('Fond corail', '#d9534f'), c3 = mk('Fond sarcelle', '#13807a');
@@ -230,7 +232,7 @@
       NC.ops.applyTransition('pushL', b, 'end', 0.8);
       NC.ops.applyTransition('iris', c, 'end', 1);
       NC.ops.applyTransition('dipBlack', a, 'start', 1);
-      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Webcraft');
+      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Webcut');
       t1.out = 4;
       t1.motion.scale.keys = [{ t: 0, v: 80, ease: 'easeOut' }, { t: 1.2, v: 100, ease: 'linear' }];
       t1.opacity.opacity.keys = [{ t: 0, v: 0, ease: 'linear' }, { t: 0.8, v: 100, ease: 'linear' }, { t: 3.2, v: 100, ease: 'linear' }, { t: 3.5, v: 0, ease: 'linear' }];
@@ -286,6 +288,8 @@
     $('btn-undo').onclick = () => NC.undo();
     $('btn-redo').onclick = () => NC.redo();
     $('btn-export').onclick = () => NC.quickExport();
+    $('btn-full').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+    $('btn-full').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => NC.toast('Plein écran indisponible ici')); } catch (e) { NC.toast('Plein écran indisponible ici'); } };
     const pn = $('proj-name');
     pn.onclick = renameProject;
     // modes Importer / Modifier / Exporter
@@ -313,7 +317,7 @@
     const upd = () => {
       pn.textContent = NC.project.name;
       $('proj-mod').textContent = dirty ? ' - Modifié' : '';
-      document.title = NC.project.name + ' — Webcraft';
+      document.title = NC.project.name + ' — Webcut';
       $('status-seq').textContent = NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s • ' + NC.tc(NC.seqDuration());
       $('btn-undo').disabled = NC.history.index <= 0;
       $('btn-redo').disabled = NC.history.index >= NC.history.stack.length - 1;

@@ -1,4 +1,4 @@
-/* Webcraft — opérations de montage */
+/* Webcut — opérations de montage */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -613,5 +613,59 @@
       if (d < bd) { bd = d; best = p; }
     }
     return best != null ? { t: best, snapped: best } : { t, snapped: null };
+  };
+
+  /* ---------- Détection de montage de scène : coupe aux changements de plan ---------- */
+  NC.detectScenes = async function (clip) {
+    const m = NC.media(clip.mediaId);
+    if (!m || m.type !== 'video' || !m.url) return NC.toast('Média vidéo indisponible');
+    const bar = NC.h('div', { class: 'progress-bar' }, NC.h('div', { class: 'progress-fill' }));
+    const info = NC.h('p', { class: 'muted' }, 'Analyse des images…');
+    let cancel = false;
+    const dlg = NC.modal({ title: 'Détection de montage de scène', sticky: true, body: NC.h('div', { class: 'form' }, bar, info), buttons: [{ label: 'Annuler', action: () => { cancel = true; } }] });
+    const v = document.createElement('video');
+    v.muted = true; v.preload = 'auto'; v.src = m.url;
+    await new Promise((res) => { v.onloadeddata = res; v.onerror = res; setTimeout(res, 8000); });
+    const cv = document.createElement('canvas'); cv.width = 48; cv.height = 27;
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    const seek = (t) => new Promise((res) => { const done = () => { v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); v.currentTime = t; setTimeout(done, 1500); });
+    const a = clip.in, b = clip.out;
+    const step = Math.max(1 / (m.fps || 25) * 2, (b - a) / 1200);
+    let prev = null, last = a;
+    const cuts = [], diffs = [];
+    for (let t = a; t < b && !cancel; t += step) {
+      await seek(t);
+      x.drawImage(v, 0, 0, 48, 27);
+      const d = x.getImageData(0, 0, 48, 27).data;
+      const hist = new Float32Array(24);
+      for (let i = 0; i < d.length; i += 4) { hist[d[i] >> 5]++; hist[8 + (d[i + 1] >> 5)]++; hist[16 + (d[i + 2] >> 5)]++; }
+      const n = d.length / 4;
+      if (prev) {
+        let diff = 0;
+        for (let k = 0; k < 24; k++) diff += Math.abs(hist[k] - prev[k]) / n;
+        diff /= 3;
+        diffs.push(diff);
+        const recent = diffs.slice(-12, -1);
+        const avg = recent.length ? recent.reduce((p, q) => p + q, 0) / recent.length : 0;
+        if (diff > 0.45 && diff > avg * 3 && t - last > 0.6) { cuts.push(t); last = t; }
+      }
+      prev = hist;
+      bar.firstChild.style.width = (((t - a) / (b - a)) * 100).toFixed(1) + '%';
+      info.textContent = 'Analyse : ' + NC.tc(t - a) + ' / ' + NC.tc(b - a) + ' — ' + cuts.length + ' changement(s) de plan trouvé(s)';
+    }
+    v.removeAttribute('src'); v.load();
+    dlg.close();
+    if (cancel) return;
+    if (!cuts.length) return NC.toast('Aucun changement de plan détecté');
+    NC.edit('Détection de montage de scène', () => {
+      let target = clip;
+      for (const sc of cuts) {
+        const tt = NC.snapToFrame(target.start + (sc - target.in) / (target.speed || 1));
+        const parts = O.splitGroup(target, tt, NC.ui.linkedSelection);
+        const nv = parts.find((p) => p.type === 'video');
+        if (nv) target = nv;
+      }
+    });
+    NC.toast(cuts.length + ' coupe(s) ajoutée(s) aux changements de plan');
   };
 })();

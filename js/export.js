@@ -1,10 +1,10 @@
-/* Webcraft — export, paramètres de séquence, boîtes de dialogue de montage */
+/* Webcut — export, paramètres de séquence, boîtes de dialogue de montage */
 (function () {
   'use strict';
   const NC = window.NC;
   const h = NC.h;
 
-  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.webcraft,.kinora,.json', true, (files) => NC.importFiles(files));
+  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.webcut,.webcraft,.kinora,.json', true, (files) => NC.importFiles(files));
 
   /* ---------- Image fixe du programme ---------- */
   NC.exportFrame = function () {
@@ -255,6 +255,7 @@
       },
       onDone: (blob, mime) => {
         dlg.close();
+        if (o.openAfter === false) { const e2 = mime.startsWith('video/mp4') ? 'mp4' : 'webm'; NC.downloadBlob(blob, NC.safeName(o.name) + '.' + e2); return; }
         const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
         NC.downloadBlob(blob, NC.safeName(o.name) + '.' + ext);
         const url = URL.createObjectURL(blob);

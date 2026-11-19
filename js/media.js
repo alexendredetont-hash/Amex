@@ -1,4 +1,4 @@
-/* Webcraft — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
+/* Webcut — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -178,7 +178,7 @@
     files = Array.from(files || []);
     const added = [];
     for (const file of files) {
-      if (/\.(webcraft|kinora)(\.json)?$/i.test(file.name) || file.type === 'application/json') {
+      if (/\.(webcut|webcraft|kinora)(\.json)?$/i.test(file.name) || file.type === 'application/json') {
         await NC.openProjectFile(file);
         continue;
       }
@@ -325,7 +325,7 @@
   /* ---------- Sauvegarde / chargement du projet ---------- */
   function projectJSON() {
     return JSON.stringify({
-      app: 'webcraft', version: 1, savedAt: new Date().toISOString(),
+      app: 'webcut', version: 1, savedAt: new Date().toISOString(),
       name: NC.project.name, settings: NC.project.settings,
       media: NC.project.media.map(NC.serializeMedia), seq: NC.project.seq,
     });
@@ -397,13 +397,13 @@
   };
   NC.downloadProject = function () {
     const blob = new Blob([projectJSON()], { type: 'application/json' });
-    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.webcraft.json');
+    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.webcut.json');
     NC.toast('Projet enregistré (les médias restent à relier sur un autre appareil)');
   };
   NC.openProjectFile = async function (file) {
     try {
       const data = JSON.parse(await file.text());
-      if (data.app !== 'webcraft' && data.app !== 'kinora') throw new Error('Ce fichier n’est pas un projet Webcraft.');
+      if (!['webcut', 'webcraft', 'kinora'].includes(data.app)) throw new Error('Ce fichier n’est pas un projet Webcut.');
       await loadProjectData(data, false);
       NC.toast('Projet ouvert : ' + data.name);
     } catch (e) {

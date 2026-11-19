@@ -1,4 +1,4 @@
-/* Webcraft — noyau : utilitaires, modèle de projet, historique, bus d'événements */
+/* Webcut — noyau : utilitaires, modèle de projet, historique, bus d'événements */
 (function () {
   'use strict';
   const NC = (window.NC = window.NC || {});

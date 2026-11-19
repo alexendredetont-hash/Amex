@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Webcraft — Studio de montage vidéo en ligne</title>
-  <meta name="description" content="Webcraft : logiciel de montage vidéo complet qui fonctionne directement dans le navigateur, sans installation.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='2' width='30' height='28' rx='5' fill='%2312233d' stroke='%234a9ff0' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='%238cc3ff' text-anchor='middle'%3EWc%3C/text%3E%3C/svg%3E">
+  <title>Webcut — Studio de montage vidéo en ligne</title>
+  <meta name="description" content="Webcut : logiciel de montage vidéo complet qui fonctionne directement dans le navigateur, sans installation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='5' fill='%2312233d' stroke='%234a9ff0' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='12' fill='%238cc3ff' text-anchor='middle'%3EWc%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header id="menubar">
-    <div class="brand" title="Webcraft"><span class="logo">Wc</span><span class="brand-name">Webcraft</span></div>
+    <div class="brand" title="Webcut"><span class="logo">Wc</span><span class="brand-name">Webcut</span></div>
     <nav id="menus"></nav>
     <div class="spacer"></div>
     <span id="save-state" class="saved">●</span>
@@ -23,7 +23,8 @@
       <button class="ws-name" id="btn-ws" title="Espaces de travail"></button>
       <button class="hbtn ghost" id="btn-undo" title="Annuler (Ctrl+Z)"></button>
       <button class="hbtn ghost" id="btn-redo" title="Rétablir (Ctrl+Maj+Z)"></button>
-      <button class="hbtn ghost" id="btn-export" title="Exportation rapide (Ctrl+M)"></button>
+      <button class="hbtn ghost" id="btn-export" title="Exportation rapide"></button>
+      <button class="hbtn ghost" id="btn-full" title="Plein écran"></button>
     </div>
   </header>
 
@@ -61,10 +62,13 @@
   <script src="js/ui.js"></script>
   <script src="js/monitors.js"></script>
   <script src="js/timeline.js"></script>
+  <script src="js/fonts.js"></script>
   <script src="js/panels.js"></script>
   <script src="js/color.js"></script>
   <script src="js/export.js"></script>
   <script src="js/modes.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/textpanel.js"></script>
   <script src="js/shortcuts.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -1,4 +1,4 @@
-/* Webcraft — panneau Couleur Lumetri et Scopes */
+/* Webcut — panneau Couleur Lumetri et Scopes */
 (function () {
   'use strict';
   const NC = window.NC;

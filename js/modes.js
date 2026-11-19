@@ -1,4 +1,4 @@
-/* Webcraft — modes plein écran Importer et Exporter (comme l'en-tête des logiciels de montage pro) */
+/* Webcut — modes plein écran Importer et Exporter (comme l'en-tête des logiciels de montage pro) */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -172,79 +172,138 @@
     match: { label: 'Correspondance avec la source – débit élevé', scale: 1, vbr: 20 },
     yt1080: { label: 'YouTube 1080p Full HD', scale: 'h1080', vbr: 12 },
     yt4k: { label: 'YouTube 2160p 4K Ultra HD', scale: 'h2160', vbr: 40 },
-    social: { label: 'Réseaux sociaux – débit moyen', scale: 'h1080', vbr: 8 },
-    low: { label: 'Débit faible (aperçu rapide)', scale: 0.5, vbr: 3 },
+    social: { label: 'Réseaux sociaux – 1080p débit moyen', scale: 'h1080', vbr: 8 },
+    hd720: { label: 'HD 720p – débit moyen', scale: 'h720', vbr: 5 },
+    low: { label: 'Débit faible (aperçu rapide)', scale: 0.5, vbr: 2.5 },
   };
+  const exState = { dest: { media: true, png: false, srt: false, project: false }, open: { video: false, audio: false, fx: false, cap: false, gen: false } };
   function buildExport(pg) {
     pg.className = 'mode-page export-page';
     const S = NC.project.settings, s = NC.project.seq;
     const mp4 = !!NC.engine.pickMime('mp4');
-    const st = { name: NC.safeName(NC.project.name !== 'Sans titre' ? NC.project.name : S.name), preset: 'match', format: mp4 ? 'mp4' : 'webm', audio: true, range: s.inPoint != null || s.outPoint != null ? 'io' : 'all', kind: 'media' };
-    const scaleOf = () => { const p = PRESETS[st.preset]; if (typeof p.scale === 'number') return p.scale; const tgt = p.scale === 'h1080' ? 1080 : 2160; return Math.min(1, tgt / Math.min(S.width, S.height)); };
+    const hasIO = s.inPoint != null || s.outPoint != null;
+    const st = Object.assign({ name: NC.safeName(NC.project.name !== 'Sans titre' ? NC.project.name : S.name), preset: 'match', format: mp4 ? 'mp4' : 'webm', video: true, audio: true, fx: true, captions: true, abr: 192, vbr: null, range: hasIO ? 'io' : 'all', openAfter: true }, exState.last || {});
+    if (st.range === 'io' && !hasIO) st.range = 'all';
+    const scaleOf = () => { const p = PRESETS[st.preset]; if (typeof p.scale === 'number') return p.scale; const tgt = { h1080: 1080, h2160: 2160, h720: 720 }[p.scale]; return Math.min(1, tgt / Math.min(S.width, S.height)); };
+    const vbr = () => st.vbr || PRESETS[st.preset].vbr;
     const rng = () => (st.range === 'io' ? [s.inPoint || 0, s.outPoint != null ? s.outPoint : NC.seqDuration()] : [0, NC.seqDuration()]);
-    const info = h('div', { class: 'ex-sum' });
-    const upd = () => {
+    const ext = () => (!st.video ? 'webm' : st.format === 'mp4' ? 'mp4' : 'webm');
+    const save = () => { exState.last = Object.assign({}, st); };
+    const toggle = (on, fn) => { const t = h('button', { class: 'toggle' + (on ? ' on' : ''), role: 'switch' }, h('span')); t.onclick = (e) => { e.stopPropagation(); t.classList.toggle('on'); fn(t.classList.contains('on')); upd(); }; return t; };
+
+    /* --- colonne gauche : destinations --- */
+    const seqIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h10M4 12h16M4 18h12M17 4v4M9 10v4M13 16v4"/></svg>';
+    const dest = (key, icon, label, note) => h('div', { class: 'ex-dest' + (exState.dest[key] ? ' on' : '') }, h('i', { html: icon }), h('span', null, label, note ? h('small', { class: 'muted' }, ' ' + note) : null), h('span', { class: 'spacer' }), toggle(exState.dest[key], (v) => { exState.dest[key] = v; }));
+    const left = h('aside', { class: 'ex-left' },
+      h('div', { class: 'ex-src' }, h('b', null, 'Source :'), h('i', { html: seqIc }), S.name),
+      h('div', { class: 'ex-left-head' }, h('b', null, 'Destinations'), h('span', { class: 'muted' }, '•••')),
+      dest('media', I.export, 'Fichier média'),
+      h('div', { class: 'ex-group' }, '⌄  AUTRES FICHIERS'),
+      dest('png', I.camera, 'Image fixe (PNG)', 'à la tête de lecture'),
+      s.captions && s.captions.length ? dest('srt', I.type, 'Sous-titres (SRT)') : null,
+      dest('project', I.save, 'Fichier de projet'),
+      h('div', { class: 'ex-group' }, '⌄  PUBLIER'),
+      h('p', { class: 'muted small ex-note' }, 'La publication directe (YouTube, TikTok, Vimeo…) nécessite une connexion à vos comptes : exportez le fichier, puis mettez-le en ligne depuis ces sites.'));
+
+    /* --- colonne centrale : réglages --- */
+    const nameInp = h('input', { class: 'inp ex-name', value: st.name + '.' + ext() });
+    nameInp.addEventListener('keydown', (e) => e.stopPropagation());
+    nameInp.addEventListener('input', () => { st.name = nameInp.value.replace(/\.(mp4|webm)$/i, ''); save(); });
+    nameInp.addEventListener('focus', () => nameInp.setSelectionRange(0, st.name.length));
+    const row = (label, ctrl, extra) => h('div', { class: 'ex-field' }, h('span', null, label), ctrl, extra || null);
+    const sec = (key, title, on, setOn, ...kids) => {
+      const isOpen = exState.open[key];
+      const head = h('div', { class: 'ex-sec' + (isOpen ? ' open' : '') }, h('i', { html: I.chevron }), h('span', null, title), h('span', { class: 'spacer' }), setOn ? toggle(on, setOn) : null);
+      const body = h('div', { class: 'ex-sec-body' + (isOpen ? '' : ' hidden') }, ...kids);
+      head.onclick = () => { exState.open[key] = !exState.open[key]; head.classList.toggle('open'); body.classList.toggle('hidden'); };
+      return h('div', { class: 'ex-secwrap' }, head, body);
+    };
+    const vbrOut = h('span', { class: 'ex-blue' });
+    const vbrIn = h('input', { type: 'range', min: 1, max: 60, step: 0.5, value: vbr(), class: 'zoom-range' });
+    vbrIn.oninput = () => { st.vbr = +vbrIn.value; upd(); };
+    const sizeTxt = h('span', { class: 'ex-static' });
+    const center = h('section', { class: 'ex-center' },
+      h('div', { class: 'ex-center-head' }, h('b', null, 'Réglages :'), h('i', { html: I.export }), 'Fichier média'),
+      row('Nom de fichier', nameInp),
+      row('Emplacement', h('span', { class: 'ex-blue' }, 'Téléchargements du navigateur')),
+      row('Préconfiguration', NC.select(Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])), st.preset, (v) => { st.preset = v; st.vbr = null; vbrIn.value = vbr(); upd(); }), h('span', { class: 'muted' }, '•••')),
+      row('Format', NC.select(Object.assign(mp4 ? { mp4: 'H.264' } : {}, { webm: 'VP9 (WebM)' }), st.format, (v) => { st.format = v; upd(); })),
+      sec('video', 'VIDÉO', st.video, (v) => (st.video = v),
+        row('Taille de l’image', sizeTxt),
+        row('Fréquence d’images', h('span', { class: 'ex-static' }, String(S.fps).replace('.', ',') + ' i/s')),
+        row('Ordre des trames', h('span', { class: 'ex-static' }, 'Progressif')),
+        row('Débit cible', h('span', { class: 'ex-inline' }, vbrIn, vbrOut))),
+      sec('audio', 'AUDIO', st.audio, (v) => (st.audio = v),
+        row('Taux d’échantillonnage', h('span', { class: 'ex-static' }, '48000 Hz')),
+        row('Canaux', h('span', { class: 'ex-static' }, 'Stéréo')),
+        row('Débit audio', NC.select({ 128: '128 kbit/s', 192: '192 kbit/s', 320: '320 kbit/s' }, String(st.abr), (v) => { st.abr = +v; upd(); }))),
+      sec('fx', 'EFFETS', st.fx, (v) => (st.fx = v), h('p', { class: 'muted small' }, 'Désactivé, la vidéo est exportée sans les effets appliqués aux clips (Lumetri, flous, incrustation…).')),
+      sec('cap', 'LÉGENDES', st.captions, (v) => (st.captions = v), h('p', { class: 'muted small' }, s.captions && s.captions.length ? 'Les sous-titres sont incrustés dans l’image.' : 'Aucun sous-titre dans la séquence.')),
+      sec('gen', 'GÉNÉRALITÉS', null, null, row('Ouvrir à la fin', NC.checkbox('Afficher la vidéo exportée', st.openAfter, (v) => { st.openAfter = v; save(); }))));
+
+    /* --- colonne droite : prévisualisation --- */
+    const prev = h('canvas', { class: 'ex-prev' });
+    const drawPrev = () => { const c = NC.engine.canvas; prev.width = c.width; prev.height = c.height; prev.getContext('2d').drawImage(c, 0, 0); updHead(); };
+    curPrev = drawPrev;
+    const tcL = h('span', { class: 'tc tc-main' }), tcR = h('span', { class: 'tc tc-dur' });
+    const ruler = h('div', { class: 'ex-ruler' }, h('div', { class: 'ex-rhead' }));
+    const updHead = () => { const [a, b] = rng(); const t = NC.ui.playhead; tcL.textContent = NC.tc(t); tcR.textContent = NC.tc(b - a); ruler.firstChild.style.left = NC.clamp((t - a) / (b - a || 1), 0, 1) * 100 + '%'; };
+    ruler.addEventListener('pointerdown', (e) => {
+      ruler.setPointerCapture(e.pointerId);
+      const go = (ev) => { const r = ruler.getBoundingClientRect(); const [a, b] = rng(); NC.engine.pause(); NC.engine.seek(NC.snapToFrame(a + NC.clamp((ev.clientX - r.left) / r.width, 0, 1) * (b - a))); };
+      go(e);
+      const up = () => { ruler.removeEventListener('pointermove', go); ruler.removeEventListener('pointerup', up); };
+      ruler.addEventListener('pointermove', go); ruler.addEventListener('pointerup', up);
+    });
+    const tb = (icon, title, fn) => h('button', { class: 'tbtn', html: icon, title, onclick: fn });
+    const playB = tb(I.play, 'Lecture', () => { const [a, b] = rng(); if (NC.engine.playing) NC.engine.pause(); else { if (NC.ui.playhead < a || NC.ui.playhead >= b - 0.05) NC.engine.seek(a); NC.engine.play(1); } });
+    NC.on('playstate', (p) => { if (playB.isConnected) playB.innerHTML = p ? I.pause : I.play; });
+    const srcSum = h('div', { class: 'ex-sumcol' }), outSum = h('div', { class: 'ex-sumcol' });
+    const right = h('aside', { class: 'ex-right' },
+      h('b', { class: 'ex-prevtitle' }, 'Prévisualisation'),
+      h('div', { class: 'ex-prev-wrap' }, prev),
+      h('div', { class: 'mon-row' }, tcL, h('span', { class: 'spacer' }), tcR),
+      ruler,
+      h('div', { class: 'ex-transport' },
+        h('span', { class: 'muted' }, 'Étendue'),
+        NC.select(Object.assign({ all: 'Source entière' }, hasIO ? { io: 'Entrée/Sortie de la séquence' } : {}), st.range, (v) => { st.range = v; NC.engine.seek(rng()[0]); upd(); }),
+        h('span', { class: 'spacer' }),
+        tb(I.markIn, 'Définir l’entrée ici', () => { NC.markSeqIn(); st.range = 'io'; NC.setMode('export'); }),
+        tb(I.stepB, 'Image précédente', () => NC.stepFrames(-1)), playB, tb(I.stepF, 'Image suivante', () => NC.stepFrames(1)),
+        tb(I.markOut, 'Définir la sortie ici', () => { NC.markSeqOut(); st.range = 'io'; NC.setMode('export'); })),
+      h('div', { class: 'ex-sum' }, srcSum, outSum));
+    function upd() {
+      save();
       const [a, b] = rng(), sc = scaleOf();
       const w = Math.round(S.width * sc) & ~1, hh = Math.round(S.height * sc) & ~1;
-      const mb = ((PRESETS[st.preset].vbr + (st.audio ? 0.19 : 0)) * (b - a)) / 8;
-      info.innerHTML = '';
-      info.append(
-        h('div', null, h('span', { class: 'muted' }, 'Source'), h('span', null, S.name + ', ' + S.width + '×' + S.height + ', ' + S.fps + ' i/s')),
-        h('div', null, h('span', { class: 'muted' }, 'Sortie'), h('span', null, st.format.toUpperCase() + ', ' + w + '×' + hh + ', ' + PRESETS[st.preset].vbr + ' Mbit/s' + (st.audio ? ', audio' : ''))),
-        h('div', null, h('span', { class: 'muted' }, 'Durée'), h('span', { class: 'tc' }, NC.tc(b - a))),
-        h('div', null, h('span', { class: 'muted' }, 'Taille estimée du fichier'), h('span', null, mb < 1 ? '< 1 Mo' : Math.round(mb) + ' Mo')));
+      vbrOut.textContent = String(vbr()).replace('.', ',') + ' Mbit/s';
+      sizeTxt.textContent = w + ' x ' + hh + ' (1,0)';
+      nameInp.value = st.name + '.' + ext();
+      const dur = NC.tc(b - a);
+      srcSum.innerHTML = ''; outSum.innerHTML = '';
+      srcSum.append(h('div', { class: 'ex-sumhead' }, h('b', null, 'Source :'), ' ', S.name),
+        h('div', null, h('span', { class: 'muted' }, 'Vidéo : '), S.width + 'x' + S.height + ' (1,0) | ' + String(S.fps).replace('.', ',') + ' i/s | Progressif | ' + dur),
+        h('div', null, h('span', { class: 'muted' }, 'Audio : '), '48000 Hz | Stéréo'));
+      const mb = (((st.video ? vbr() : 0) + (st.audio ? st.abr / 1000 : 0)) * (b - a)) / 8;
+      outSum.append(h('div', { class: 'ex-sumhead' }, h('b', null, 'Sortie')),
+        h('div', null, h('span', { class: 'muted' }, 'Vidéo : '), st.video ? (st.format === 'mp4' ? 'H.264' : 'VP9') + ' | ' + w + 'x' + hh + ' (1,0) | ' + String(S.fps).replace('.', ',') + ' i/s | Progressif | ' + dur + ' | VBR, cible ' + String(vbr()).replace('.', ',') + ' Mbit/s' : 'Désactivée'),
+        h('div', null, h('span', { class: 'muted' }, 'Audio : '), st.audio ? (st.format === 'mp4' && st.video ? 'AAC' : 'Opus') + ' | ' + st.abr + ' kbit/s | 48 kHz | Stéréo' : 'Désactivé'),
+        h('div', null, h('span', { class: 'muted' }, 'Taille estimée du fichier : '), mb < 1 ? '< 1 Mo' : Math.round(mb) + ' Mo'));
+    }
+    const go = () => {
+      const [a, b] = rng();
+      const d = exState.dest;
+      if (!d.media && !d.png && !d.srt && !d.project) return NC.toast('Activez au moins une destination');
+      if (d.media && !st.video && !st.audio) return NC.toast('Activez la vidéo ou l’audio');
+      if (d.png) NC.exportFrame();
+      if (d.srt && NC.exportSubtitles) NC.exportSubtitles();
+      if (d.project) NC.downloadProject();
+      NC.setMode('edit');
+      if (d.media) NC.runExport({ name: st.name || 'export', format: st.format, scale: scaleOf(), vbr: vbr(), abr: st.abr, start: a, end: b, audio: st.audio, video: st.video, fx: st.fx, captions: st.captions, openAfter: st.openAfter, fps: S.fps });
     };
-    const field = (label, ctrl) => h('label', { class: 'ex-field' }, h('span', null, label), ctrl);
-    const nameInp = h('input', { class: 'inp wide', value: st.name, oninput: () => (st.name = nameInp.value) });
-    nameInp.addEventListener('keydown', (e) => e.stopPropagation());
-    const sec = (title, ...rows) => {
-      const body = h('div', { class: 'ex-sec-body' }, ...rows);
-      const head = h('div', { class: 'ex-sec open' }, h('i', { html: I.chevron }), title);
-      head.onclick = () => { head.classList.toggle('open'); body.classList.toggle('hidden'); };
-      return h('div', null, head, body);
-    };
-    const left = h('aside', { class: 'ex-left' },
-      h('div', { class: 'ex-left-title' }, 'PARAMÈTRES'),
-      h('div', { class: 'ex-dest on' }, h('i', { html: I.film }), h('span', null, 'Média'), h('span', { class: 'ex-on' }, '●')),
-      h('div', { class: 'ex-dest', onclick: () => NC.exportFrame() }, h('i', { html: I.camera }), h('span', null, 'Image fixe (PNG)')),
-      h('div', { class: 'ex-dest', onclick: () => NC.downloadProject() }, h('i', { html: I.save }), h('span', null, 'Fichier de projet')));
-    const center = h('section', { class: 'ex-center' },
-      h('h2', null, 'Média'),
-      field('Nom du fichier', nameInp),
-      field('Emplacement', h('span', { class: 'ex-static' }, 'Téléchargements du navigateur')),
-      field('Préconfiguration', NC.select(Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])), st.preset, (v) => { st.preset = v; upd(); })),
-      field('Format', NC.select(Object.assign(mp4 ? { mp4: 'H.264 (MP4)' } : {}, { webm: 'WebM (VP9)' }), st.format, (v) => { st.format = v; upd(); })),
-      sec('Vidéo',
-        field('Taille de l’image', h('span', { class: 'ex-static' }, 'Selon la préconfiguration')),
-        field('Fréquence d’images', h('span', { class: 'ex-static' }, S.fps + ' i/s (séquence)'))),
-      sec('Audio',
-        field('Exporter l’audio', NC.checkbox('', st.audio, (v) => { st.audio = v; upd(); })),
-        field('Débit', h('span', { class: 'ex-static' }, '192 kbit/s'))),
-      h('p', { class: 'muted small' }, 'Le rendu se fait en temps réel dans votre navigateur. Gardez l’onglet visible pendant l’exportation.'));
-    const prev = h('canvas', { class: 'ex-prev' });
-    const scrub = h('input', { type: 'range', min: 0, max: 1000, value: 0, class: 'zoom-range wide' });
-    const prevTc = h('span', { class: 'tc tc-main' }, NC.tc(0));
-    const drawPrev = () => {
-      const c = NC.engine.canvas;
-      prev.width = c.width; prev.height = c.height;
-      prev.getContext('2d').drawImage(c, 0, 0);
-    };
-    scrub.oninput = () => { const [a, b] = rng(); const t = a + ((b - a) * scrub.value) / 1000; prevTc.textContent = NC.tc(t); NC.engine.seek(t); };
-    curPrev = drawPrev;
-    const right = h('aside', { class: 'ex-right' },
-      h('div', { class: 'ex-left-title' }, 'APERÇU'),
-      h('div', { class: 'ex-prev-wrap' }, prev),
-      h('div', { class: 'mon-row' }, prevTc, h('span', { class: 'spacer' })),
-      scrub,
-      field('Plage', NC.select(Object.assign({ all: 'Séquence entière' }, s.inPoint != null || s.outPoint != null ? { io: 'Entrée/Sortie de la séquence' } : {}), st.range, (v) => { st.range = v; upd(); })),
-      info);
-    const foot = h('footer', { class: 'mp-foot' }, h('span', { class: 'muted' }, 'Webcraft • rendu local, rien n’est envoyé sur Internet'), h('span', { class: 'spacer' }),
+    const foot = h('footer', { class: 'mp-foot' }, h('span', { class: 'muted' }, 'Webcut • le rendu se fait sur votre ordinateur, rien n’est envoyé sur Internet'), h('span', { class: 'spacer' }),
       h('button', { class: 'pill', onclick: () => NC.setMode('edit') }, 'Annuler'),
-      h('button', { class: 'pill primary', onclick: () => {
-        const [a, b] = rng();
-        NC.setMode('edit');
-        NC.runExport({ name: st.name || 'export', format: st.format, scale: scaleOf(), vbr: PRESETS[st.preset].vbr, start: a, end: b, audio: st.audio, fps: S.fps });
-      } }, 'Exporter'));
+      h('button', { class: 'pill primary', onclick: go }, 'Exporter'));
     pg.append(h('div', { class: 'ex-body' }, left, center, right), foot);
     upd();
     NC.engine.seek(rng()[0]);

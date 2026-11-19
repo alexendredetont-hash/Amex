@@ -1,12 +1,12 @@
-# Webcraft — studio de montage vidéo dans le navigateur
+# Webcut — studio de montage vidéo dans le navigateur
 
-Webcraft est un logiciel de montage vidéo non linéaire complet qui fonctionne **entièrement dans le navigateur**, sans rien installer. Les médias ne quittent jamais l'ordinateur : tout le traitement (lecture, compositing, effets, export) est fait localement.
+Webcut est un logiciel de montage vidéo non linéaire complet qui fonctionne **entièrement dans le navigateur**, sans rien installer. Les médias ne quittent jamais l'ordinateur : tout le traitement (lecture, compositing, effets, export) est fait localement.
 
 ## Lancer
 
-- Ouvrir `webcraft.html` (un seul fichier, tout compris) ou `index.html` directement dans Chrome, Edge ou Firefox : aucune compilation, aucune dépendance, aucune connexion.
+- Ouvrir `webcut.html` (un seul fichier, tout compris) ou `index.html` directement dans Chrome, Edge ou Firefox : aucune compilation, aucune dépendance, aucune connexion.
 - Ou servir le dossier (`python3 -m http.server`) / activer GitHub Pages.
-- Après une modification du code, régénérer le fichier autonome : `python3 tools/build-single.py webcraft.html`.
+- Après une modification du code, régénérer le fichier autonome : `python3 tools/build-single.py webcut.html`.
 
 ## Fonctionnalités
 
@@ -31,9 +31,17 @@ Webcraft est un logiciel de montage vidéo non linéaire complet qui fonctionne 
 - Effets audio : gain, égaliseur 3 bandes, passe-haut, passe-bas, compresseur, écho. Paramètres prédéfinis (Ken Burns, fondus, VHS, voix radio…).
 - Scopes : forme d'onde, parade RVB, vectorscope, histogramme.
 
+**Audio, texte et analyse**
+- Amélioration essentielle de l'audio : balises Dialogue / Musique / Effets sonores / Ambiance, intensité sonore automatique, réparation (bruit, grondement, bourdonnement, sifflantes), optimisation de la parole, atténuation automatique de la musique sous les dialogues, volume de l'élément, paramètres prédéfinis.
+- Mixage des pistes audio avec potentiomètres de panoramique, curseurs gradués en dB et VU-mètres.
+- Panneau Texte : piste de sous-titres (création, import SRT/WebVTT, export SRT, style), liste des graphiques.
+- Propriétés du texte : sélecteur de polices avec aperçu et favoris (polices Google chargées à la demande), capitales, petites capitales, exposant, indice, souligné, décalage de ligne de base.
+- Détection de montage de scène (coupe automatique aux changements de plan), masques d'opacité (ellipse / rectangle, contour progressif, inversion), recadrage automatique.
+- Moniteur du programme : règles, grille des tiers, marges de sécurité, activation/désactivation globale des effets.
+
 **Projet et export**
-- Sauvegarde automatique dans le navigateur (IndexedDB, médias compris), export/import de projet `.webcraft.json` avec reliaison des médias.
-- Export MP4 ou WebM (résolution, débit, plage entrée/sortie), export d'image PNG.
+- Sauvegarde automatique dans le navigateur (IndexedDB, médias compris), export/import de projet `.webcut.json` avec reliaison des médias.
+- Page Exporter : destinations (fichier média, image PNG, sous-titres, projet), préconfigurations, sections Vidéo / Audio / Effets / Légendes, prévisualisation et estimation de taille. Export MP4 (H.264) ou WebM, audio seul possible.
 
 ## Raccourcis principaux
 
