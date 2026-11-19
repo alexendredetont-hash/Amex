@@ -478,6 +478,11 @@ body.dragging-clip * { cursor: grabbing !important; }
 .kadd { border: 1px dashed #4a5058; background: none; color: var(--muted); border-radius: 5px; cursor: pointer; padding: 1px 7px; }
 .kadd.rec { border-color: var(--accent); color: var(--accent); }
 
+@media (max-width: 760px) {
+  #menubar { overflow-x: auto; }
+  #workspace { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow-y: auto; grid-template-columns: 1fr !important; grid-template-rows: 48vh 60vh 50vh 50vh; grid-template-areas: "B" "D" "A" "C"; row-gap: 6px; }
+  #workspace .splitter, #workspace #frameE { display: none; }
+}
 @media (max-width: 900px) {
   .brand-name, .proj-info { display: none; }
   #workspaces .ws { padding: 4px 6px; }

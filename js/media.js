@@ -381,7 +381,21 @@
       NC.alert('Ouverture impossible', e.message);
     }
   };
-  NC.downloadBlob = function (blob, name) {
+  // Hébergé sur claude.ai, les téléchargements passent par la capacité « downloads » ;
+  // ailleurs (fichier local, serveur web), par un lien classique.
+  let dlCap = null;
+  try { if (window.claude && typeof window.claude.use === 'function') dlCap = window.claude.use('downloads').catch(() => null); } catch (e) { dlCap = null; }
+  NC.downloadBlob = async function (blob, name) {
+    const cap = dlCap ? await dlCap : null;
+    if (cap) {
+      try { await cap.save({ filename: name, data: blob }); NC.toast('Fichier enregistré : ' + name); }
+      catch (e) {
+        if (e && e.code === 'declined') NC.toast('Téléchargement annulé');
+        else if (e && e.code === 'rate_limited') NC.toast('Une demande de téléchargement est déjà ouverte');
+        else NC.alert('Téléchargement impossible', (e && e.message) || 'Ce navigateur a refusé le téléchargement.');
+      }
+      return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;

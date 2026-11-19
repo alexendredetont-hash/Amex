@@ -4,8 +4,9 @@ Kinora est un logiciel de montage vidéo non linéaire complet qui fonctionne **
 
 ## Lancer
 
-- Ouvrir `index.html` directement dans Chrome, Edge ou Firefox (aucune compilation, aucune dépendance), **ou**
-- servir le dossier (`python3 -m http.server`) / activer GitHub Pages sur la branche.
+- Ouvrir `kinora-autonome.html` (un seul fichier, tout compris) ou `index.html` directement dans Chrome, Edge ou Firefox : aucune compilation, aucune dépendance, aucune connexion.
+- Ou servir le dossier (`python3 -m http.server`) / activer GitHub Pages.
+- Après une modification du code, régénérer le fichier autonome : `python3 tools/build-single.py kinora-autonome.html`.
 
 ## Fonctionnalités
 
