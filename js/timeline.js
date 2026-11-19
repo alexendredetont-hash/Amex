@@ -1,4 +1,4 @@
-/* Kinora — panneau Montage (timeline) : pistes, clips, outils, interactions */
+/* Webcraft — panneau Montage (timeline) : pistes, clips, outils, interactions */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -294,6 +294,7 @@
         h('button', { class: 'tbtn small', onclick: () => NC.ops.addTrack('audio'), title: 'Ajouter une piste audio' }, '+ Audio')),
       h('div', { class: 'tl-lane empty', style: { width: lw + 'px' } }));
     tracksEl.appendChild(addRow);
+    NC.setPanelTitle('timeline', NC.project.settings.name);
     seqName.textContent = NC.project.settings.name + ' — ' + NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s';
     updateInOut();
     updatePlayhead();
@@ -358,16 +359,16 @@
     // entrée / sortie
     if (s.inPoint != null || s.outPoint != null) {
       const a = t2x(s.inPoint || 0) - sl, b = t2x(s.outPoint != null ? s.outPoint : NC.seqDuration()) - sl;
-      x.fillStyle = 'rgba(62,198,180,.28)';
+      x.fillStyle = 'rgba(45,140,235,.28)';
       x.fillRect(a, H - 9, b - a, 9);
-      x.fillStyle = '#3ec6b4';
+      x.fillStyle = '#2d8ceb';
       if (s.inPoint != null) x.fillRect(a, H - 12, 2, 12);
       if (s.outPoint != null) x.fillRect(b - 2, H - 12, 2, 12);
     }
     // tête de lecture
     const phx = t2x(NC.ui.playhead) - sl;
     if (phx > -8 && phx < vw + 8) {
-      x.fillStyle = '#ff6b5e';
+      x.fillStyle = '#2d8ceb';
       x.beginPath();
       x.moveTo(phx - 6, 0); x.lineTo(phx + 6, 0); x.lineTo(phx + 6, 10); x.lineTo(phx, 17); x.lineTo(phx - 6, 10);
       x.closePath(); x.fill();
@@ -377,7 +378,7 @@
     for (const mk of s.markers) {
       const px = t2x(mk.time) - sl;
       if (px < -10 || px > vw + 10) continue;
-      x.fillStyle = mk.color || '#3ec6b4';
+      x.fillStyle = mk.color || '#2d8ceb';
       x.beginPath();
       x.moveTo(px - 5, 13); x.lineTo(px + 5, 13); x.lineTo(px + 5, 20); x.lineTo(px, 25); x.lineTo(px - 5, 20);
       x.closePath(); x.fill();
@@ -430,7 +431,7 @@
     const name = h('input', { class: 'inp wide', value: mk.name || '' });
     const com = h('textarea', { class: 'inp wide', rows: 3 }, mk.comment || '');
     const tc = h('input', { class: 'inp', value: NC.tc(mk.time) });
-    let color = mk.color || '#3ec6b4';
+    let color = mk.color || '#2d8ceb';
     const colors = h('div', { class: 'swatches' }, ...Object.values(NC.LABEL_COLORS).map((c) => {
       const s = h('button', { class: 'swatch' + (c === color ? ' on' : ''), style: { background: c } });
       s.onclick = () => { color = c; NC.$$('.swatch', colors).forEach((x) => x.classList.remove('on')); s.classList.add('on'); };

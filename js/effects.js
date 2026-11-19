@@ -1,4 +1,4 @@
-/* Kinora — définitions des effets, transitions et fabrique de clips */
+/* Webcraft — définitions des effets, transitions et fabrique de clips */
 (function () {
   'use strict';
   const NC = window.NC;

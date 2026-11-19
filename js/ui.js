@@ -1,4 +1,4 @@
-/* Kinora — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
+/* Webcraft — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -229,7 +229,7 @@
     couleur: { label: 'Couleur', frames: { A: ['scopes', 'source', 'effectControls'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['lumetri'] } },
     effets: { label: 'Effets', frames: { A: ['effectControls', 'source', 'markers'], B: ['program'], C: ['project', 'history', 'info'], D: ['timeline'], E: ['effects'] } },
     audio: { label: 'Audio', frames: { A: ['mixer', 'effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: [] } },
-    titres: { label: 'Titres', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential'] } },
+    titres: { label: 'Légendes et graphiques', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential'] } },
   };
   const frameActive = {};
   NC.applyWorkspace = function (name) {
@@ -276,6 +276,13 @@
     tabs.appendChild(h('button', { class: 'icon-btn tab-max', html: NC.I.maximize, title: 'Agrandir le cadre (`)', onclick: () => NC.toggleMaximize(frame) }));
     for (const id of ids) NC.panels[id].el.classList.toggle('hidden', frameActive[f] !== id);
   }
+  NC.setPanelTitle = function (id, title) {
+    const p = NC.panels[id];
+    if (!p || p.title === title) return;
+    p.title = title;
+    const fr = p.el.closest && p.el.closest('.frame');
+    if (fr) renderTabs(fr.id.replace('frame', ''));
+  };
   NC.showPanel = function (id) {
     const p = NC.panels[id];
     if (!p) return;

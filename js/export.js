@@ -1,10 +1,10 @@
-/* Kinora — export, paramètres de séquence, boîtes de dialogue de montage */
+/* Webcraft — export, paramètres de séquence, boîtes de dialogue de montage */
 (function () {
   'use strict';
   const NC = window.NC;
   const h = NC.h;
 
-  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.kinora,.json', true, (files) => NC.importFiles(files));
+  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.webcraft,.kinora,.json', true, (files) => NC.importFiles(files));
 
   /* ---------- Image fixe du programme ---------- */
   NC.exportFrame = function () {

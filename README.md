@@ -1,12 +1,12 @@
-# Kinora — studio de montage vidéo dans le navigateur
+# Webcraft — studio de montage vidéo dans le navigateur
 
-Kinora est un logiciel de montage vidéo non linéaire complet qui fonctionne **entièrement dans le navigateur**, sans rien installer. Les médias ne quittent jamais l'ordinateur : tout le traitement (lecture, compositing, effets, export) est fait localement.
+Webcraft est un logiciel de montage vidéo non linéaire complet qui fonctionne **entièrement dans le navigateur**, sans rien installer. Les médias ne quittent jamais l'ordinateur : tout le traitement (lecture, compositing, effets, export) est fait localement.
 
 ## Lancer
 
-- Ouvrir `kinora-autonome.html` (un seul fichier, tout compris) ou `index.html` directement dans Chrome, Edge ou Firefox : aucune compilation, aucune dépendance, aucune connexion.
+- Ouvrir `webcraft.html` (un seul fichier, tout compris) ou `index.html` directement dans Chrome, Edge ou Firefox : aucune compilation, aucune dépendance, aucune connexion.
 - Ou servir le dossier (`python3 -m http.server`) / activer GitHub Pages.
-- Après une modification du code, régénérer le fichier autonome : `python3 tools/build-single.py kinora-autonome.html`.
+- Après une modification du code, régénérer le fichier autonome : `python3 tools/build-single.py webcraft.html`.
 
 ## Fonctionnalités
 
@@ -32,7 +32,7 @@ Kinora est un logiciel de montage vidéo non linéaire complet qui fonctionne **
 - Scopes : forme d'onde, parade RVB, vectorscope, histogramme.
 
 **Projet et export**
-- Sauvegarde automatique dans le navigateur (IndexedDB, médias compris), export/import de projet `.kinora.json` avec reliaison des médias.
+- Sauvegarde automatique dans le navigateur (IndexedDB, médias compris), export/import de projet `.webcraft.json` avec reliaison des médias.
 - Export MP4 ou WebM (résolution, débit, plage entrée/sortie), export d'image PNG.
 
 ## Raccourcis principaux

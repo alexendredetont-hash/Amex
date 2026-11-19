@@ -1,4 +1,4 @@
-/* Kinora — moniteurs Source et Programme */
+/* Webcraft — moniteurs Source et Programme */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -23,7 +23,7 @@
   const sp = NC.registerPanel('source', 'Source', { key: 'Maj+2' });
   sp.el.classList.add('monitor');
   const sView = h('div', { class: 'mon-view' });
-  const sVideo = h('video', { class: 'mon-media', playsinline: true, preload: 'auto' });
+  const sVideo = h('video', { class: 'mon-media hidden', playsinline: true, preload: 'auto' });
   const sImg = h('img', { class: 'mon-media hidden' });
   const sWave = h('canvas', { class: 'mon-media hidden mon-wave' });
   const sEmpty = h('div', { class: 'mon-empty' }, h('div', { html: I.film }), h('p', null, 'Double-cliquez sur un média du panneau Projet pour l’ouvrir ici.'), h('p', { class: 'muted' }, 'Définissez l’entrée (I) et la sortie (O), puis insérez (,) ou écrasez (.) dans la séquence.'));
@@ -73,6 +73,7 @@
     sEmpty.classList.add('hidden');
     [sVideo, sImg, sWave].forEach((e) => e.classList.add('hidden'));
     sName.textContent = m.name;
+    NC.setPanelTitle('source', 'Source : ' + m.name);
     S.stillT = 0;
     if (m.type === 'video' || m.type === 'audio') {
       if (m.offline) { sEmpty.classList.remove('hidden'); sEmpty.querySelector('p').textContent = 'Média hors ligne'; return; }
@@ -94,7 +95,7 @@
     const x = sWave.getContext('2d');
     x.fillStyle = '#101215'; x.fillRect(0, 0, sWave.width, sWave.height);
     if (!m.peaks) return;
-    x.fillStyle = '#3ec6b4';
+    x.fillStyle = '#2d8ceb';
     const W = sWave.width, H = sWave.height, n = m.peaks.length;
     for (let i = 0; i < W; i++) {
       const a = Math.floor((i / W) * n), b = Math.max(a + 1, Math.floor(((i + 1) / W) * n));
@@ -237,6 +238,7 @@
   const pBar = h('div', { class: 'mon-row-wrap' },
     h('div', { class: 'mon-row' }, pTc, pSeqName, h('span', { class: 'spacer' }), zoomSel, resSel, pDur),
     h('div', { class: 'mon-row center' },
+      btn(I.marker, 'Ajouter un marqueur (M)', () => NC.ops.addMarker()),
       btn(I.markIn, 'Marquer l’entrée (I)', () => NC.markSeqIn()),
       btn(I.markOut, 'Marquer la sortie (O)', () => NC.markSeqOut()),
       btn(I.toIn, 'Aller à l’entrée (Maj+I)', () => NC.project.seq.inPoint != null && NC.engine.seek(NC.project.seq.inPoint)),
@@ -295,6 +297,7 @@
     const s = NC.project.seq;
     pTc.textContent = NC.tc(NC.ui.playhead);
     pSeqName.textContent = NC.project.settings.name;
+    NC.setPanelTitle('program', 'Programme : ' + NC.project.settings.name);
     const d = seqLen();
     const inOut = s.inPoint != null && s.outPoint != null;
     pDur.textContent = NC.tc(inOut ? s.outPoint - s.inPoint : NC.seqDuration());
@@ -393,7 +396,7 @@
     const c = activeSelected();
     if (!c || NC.ui.tool === 'type' || NC.engine.playing) return;
     const { pts, center } = clipCorners(c, NC.ui.playhead);
-    x.strokeStyle = '#3ec6b4';
+    x.strokeStyle = '#2d8ceb';
     x.lineWidth = 1.5;
     x.beginPath();
     pts.forEach((p, i) => (i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)));

@@ -1,4 +1,4 @@
-/* Kinora — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
+/* Webcraft — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -150,7 +150,7 @@
     files = Array.from(files || []);
     const added = [];
     for (const file of files) {
-      if (/\.kinora(\.json)?$/i.test(file.name) || file.type === 'application/json') {
+      if (/\.(webcraft|kinora)(\.json)?$/i.test(file.name) || file.type === 'application/json') {
         await NC.openProjectFile(file);
         continue;
       }
@@ -296,7 +296,7 @@
   /* ---------- Sauvegarde / chargement du projet ---------- */
   function projectJSON() {
     return JSON.stringify({
-      app: 'kinora', version: 1, savedAt: new Date().toISOString(),
+      app: 'webcraft', version: 1, savedAt: new Date().toISOString(),
       name: NC.project.name, settings: NC.project.settings,
       media: NC.project.media.map(NC.serializeMedia), seq: NC.project.seq,
     });
@@ -368,13 +368,13 @@
   };
   NC.downloadProject = function () {
     const blob = new Blob([projectJSON()], { type: 'application/json' });
-    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.kinora.json');
+    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.webcraft.json');
     NC.toast('Projet enregistré (les médias restent à relier sur un autre appareil)');
   };
   NC.openProjectFile = async function (file) {
     try {
       const data = JSON.parse(await file.text());
-      if (data.app !== 'kinora') throw new Error('Ce fichier n’est pas un projet Kinora.');
+      if (data.app !== 'webcraft' && data.app !== 'kinora') throw new Error('Ce fichier n’est pas un projet Webcraft.');
       await loadProjectData(data, false);
       NC.toast('Projet ouvert : ' + data.name);
     } catch (e) {

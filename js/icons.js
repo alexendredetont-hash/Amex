@@ -1,4 +1,4 @@
-/* Kinora — jeu d'icônes SVG (dessinées pour Kinora) */
+/* Webcraft — jeu d'icônes SVG (dessinées pour Webcraft) */
 (function () {
   'use strict';
   const s = (d, vb) => '<svg viewBox="' + (vb || '0 0 24 24') + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';

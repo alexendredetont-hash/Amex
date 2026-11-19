@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kinora — Studio de montage vidéo en ligne</title>
-  <meta name="description" content="Kinora : logiciel de montage vidéo complet qui fonctionne directement dans le navigateur, sans installation.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161a'/%3E%3Cpath d='M9 7v18M9 16l10-9M12 14l8 11' stroke='%233ec6b4' stroke-width='3.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <title>Webcraft — Studio de montage vidéo en ligne</title>
+  <meta name="description" content="Webcraft : logiciel de montage vidéo complet qui fonctionne directement dans le navigateur, sans installation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='2' width='30' height='28' rx='5' fill='%2312233d' stroke='%234a9ff0' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='%238cc3ff' text-anchor='middle'%3EWc%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header id="menubar">
-    <div class="brand" title="Kinora"><span class="logo">K</span><span class="brand-name">Kinora</span></div>
+    <div class="brand" title="Webcraft"><span class="logo">Wc</span><span class="brand-name">Webcraft</span></div>
     <nav id="menus"></nav>
     <div class="spacer"></div>
-    <nav id="workspaces"></nav>
+    <nav id="modes"></nav>
     <div class="spacer"></div>
     <div class="proj-info"><span id="proj-name" title="Renommer le projet">Sans titre</span><span id="save-state" class="saved">●</span></div>
+    <button class="hbtn ws-btn" id="btn-ws" title="Espaces de travail"></button>
     <button class="hbtn" id="btn-undo" title="Annuler (Ctrl+Z)"></button>
     <button class="hbtn" id="btn-redo" title="Rétablir (Ctrl+Maj+Z)"></button>
     <button class="hbtn primary" id="btn-export" title="Exporter (Ctrl+M)"></button>

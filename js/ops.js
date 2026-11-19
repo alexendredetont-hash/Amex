@@ -1,4 +1,4 @@
-/* Kinora — opérations de montage */
+/* Webcraft — opérations de montage */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -572,7 +572,7 @@
     t = NC.snapToFrame(t != null ? t : NC.ui.playhead);
     const seq = NC.project.seq;
     if (seq.markers.some((m) => Math.abs(m.time - t) < EPS())) return NC.toast('Un marqueur existe déjà ici');
-    NC.edit('Ajouter un marqueur', () => seq.markers.push({ id: NC.uid('mk'), time: t, name: name || '', color: '#3ec6b4', comment: '', duration: 0 }));
+    NC.edit('Ajouter un marqueur', () => seq.markers.push({ id: NC.uid('mk'), time: t, name: name || '', color: '#2d8ceb', comment: '', duration: 0 }));
   };
   O.gotoMarker = function (dir) {
     const ms = NC.project.seq.markers.map((m) => m.time).sort((a, b) => a - b);

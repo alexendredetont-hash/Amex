@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble Kinora en une seule page HTML autonome (CSS et JS en ligne).
+"""Assemble Webcraft en une seule page HTML autonome (CSS et JS en ligne).
 Usage : python3 tools/build-single.py <sortie.html> [--fragment]
 --fragment : sans doctype/html/head/body (pour l'hébergement claude.ai)."""
 import re, sys, pathlib
@@ -12,7 +12,7 @@ js = '\n'.join((root / s).read_text(encoding='utf-8').replace('</script', '<\\/s
 body = re.search(r'<body>(.*?)<script', html, re.S).group(1)
 title = re.search(r'<title>.*?</title>', html).group(0)
 icon = re.search(r'<link rel="icon"[^>]*>', html).group(0)
-head = f'{title}\n<meta name="description" content="Kinora : montage vidéo dans le navigateur.">\n{icon}\n<style>\n{css}\n</style>\n'
+head = f'{title}\n<meta name="description" content="Webcraft : montage vidéo dans le navigateur.">\n{icon}\n<style>\n{css}\n</style>\n'
 page = head + body + f'<script>\n{js}\n</script>\n'
 if not frag:
     page = '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + head + '</head>\n<body>\n' + body + f'<script>\n{js}\n</script>\n</body>\n</html>\n'

@@ -1,4 +1,4 @@
-/* Kinora — panneaux : Projet, Effets, Options d'effet, Graphiques essentiels, Mixeur, Historique, Infos, Marqueurs */
+/* Webcraft — panneaux : Projet, Effets, Options d'effet, Graphiques essentiels, Mixeur, Historique, Infos, Marqueurs */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -73,6 +73,7 @@
   function renderProject() {
     viewBtn.innerHTML = pjState.view === 'icon' ? I.list : I.grid;
     const items = NC.project.media.filter((m) => !pjState.filter || m.name.toLowerCase().includes(pjState.filter));
+    NC.setPanelTitle('project', 'Projet : ' + (NC.project.name || 'Sans titre'));
     pjHead.querySelector('.pj-title').textContent = (NC.project.name || 'Projet') + ' • ' + NC.project.media.length + ' élément(s)';
     pjBody.innerHTML = '';
     pjBody.className = 'pj-body ' + pjState.view;
@@ -116,9 +117,9 @@
   function audioThumb(m) {
     const c = h('canvas', { width: 192, height: 108, class: 'pj-wave' });
     const x = c.getContext('2d');
-    x.fillStyle = '#183a33'; x.fillRect(0, 0, 192, 108);
+    x.fillStyle = '#1d2b3a'; x.fillRect(0, 0, 192, 108);
     if (m.peaks) {
-      x.fillStyle = '#3ec6b4';
+      x.fillStyle = '#2d8ceb';
       const n = m.peaks.length;
       for (let i = 0; i < 192; i++) {
         let mx = 0;

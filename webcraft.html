@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kinora — Studio de montage vidéo en ligne</title>
-<meta name="description" content="Kinora : montage vidéo dans le navigateur.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161a'/%3E%3Cpath d='M9 7v18M9 16l10-9M12 14l8 11' stroke='%233ec6b4' stroke-width='3.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<title>Webcraft — Studio de montage vidéo en ligne</title>
+<meta name="description" content="Webcraft : montage vidéo dans le navigateur.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='2' width='30' height='28' rx='5' fill='%2312233d' stroke='%234a9ff0' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='%238cc3ff' text-anchor='middle'%3EWc%3C/text%3E%3C/svg%3E">
 <style>
-/* Kinora — thème sombre */
+/* Webcraft — thème sombre */
 :root {
-  --bg: #121316;
-  --bg2: #17191d;
-  --panel: #1d2024;
-  --panel2: #23262b;
-  --line: #2c3036;
-  --line2: #383d44;
-  --text: #dde1e6;
-  --muted: #8b939d;
-  --dim: #5f6770;
-  --accent: #3ec6b4;
-  --accent2: #2a9d8f;
-  --accent-soft: rgba(62, 198, 180, .16);
+  --bg: #1b1b1b;
+  --bg2: #232323;
+  --panel: #232323;
+  --panel2: #2b2b2b;
+  --line: #343434;
+  --line2: #444444;
+  --text: #d6d6d6;
+  --muted: #9a9a9a;
+  --dim: #6a6a6a;
+  --accent: #2d8ceb;
+  --accent2: #1473e6;
+  --accent-soft: rgba(45, 140, 235, .18);
   --warn: #e0a43a;
   --danger: #e05a5a;
-  --playhead: #ff6b5e;
-  --clip-v: #5b6fd8;
-  --clip-a: #2f9c74;
-  --clip-title: #b05fc7;
+  --playhead: #2d8ceb;
+  --clip-v: #8c84d6;
+  --clip-a: #3e9f6f;
+  --clip-title: #c06fc9;
   --clip-gen: #c08a35;
-  --clip-adj: #6b7685;
-  --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --clip-adj: #707070;
+  --font: "Adobe Clean", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: "Segoe UI Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -49,8 +49,8 @@ svg { width: 100%; height: 100%; display: block; }
 /* ---------- En-tête ---------- */
 #menubar { height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--bg2); border-bottom: 1px solid var(--line); position: relative; z-index: 50; }
 .brand { display: flex; align-items: center; gap: 8px; margin-right: 6px; }
-.logo { width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, #3ec6b4, #3d6fd6); color: #0d1012; font-weight: 900; display: grid; place-items: center; font-size: 14px; letter-spacing: -1px; }
-.logo.big { width: 56px; height: 56px; border-radius: 16px; font-size: 32px; flex: none; }
+.logo { width: 26px; height: 24px; border-radius: 5px; background: #12233d; border: 1.5px solid #4a9ff0; color: #8cc3ff; font-weight: 800; display: grid; place-items: center; font-size: 12px; letter-spacing: -.5px; }
+.logo.big { width: 60px; height: 56px; border-radius: 10px; font-size: 26px; flex: none; border-width: 2px; }
 .brand-name { font-weight: 700; font-size: 14px; letter-spacing: .2px; }
 #menus { display: flex; }
 .menu-top { position: relative; padding: 5px 9px; border-radius: 5px; cursor: default; color: #c8cdd3; }
@@ -64,7 +64,7 @@ svg { width: 100%; height: 100%; display: block; }
 .menu-item:hover .mi-check { color: #fff; }
 .mi-label { flex: 1; }
 .mi-key { color: var(--muted); font-size: 11px; margin-left: 18px; }
-.menu-item:hover .mi-key { color: #e8fbf8; }
+.menu-item:hover .mi-key { color: #eaf3ff; }
 .menu-sep { height: 1px; background: #353a41; margin: 4px 6px; }
 .submenu { display: none; position: absolute; left: 100%; top: -6px; }
 .menu-item.has-sub:hover > .submenu { display: block; }
@@ -73,7 +73,7 @@ svg { width: 100%; height: 100%; display: block; }
 #workspaces { display: flex; gap: 2px; background: #1c1f23; padding: 3px; border-radius: 8px; border: 1px solid var(--line); }
 .ws { background: none; border: 0; padding: 4px 11px; border-radius: 6px; color: var(--muted); cursor: pointer; }
 .ws:hover { color: var(--text); background: #262a30; }
-.ws.active { color: #0d1513; background: var(--accent); font-weight: 600; }
+.ws.active { color: #ffffff; background: var(--accent); font-weight: 600; }
 .proj-info { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-right: 4px; }
 #proj-name { cursor: pointer; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #proj-name:hover { color: var(--text); }
@@ -84,8 +84,8 @@ svg { width: 100%; height: 100%; display: block; }
 .hbtn svg { width: 16px; height: 16px; }
 .hbtn:hover { background: #2d3137; }
 .hbtn:disabled { opacity: .35; cursor: default; }
-.hbtn.primary { background: var(--accent); border-color: var(--accent); color: #082320; font-weight: 700; padding: 0 12px; }
-.hbtn.primary:hover { background: #55d6c4; }
+.hbtn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 700; padding: 0 12px; }
+.hbtn.primary:hover { background: #4a9ff0; }
 
 /* ---------- Espace de travail ---------- */
 #workspace {
@@ -105,12 +105,12 @@ svg { width: 100%; height: 100%; display: block; }
 .splitter { background: transparent; z-index: 5; }
 .splitter.sv { cursor: col-resize; }
 .splitter.sh { cursor: row-resize; }
-.splitter:hover { background: rgba(62, 198, 180, .35); }
+.splitter:hover { background: rgba(45, 140, 235, .35); }
 body.resizing-v, body.resizing-v * { cursor: col-resize !important; }
 body.resizing-h, body.resizing-h * { cursor: row-resize !important; }
 body.scrubbing, body.scrubbing * { cursor: ew-resize !important; }
-.frame { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.frame.focused { border-color: #3c5a57; box-shadow: inset 0 0 0 1px rgba(62, 198, 180, .25); }
+.frame { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.frame.focused { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(45, 140, 235, .35); }
 .tabs { height: 28px; flex: none; display: flex; align-items: stretch; background: var(--bg2); border-bottom: 1px solid var(--line); padding: 0 4px; overflow: hidden; }
 .tab { padding: 0 10px; display: flex; align-items: center; color: var(--muted); cursor: default; white-space: nowrap; border-bottom: 2px solid transparent; }
 .tab:hover { color: var(--text); }
@@ -137,8 +137,8 @@ body.scrubbing, body.scrubbing * { cursor: ew-resize !important; }
 .tbtn.play svg { width: 18px; height: 18px; }
 .btn { background: #2a2e34; border: 1px solid var(--line2); color: var(--text); padding: 6px 14px; border-radius: 7px; cursor: pointer; }
 .btn:hover { background: #33383f; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #082320; font-weight: 600; }
-.btn.primary:hover { background: #55d6c4; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+.btn.primary:hover { background: #4a9ff0; }
 .btn.danger { color: #ffb4b4; border-color: #5a2a2a; background: #2e1d1f; }
 .btn.small { padding: 3px 9px; font-size: 11px; }
 .inp { background: #15171a; border: 1px solid var(--line2); border-radius: 6px; padding: 4px 7px; outline: none; min-width: 0; }
@@ -152,8 +152,8 @@ textarea.inp { resize: vertical; user-select: text; }
 .color-inp.big { width: 80px; height: 40px; }
 .chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .chk input { accent-color: var(--accent); }
-.scrub { color: var(--accent); cursor: ew-resize; border-bottom: 1px dotted rgba(62, 198, 180, .5); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 1px; }
-.scrub:hover { color: #7fe6d8; }
+.scrub { color: var(--accent); cursor: ew-resize; border-bottom: 1px dotted rgba(45, 140, 235, .5); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 1px; }
+.scrub:hover { color: #7ab8f5; }
 .scrub-inp { width: 70px; background: #0f1113; border: 1px solid var(--accent); color: var(--text); border-radius: 4px; padding: 1px 4px; outline: none; }
 input[type=range] { accent-color: var(--accent); }
 .zoom-range { width: 140px; }
@@ -176,7 +176,7 @@ img.mon-media { object-fit: contain; width: 100%; height: 100%; background: tran
 .prog-canvas { display: block; background: #000; }
 .prog-overlay { position: absolute; inset: 0; }
 .mon-scrub { height: 14px; flex: none; background: #15171a; position: relative; cursor: pointer; border-top: 1px solid var(--line); }
-.ms-range { position: absolute; top: 3px; bottom: 3px; background: rgba(62, 198, 180, .3); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.ms-range { position: absolute; top: 3px; bottom: 3px; background: rgba(45, 140, 235, .3); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); }
 .ms-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--playhead); }
 .ms-head::before { content: ""; position: absolute; top: -1px; left: -4px; border: 5px solid transparent; border-top-color: var(--playhead); }
 .mon-bar { flex: none; background: var(--panel); border-top: 1px solid var(--line); padding: 3px 6px; }
@@ -198,7 +198,7 @@ img.mon-media { object-fit: contain; width: 100%; height: 100%; background: tran
 .tools-strip { width: 38px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; background: var(--bg2); border-right: 1px solid var(--line); overflow-y: auto; }
 .tool { width: 28px; height: 26px; padding: 5px; border-radius: 6px; border: 0; background: none; color: #aab2bb; cursor: pointer; flex: none; }
 .tool:hover { background: #2a2e34; color: #fff; }
-.tool.active { background: var(--accent); color: #0b1d1b; }
+.tool.active { background: var(--accent); color: #ffffff; }
 .tl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tl-toolbar { height: 34px; flex: none; display: flex; align-items: center; gap: 3px; padding: 0 8px; border-bottom: 1px solid var(--line); }
 .tl-tc { font-family: var(--mono); font-size: 17px; color: var(--accent); margin-right: 10px; min-width: 128px; font-variant-numeric: tabular-nums; }
@@ -212,9 +212,9 @@ img.mon-media { object-fit: contain; width: 100%; height: 100%; background: tran
 .tl-row { display: flex; position: relative; border-bottom: 1px solid #22252a; }
 .tl-row.locked .tl-lane { background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .025) 0 6px, transparent 6px 12px); }
 .tl-header { position: sticky; left: 0; width: 150px; flex: none; z-index: 12; background: #1e2125; border-right: 1px solid var(--line); display: flex; align-items: center; gap: 4px; padding: 0 4px; overflow: hidden; }
-.tl-header.targeted .tname { background: #2e4f4b; color: #e3fffb; border-color: #3e7d75; }
+.tl-header.targeted .tname { background: #2b4a73; color: #eaf3ff; border-color: #3d6fa8; }
 .patch { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--line2); background: #15171a; color: var(--dim); font-size: 10px; font-weight: 700; cursor: pointer; flex: none; }
-.patch.on { background: var(--accent); color: #082320; border-color: var(--accent); }
+.patch.on { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 .tname { min-width: 30px; height: 20px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line2); background: #26292e; color: #c9ced4; cursor: pointer; font-weight: 600; font-size: 11px; max-width: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
 .th-btns { display: flex; gap: 1px; margin-left: auto; }
 .thb { width: 20px; height: 20px; padding: 3px; border: 0; border-radius: 4px; background: none; color: #6d757e; cursor: pointer; }
@@ -233,11 +233,11 @@ img.mon-media { object-fit: contain; width: 100%; height: 100%; background: tran
 .tl-row.add-row { height: 34px; border-bottom: 0; }
 .tl-divider { height: 6px; background: #121316; border-bottom: 1px solid #22252a; position: relative; }
 .tl-divider-h { position: sticky; left: 0; width: 150px; height: 100%; background: #121316; z-index: 12; }
-.tl-playhead { position: absolute; top: 0; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--playhead); z-index: 11; pointer-events: none; box-shadow: 0 0 3px rgba(255, 107, 94, .5); }
+.tl-playhead { position: absolute; top: 0; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--playhead); z-index: 11; pointer-events: none; box-shadow: 0 0 3px rgba(45, 140, 235, .5); }
 .tl-snapline { position: absolute; top: 28px; bottom: 0; width: 1px; background: #f5d547; box-shadow: 0 0 4px #f5d547; z-index: 13; pointer-events: none; display: none; }
 .tl-snapline.razor { background: #fff; box-shadow: none; opacity: .7; }
-.tl-inout { position: absolute; top: 28px; bottom: 0; background: rgba(62, 198, 180, .055); border-left: 1px solid rgba(62, 198, 180, .4); border-right: 1px solid rgba(62, 198, 180, .4); pointer-events: none; z-index: 1; }
-.tl-marquee { position: absolute; border: 1px solid var(--accent); background: rgba(62, 198, 180, .1); z-index: 14; display: none; pointer-events: none; }
+.tl-inout { position: absolute; top: 28px; bottom: 0; background: rgba(45, 140, 235, .055); border-left: 1px solid rgba(45, 140, 235, .4); border-right: 1px solid rgba(45, 140, 235, .4); pointer-events: none; z-index: 1; }
+.tl-marquee { position: absolute; border: 1px solid var(--accent); background: rgba(45, 140, 235, .1); z-index: 14; display: none; pointer-events: none; }
 .tl-zoombar { height: 26px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-top: 1px solid var(--line); background: var(--bg2); }
 .gap-sel { position: absolute; top: 2px; bottom: 2px; background: rgba(255, 255, 255, .08); border: 1px dashed rgba(255, 255, 255, .35); border-radius: 4px; pointer-events: none; }
 .drop-ghost { position: absolute; top: 2px; bottom: 2px; border: 2px dashed var(--accent); border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 10px; padding: 2px 4px; pointer-events: none; z-index: 5; }
@@ -255,7 +255,7 @@ img.mon-media { object-fit: contain; width: 100%; height: 100%; background: tran
 .clip.locked { cursor: not-allowed; }
 .clip.moving { opacity: .82; z-index: 6; transition: none; }
 .clip.moving.dup { outline: 2px dashed #fff; }
-.clip.drop-target { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(62, 198, 180, .6); }
+.clip.drop-target { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(45, 140, 235, .6); }
 .clip-thumbs { position: absolute; inset: 15px 0 0 0; background-repeat: repeat-x; background-size: auto 100%; opacity: .55; }
 .clip-wave { position: absolute; left: 0; top: 14px; width: 100%; height: calc(100% - 14px); }
 .clip-label { position: absolute; left: 0; right: 0; top: 0; height: 15px; padding: 0 5px; display: flex; align-items: center; gap: 4px; background: color-mix(in srgb, var(--clip) 80%, #000); font-size: 10.5px; color: #fff; white-space: nowrap; overflow: hidden; }
@@ -271,7 +271,7 @@ img.mon-media { object-fit: contain; width: 100%; height: 100%; background: tran
 .transition { position: absolute; top: 15px; bottom: 3px; background: linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(205, 215, 230, .8)); border: 1px solid #fff; border-radius: 4px; z-index: 5; color: #222; font-size: 9px; overflow: hidden; display: flex; align-items: center; padding: 0 4px; white-space: nowrap; cursor: pointer; }
 .transition::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 49%, rgba(0, 0, 0, .25) 50%, transparent 51%); pointer-events: none; }
 .transition.single::after { background: linear-gradient(to top right, transparent 49%, rgba(0, 0, 0, .25) 50%, transparent 51%); }
-.transition.selected { background: var(--accent); border-color: #fff; color: #062421; }
+.transition.selected { background: var(--accent); border-color: #fff; color: #ffffff; }
 .transition span { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; }
 
 /* curseurs selon l'outil */
@@ -297,21 +297,21 @@ body.dragging-clip * { cursor: grabbing !important; }
 .pj-body.icon { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--thumb), 1fr)); gap: 8px; align-content: start; }
 .pj-card { border-radius: 7px; padding: 4px; border: 1px solid transparent; cursor: default; }
 .pj-card:hover { background: #24282d; }
-.pj-card.sel { background: #22403c; border-color: #2f6b63; }
+.pj-card.sel { background: #2a3d57; border-color: #3a5f8f; }
 .pj-card.offline .pj-thumb { outline: 2px solid var(--danger); }
 .pj-thumb { aspect-ratio: 16 / 9; border-radius: 5px; background: #0d0e10 center / cover no-repeat; position: relative; overflow: hidden; }
 .pj-wave { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hover-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pj-dur { position: absolute; right: 4px; bottom: 3px; font-size: 10px; background: rgba(0, 0, 0, .65); padding: 0 4px; border-radius: 3px; font-family: var(--mono); z-index: 2; }
 .pj-type { position: absolute; left: 4px; bottom: 3px; width: 16px; height: 16px; padding: 2px; background: rgba(0, 0, 0, .6); border-radius: 3px; z-index: 2; }
-.pj-used { position: absolute; right: 4px; top: 3px; font-size: 9px; background: var(--accent); color: #062421; padding: 0 4px; border-radius: 8px; font-weight: 700; z-index: 2; }
+.pj-used { position: absolute; right: 4px; top: 3px; font-size: 9px; background: var(--accent); color: #ffffff; padding: 0 4px; border-radius: 8px; font-weight: 700; z-index: 2; }
 .pj-name { margin-top: 4px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cfd4d9; }
 .pj-list { display: flex; flex-direction: column; }
 .pj-row { display: grid; grid-template-columns: 2.5fr 1fr 1fr 1fr 40px; gap: 6px; padding: 4px 6px; border-radius: 4px; align-items: center; white-space: nowrap; }
 .pj-row > span { overflow: hidden; text-overflow: ellipsis; }
 .pj-row.head { color: var(--muted); font-size: 11px; border-bottom: 1px solid var(--line); border-radius: 0; }
 .pj-row.item:hover { background: #24282d; }
-.pj-row.item.sel { background: #22403c; }
+.pj-row.item.sel { background: #2a3d57; }
 .pj-row.offline { color: #ff9b9b; }
 .pj-row .nm { display: flex; align-items: center; gap: 6px; }
 .pj-row .nm i { width: 14px; height: 14px; flex: none; color: var(--muted); }
@@ -329,7 +329,7 @@ body.dragging-clip * { cursor: grabbing !important; }
 .ef-cat > span, .ef-group > span { width: 14px; height: 14px; color: #c9a256; }
 .ef-item { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 30px; cursor: grab; color: #d4d8dd; }
 .ef-item.nested { padding-left: 46px; }
-.ef-item:hover { background: #24423e; }
+.ef-item:hover { background: #27405e; }
 .ef-ic { width: 16px; height: 16px; color: var(--accent); flex: none; }
 .ef-default { color: var(--warn); margin-left: auto; }
 
@@ -403,7 +403,7 @@ body.dragging-clip * { cursor: grabbing !important; }
 /* ---------- Mixeur ---------- */
 .mixer { flex: 1; display: flex; gap: 6px; padding: 8px; overflow: auto; }
 .mx-strip { width: 92px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #1a1d21; border: 1px solid var(--line); border-radius: 7px; padding: 6px 4px; }
-.mx-strip.master { background: #1c2423; border-color: #2c4a46; }
+.mx-strip.master { background: #1c2330; border-color: #2c4466; }
 .mx-name { font-weight: 700; }
 .mx-top { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .mx-pan { font-size: 11px; color: var(--muted); }
@@ -418,7 +418,7 @@ body.dragging-clip * { cursor: grabbing !important; }
 .history, .info, .markers-list { flex: 1; overflow: auto; padding: 4px 0; }
 .hi-item { display: flex; gap: 8px; padding: 4px 10px; cursor: pointer; color: #cfd4d9; }
 .hi-item:hover { background: #24282d; }
-.hi-item.cur { background: #22403c; color: #fff; }
+.hi-item.cur { background: #2a3d57; color: #fff; }
 .hi-item.future { color: var(--dim); font-style: italic; }
 .hi-n { width: 24px; color: var(--dim); text-align: right; font-family: var(--mono); font-size: 10px; padding-top: 1px; }
 .props { width: 100%; border-collapse: collapse; }
@@ -445,15 +445,15 @@ body.dragging-clip * { cursor: grabbing !important; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field > span:first-child { color: var(--muted); font-size: 11px; }
 .field .row { display: flex; align-items: center; gap: 6px; }
-.note { background: #1a2826; border: 1px solid #2a4844; color: #b6dcd6; padding: 8px 10px; border-radius: 7px; font-size: 11.5px; }
+.note { background: #1b2636; border: 1px solid #2c4466; color: #b9d3f2; padding: 8px 10px; border-radius: 7px; font-size: 11.5px; }
 .progress-bar { height: 10px; background: #15171a; border-radius: 6px; overflow: hidden; border: 1px solid var(--line2); }
 .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width .2s; }
 .export-preview { width: 100%; max-height: 50vh; background: #000; border-radius: 6px; }
 .about-logo { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
 .about-logo h2 { margin: 0; }
-#drop-overlay { position: fixed; inset: 0; z-index: 250; display: none; place-items: center; background: rgba(10, 40, 37, .55); border: 3px dashed var(--accent); pointer-events: none; }
+#drop-overlay { position: fixed; inset: 0; z-index: 250; display: none; place-items: center; background: rgba(10, 25, 45, .55); border: 3px dashed var(--accent); pointer-events: none; }
 #drop-overlay.show { display: grid; }
-#drop-overlay div { font-size: 20px; font-weight: 600; background: #13201e; padding: 18px 26px; border-radius: 12px; }
+#drop-overlay div { font-size: 20px; font-weight: 600; background: #141c28; padding: 18px 26px; border-radius: 12px; }
 
 /* accueil */
 .welcome .modal-body { padding: 0; }
@@ -463,8 +463,8 @@ body.dragging-clip * { cursor: grabbing !important; }
 .wl-hero p { margin: 0; }
 .wl-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 .wl-card { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 10px; border: 1px solid var(--line2); background: #24282d; cursor: pointer; }
-.wl-card:hover { border-color: var(--accent); background: #24302f; }
-.wl-card.primary { background: linear-gradient(135deg, #1f4a45, #22343f); border-color: #2f6b63; }
+.wl-card:hover { border-color: var(--accent); background: #243245; }
+.wl-card.primary { background: linear-gradient(135deg, #1f3f66, #22343f); border-color: #3a5f8f; }
 .wl-card b { font-size: 13px; }
 .wl-card span { color: var(--muted); font-size: 11px; }
 .wl-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; }
@@ -497,17 +497,27 @@ body.dragging-clip * { cursor: grabbing !important; }
   #workspaces .ws { padding: 4px 6px; }
 }
 
+/* ---------- En-tête façon logiciel pro : modes Importer / Montage / Exporter ---------- */
+#modes { display: flex; gap: 22px; }
+.mode { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 8px 2px; cursor: pointer; border-bottom: 2px solid transparent; }
+.mode:hover { color: #fff; }
+.mode.active { color: #fff; border-bottom-color: var(--accent); }
+.ws-btn { gap: 4px; padding: 0 8px; }
+.tab.active { color: #fff; }
+.clip-label { font-weight: 500; }
+
 </style>
 </head>
 <body>
 
   <header id="menubar">
-    <div class="brand" title="Kinora"><span class="logo">K</span><span class="brand-name">Kinora</span></div>
+    <div class="brand" title="Webcraft"><span class="logo">Wc</span><span class="brand-name">Webcraft</span></div>
     <nav id="menus"></nav>
     <div class="spacer"></div>
-    <nav id="workspaces"></nav>
+    <nav id="modes"></nav>
     <div class="spacer"></div>
     <div class="proj-info"><span id="proj-name" title="Renommer le projet">Sans titre</span><span id="save-state" class="saved">●</span></div>
+    <button class="hbtn ws-btn" id="btn-ws" title="Espaces de travail"></button>
     <button class="hbtn" id="btn-undo" title="Annuler (Ctrl+Z)"></button>
     <button class="hbtn" id="btn-redo" title="Rétablir (Ctrl+Maj+Z)"></button>
     <button class="hbtn primary" id="btn-export" title="Exporter (Ctrl+M)"></button>
@@ -538,7 +548,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   <div id="drop-overlay"><div>Déposez vos vidéos, sons et images pour les importer</div></div>
 
   <script>
-/* Kinora — noyau : utilitaires, modèle de projet, historique, bus d'événements */
+/* Webcraft — noyau : utilitaires, modèle de projet, historique, bus d'événements */
 (function () {
   'use strict';
   const NC = (window.NC = window.NC || {});
@@ -864,7 +874,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — jeu d'icônes SVG (dessinées pour Kinora) */
+/* Webcraft — jeu d'icônes SVG (dessinées pour Webcraft) */
 (function () {
   'use strict';
   const s = (d, vb) => '<svg viewBox="' + (vb || '0 0 24 24') + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
@@ -936,7 +946,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — définitions des effets, transitions et fabrique de clips */
+/* Webcraft — définitions des effets, transitions et fabrique de clips */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -1367,7 +1377,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
+/* Webcraft — import des médias, vignettes, formes d'onde, stockage IndexedDB, sauvegarde auto */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -1519,7 +1529,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     files = Array.from(files || []);
     const added = [];
     for (const file of files) {
-      if (/\.kinora(\.json)?$/i.test(file.name) || file.type === 'application/json') {
+      if (/\.(webcraft|kinora)(\.json)?$/i.test(file.name) || file.type === 'application/json') {
         await NC.openProjectFile(file);
         continue;
       }
@@ -1665,7 +1675,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   /* ---------- Sauvegarde / chargement du projet ---------- */
   function projectJSON() {
     return JSON.stringify({
-      app: 'kinora', version: 1, savedAt: new Date().toISOString(),
+      app: 'webcraft', version: 1, savedAt: new Date().toISOString(),
       name: NC.project.name, settings: NC.project.settings,
       media: NC.project.media.map(NC.serializeMedia), seq: NC.project.seq,
     });
@@ -1737,13 +1747,13 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
   NC.downloadProject = function () {
     const blob = new Blob([projectJSON()], { type: 'application/json' });
-    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.kinora.json');
+    NC.downloadBlob(blob, NC.safeName(NC.project.name || 'projet') + '.webcraft.json');
     NC.toast('Projet enregistré (les médias restent à relier sur un autre appareil)');
   };
   NC.openProjectFile = async function (file) {
     try {
       const data = JSON.parse(await file.text());
-      if (data.app !== 'kinora') throw new Error('Ce fichier n’est pas un projet Kinora.');
+      if (data.app !== 'webcraft' && data.app !== 'kinora') throw new Error('Ce fichier n’est pas un projet Webcraft.');
       await loadProjectData(data, false);
       NC.toast('Projet ouvert : ' + data.name);
     } catch (e) {
@@ -1786,7 +1796,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
+/* Webcraft — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -2649,7 +2659,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — opérations de montage */
+/* Webcraft — opérations de montage */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -3223,7 +3233,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     t = NC.snapToFrame(t != null ? t : NC.ui.playhead);
     const seq = NC.project.seq;
     if (seq.markers.some((m) => Math.abs(m.time - t) < EPS())) return NC.toast('Un marqueur existe déjà ici');
-    NC.edit('Ajouter un marqueur', () => seq.markers.push({ id: NC.uid('mk'), time: t, name: name || '', color: '#3ec6b4', comment: '', duration: 0 }));
+    NC.edit('Ajouter un marqueur', () => seq.markers.push({ id: NC.uid('mk'), time: t, name: name || '', color: '#2d8ceb', comment: '', duration: 0 }));
   };
   O.gotoMarker = function (dir) {
     const ms = NC.project.seq.markers.map((m) => m.time).sort((a, b) => a - b);
@@ -3267,7 +3277,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
+/* Webcraft — interface : panneaux, espaces de travail, menus, boîtes de dialogue, contrôles */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -3498,7 +3508,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     couleur: { label: 'Couleur', frames: { A: ['scopes', 'source', 'effectControls'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['lumetri'] } },
     effets: { label: 'Effets', frames: { A: ['effectControls', 'source', 'markers'], B: ['program'], C: ['project', 'history', 'info'], D: ['timeline'], E: ['effects'] } },
     audio: { label: 'Audio', frames: { A: ['mixer', 'effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: [] } },
-    titres: { label: 'Titres', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential'] } },
+    titres: { label: 'Légendes et graphiques', frames: { A: ['effectControls', 'source'], B: ['program'], C: ['project', 'effects', 'history'], D: ['timeline'], E: ['essential'] } },
   };
   const frameActive = {};
   NC.applyWorkspace = function (name) {
@@ -3545,6 +3555,13 @@ body.dragging-clip * { cursor: grabbing !important; }
     tabs.appendChild(h('button', { class: 'icon-btn tab-max', html: NC.I.maximize, title: 'Agrandir le cadre (`)', onclick: () => NC.toggleMaximize(frame) }));
     for (const id of ids) NC.panels[id].el.classList.toggle('hidden', frameActive[f] !== id);
   }
+  NC.setPanelTitle = function (id, title) {
+    const p = NC.panels[id];
+    if (!p || p.title === title) return;
+    p.title = title;
+    const fr = p.el.closest && p.el.closest('.frame');
+    if (fr) renderTabs(fr.id.replace('frame', ''));
+  };
   NC.showPanel = function (id) {
     const p = NC.panels[id];
     if (!p) return;
@@ -3612,7 +3629,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — moniteurs Source et Programme */
+/* Webcraft — moniteurs Source et Programme */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -3637,7 +3654,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   const sp = NC.registerPanel('source', 'Source', { key: 'Maj+2' });
   sp.el.classList.add('monitor');
   const sView = h('div', { class: 'mon-view' });
-  const sVideo = h('video', { class: 'mon-media', playsinline: true, preload: 'auto' });
+  const sVideo = h('video', { class: 'mon-media hidden', playsinline: true, preload: 'auto' });
   const sImg = h('img', { class: 'mon-media hidden' });
   const sWave = h('canvas', { class: 'mon-media hidden mon-wave' });
   const sEmpty = h('div', { class: 'mon-empty' }, h('div', { html: I.film }), h('p', null, 'Double-cliquez sur un média du panneau Projet pour l’ouvrir ici.'), h('p', { class: 'muted' }, 'Définissez l’entrée (I) et la sortie (O), puis insérez (,) ou écrasez (.) dans la séquence.'));
@@ -3687,6 +3704,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     sEmpty.classList.add('hidden');
     [sVideo, sImg, sWave].forEach((e) => e.classList.add('hidden'));
     sName.textContent = m.name;
+    NC.setPanelTitle('source', 'Source : ' + m.name);
     S.stillT = 0;
     if (m.type === 'video' || m.type === 'audio') {
       if (m.offline) { sEmpty.classList.remove('hidden'); sEmpty.querySelector('p').textContent = 'Média hors ligne'; return; }
@@ -3708,7 +3726,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     const x = sWave.getContext('2d');
     x.fillStyle = '#101215'; x.fillRect(0, 0, sWave.width, sWave.height);
     if (!m.peaks) return;
-    x.fillStyle = '#3ec6b4';
+    x.fillStyle = '#2d8ceb';
     const W = sWave.width, H = sWave.height, n = m.peaks.length;
     for (let i = 0; i < W; i++) {
       const a = Math.floor((i / W) * n), b = Math.max(a + 1, Math.floor(((i + 1) / W) * n));
@@ -3851,6 +3869,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   const pBar = h('div', { class: 'mon-row-wrap' },
     h('div', { class: 'mon-row' }, pTc, pSeqName, h('span', { class: 'spacer' }), zoomSel, resSel, pDur),
     h('div', { class: 'mon-row center' },
+      btn(I.marker, 'Ajouter un marqueur (M)', () => NC.ops.addMarker()),
       btn(I.markIn, 'Marquer l’entrée (I)', () => NC.markSeqIn()),
       btn(I.markOut, 'Marquer la sortie (O)', () => NC.markSeqOut()),
       btn(I.toIn, 'Aller à l’entrée (Maj+I)', () => NC.project.seq.inPoint != null && NC.engine.seek(NC.project.seq.inPoint)),
@@ -3909,6 +3928,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     const s = NC.project.seq;
     pTc.textContent = NC.tc(NC.ui.playhead);
     pSeqName.textContent = NC.project.settings.name;
+    NC.setPanelTitle('program', 'Programme : ' + NC.project.settings.name);
     const d = seqLen();
     const inOut = s.inPoint != null && s.outPoint != null;
     pDur.textContent = NC.tc(inOut ? s.outPoint - s.inPoint : NC.seqDuration());
@@ -4007,7 +4027,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     const c = activeSelected();
     if (!c || NC.ui.tool === 'type' || NC.engine.playing) return;
     const { pts, center } = clipCorners(c, NC.ui.playhead);
-    x.strokeStyle = '#3ec6b4';
+    x.strokeStyle = '#2d8ceb';
     x.lineWidth = 1.5;
     x.beginPath();
     pts.forEach((p, i) => (i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)));
@@ -4144,7 +4164,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   NC.drawProgramOverlay = drawOverlay;
 })();
 
-/* Kinora — panneau Montage (timeline) : pistes, clips, outils, interactions */
+/* Webcraft — panneau Montage (timeline) : pistes, clips, outils, interactions */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -4440,6 +4460,7 @@ body.dragging-clip * { cursor: grabbing !important; }
         h('button', { class: 'tbtn small', onclick: () => NC.ops.addTrack('audio'), title: 'Ajouter une piste audio' }, '+ Audio')),
       h('div', { class: 'tl-lane empty', style: { width: lw + 'px' } }));
     tracksEl.appendChild(addRow);
+    NC.setPanelTitle('timeline', NC.project.settings.name);
     seqName.textContent = NC.project.settings.name + ' — ' + NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s';
     updateInOut();
     updatePlayhead();
@@ -4504,16 +4525,16 @@ body.dragging-clip * { cursor: grabbing !important; }
     // entrée / sortie
     if (s.inPoint != null || s.outPoint != null) {
       const a = t2x(s.inPoint || 0) - sl, b = t2x(s.outPoint != null ? s.outPoint : NC.seqDuration()) - sl;
-      x.fillStyle = 'rgba(62,198,180,.28)';
+      x.fillStyle = 'rgba(45,140,235,.28)';
       x.fillRect(a, H - 9, b - a, 9);
-      x.fillStyle = '#3ec6b4';
+      x.fillStyle = '#2d8ceb';
       if (s.inPoint != null) x.fillRect(a, H - 12, 2, 12);
       if (s.outPoint != null) x.fillRect(b - 2, H - 12, 2, 12);
     }
     // tête de lecture
     const phx = t2x(NC.ui.playhead) - sl;
     if (phx > -8 && phx < vw + 8) {
-      x.fillStyle = '#ff6b5e';
+      x.fillStyle = '#2d8ceb';
       x.beginPath();
       x.moveTo(phx - 6, 0); x.lineTo(phx + 6, 0); x.lineTo(phx + 6, 10); x.lineTo(phx, 17); x.lineTo(phx - 6, 10);
       x.closePath(); x.fill();
@@ -4523,7 +4544,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     for (const mk of s.markers) {
       const px = t2x(mk.time) - sl;
       if (px < -10 || px > vw + 10) continue;
-      x.fillStyle = mk.color || '#3ec6b4';
+      x.fillStyle = mk.color || '#2d8ceb';
       x.beginPath();
       x.moveTo(px - 5, 13); x.lineTo(px + 5, 13); x.lineTo(px + 5, 20); x.lineTo(px, 25); x.lineTo(px - 5, 20);
       x.closePath(); x.fill();
@@ -4576,7 +4597,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     const name = h('input', { class: 'inp wide', value: mk.name || '' });
     const com = h('textarea', { class: 'inp wide', rows: 3 }, mk.comment || '');
     const tc = h('input', { class: 'inp', value: NC.tc(mk.time) });
-    let color = mk.color || '#3ec6b4';
+    let color = mk.color || '#2d8ceb';
     const colors = h('div', { class: 'swatches' }, ...Object.values(NC.LABEL_COLORS).map((c) => {
       const s = h('button', { class: 'swatch' + (c === color ? ' on' : ''), style: { background: c } });
       s.onclick = () => { color = c; NC.$$('.swatch', colors).forEach((x) => x.classList.remove('on')); s.classList.add('on'); };
@@ -5462,7 +5483,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   setTimeout(() => NC.setTool('select'), 0);
 })();
 
-/* Kinora — panneaux : Projet, Effets, Options d'effet, Graphiques essentiels, Mixeur, Historique, Infos, Marqueurs */
+/* Webcraft — panneaux : Projet, Effets, Options d'effet, Graphiques essentiels, Mixeur, Historique, Infos, Marqueurs */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -5537,6 +5558,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   function renderProject() {
     viewBtn.innerHTML = pjState.view === 'icon' ? I.list : I.grid;
     const items = NC.project.media.filter((m) => !pjState.filter || m.name.toLowerCase().includes(pjState.filter));
+    NC.setPanelTitle('project', 'Projet : ' + (NC.project.name || 'Sans titre'));
     pjHead.querySelector('.pj-title').textContent = (NC.project.name || 'Projet') + ' • ' + NC.project.media.length + ' élément(s)';
     pjBody.innerHTML = '';
     pjBody.className = 'pj-body ' + pjState.view;
@@ -5580,9 +5602,9 @@ body.dragging-clip * { cursor: grabbing !important; }
   function audioThumb(m) {
     const c = h('canvas', { width: 192, height: 108, class: 'pj-wave' });
     const x = c.getContext('2d');
-    x.fillStyle = '#183a33'; x.fillRect(0, 0, 192, 108);
+    x.fillStyle = '#1d2b3a'; x.fillRect(0, 0, 192, 108);
     if (m.peaks) {
-      x.fillStyle = '#3ec6b4';
+      x.fillStyle = '#2d8ceb';
       const n = m.peaks.length;
       for (let i = 0; i < 192; i++) {
         let mx = 0;
@@ -6125,7 +6147,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   NC.on('change', renderMarkers);
 })();
 
-/* Kinora — panneau Couleur Lumetri et Scopes */
+/* Webcraft — panneau Couleur Lumetri et Scopes */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -6309,13 +6331,13 @@ body.dragging-clip * { cursor: grabbing !important; }
   sp.onShow = () => setTimeout(draw, 20);
 })();
 
-/* Kinora — export, paramètres de séquence, boîtes de dialogue de montage */
+/* Webcraft — export, paramètres de séquence, boîtes de dialogue de montage */
 (function () {
   'use strict';
   const NC = window.NC;
   const h = NC.h;
 
-  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.kinora,.json', true, (files) => NC.importFiles(files));
+  NC.importDialog = () => NC.pickFiles('video/*,audio/*,image/*,.webcraft,.kinora,.json', true, (files) => NC.importFiles(files));
 
   /* ---------- Image fixe du programme ---------- */
   NC.exportFrame = function () {
@@ -6507,7 +6529,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   }
 })();
 
-/* Kinora — raccourcis clavier (personnalisables) */
+/* Webcraft — raccourcis clavier (personnalisables) */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -6608,7 +6630,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   /* --- Fichier --- */
   add('import', 'Importer…', 'Fichier', ['ctrl+i'], () => NC.importDialog());
   add('save', 'Enregistrer', 'Fichier', ['ctrl+s'], () => { NC.autosave(); NC.toast('Projet enregistré dans ce navigateur'); });
-  add('saveAs', 'Enregistrer une copie (.kinora.json)', 'Fichier', ['ctrl+shift+s'], () => NC.downloadProject());
+  add('saveAs', 'Enregistrer une copie (.webcraft.json)', 'Fichier', ['ctrl+shift+s'], () => NC.downloadProject());
   add('export', 'Exporter le média…', 'Fichier', ['ctrl+m'], () => NC.exportDialog());
   add('exportFrame', 'Exporter l’image', 'Fichier', ['ctrl+shift+e'], () => NC.exportFrame());
   add('shortcuts', 'Raccourcis clavier…', 'Fichier', ['ctrl+alt+k'], () => NC.shortcutsDialog());
@@ -6744,7 +6766,7 @@ body.dragging-clip * { cursor: grabbing !important; }
   };
 })();
 
-/* Kinora — démarrage : menus, espaces de travail, accueil, démo */
+/* Webcraft — démarrage : menus, espaces de travail, accueil, démo */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -6757,7 +6779,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     NC.menubar([
       { label: 'Fichier', items: () => [
         { label: 'Nouveau projet', action: () => NC.confirm('Nouveau projet', 'Le projet actuel et ses médias stockés dans ce navigateur seront effacés. Enregistrez une copie d’abord si besoin.', () => NC.newProjectReset()) },
-        { label: 'Ouvrir un projet (.kinora.json)…', action: () => NC.pickFiles('.json,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
+        { label: 'Ouvrir un projet (.webcraft.json)…', action: () => NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
         '-',
         { label: 'Enregistrer', key: K('save'), action: run('save') },
         { label: 'Enregistrer une copie…', key: K('saveAs'), action: run('saveAs') },
@@ -6857,6 +6879,29 @@ body.dragging-clip * { cursor: grabbing !important; }
         { label: 'Marqueur précédent', key: K('prevMarker'), action: run('prevMarker') },
         { label: 'Effacer tous les marqueurs', action: () => NC.edit('Effacer les marqueurs', () => (NC.project.seq.markers = [])) },
       ] },
+      { label: 'Graphiques et titres', items: () => [
+        { label: 'Nouveau calque', sub: [
+          { label: 'Texte', key: K('newTitle'), action: () => NC.newTitleAtPlayhead() },
+          { label: 'Tiers inférieur', action: () => NC.newTitleAtPlayhead('Prénom Nom\nFonction', (c) => { const S = NC.project.settings; Object.assign(c.text, { size: 54, weight: 700, align: 'left', bg: true, bgColor: '#101418', bgOpacity: 75, shadow: false }); c.motion.posX.value = S.width * 0.3; c.motion.posY.value = S.height * 0.82; }) },
+          { label: 'Sous-titre', action: () => NC.newTitleAtPlayhead('Texte du sous-titre', (c) => { Object.assign(c.text, { size: 48, weight: 600, bg: true, bgColor: '#000000', bgOpacity: 55, shadow: false }); c.motion.posY.value = NC.project.settings.height * 0.88; }) },
+        ] },
+        { label: 'Calque d’effets', action: () => NC.newAdjustmentLayer() },
+        { label: 'Cache couleur…', action: () => NC.colorMatteDialog() },
+        '-',
+        { label: 'Graphiques essentiels', action: () => NC.showPanel('essential') },
+        { label: 'Outil Texte', key: 't', action: () => NC.setTool('type') },
+      ] },
+      { label: 'Affichage', items: () => [
+        { label: 'Résolution de lecture', sub: [[1, 'Intégrale'], [0.5, '1/2'], [0.25, '1/4'], [0.125, '1/8']].map(([v, l]) => ({ label: l, checked: NC.ui.resolution === v, action: () => { NC.ui.resolution = v; NC.engine.resize(); } })) },
+        { label: 'Marges de sécurité', checked: NC.program.safe, action: () => { NC.program.safe = !NC.program.safe; NC.drawProgramOverlay(); } },
+        { label: 'Afficher les images clés sur les clips', checked: NC.ui.showKeyframes, action: () => { NC.ui.showKeyframes = !NC.ui.showKeyframes; NC.renderTimeline(); } },
+        '-',
+        { label: 'Zoom avant', key: K('zoomIn'), action: run('zoomIn') },
+        { label: 'Zoom arrière', key: K('zoomOut'), action: run('zoomOut') },
+        { label: 'Ajuster la séquence', key: K('zoomFit'), action: run('zoomFit') },
+        '-',
+        { label: 'Agrandir le cadre actif', key: K('maximize'), action: run('maximize') },
+      ] },
       { label: 'Fenêtre', items: () => [
         { label: 'Espaces de travail', sub: Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => NC.applyWorkspace(k) })) },
         { label: 'Réinitialiser l’espace de travail', action: () => NC.applyWorkspace(NC.ui.workspace) },
@@ -6868,7 +6913,7 @@ body.dragging-clip * { cursor: grabbing !important; }
       { label: 'Aide', items: () => [
         { label: 'Guide de démarrage', action: () => welcome(true) },
         { label: 'Raccourcis clavier…', key: K('shortcuts'), action: run('shortcuts') },
-        { label: 'À propos de Kinora', action: about },
+        { label: 'À propos de Webcraft', action: about },
       ] },
     ]);
   }
@@ -6886,9 +6931,9 @@ body.dragging-clip * { cursor: grabbing !important; }
       }) }] });
   }
   function about() {
-    NC.modal({ title: 'À propos de Kinora', body: h('div', { class: 'about' },
-      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'K'), h('div', null, h('h2', null, 'Kinora'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
-      h('p', null, 'Kinora fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
+    NC.modal({ title: 'À propos de Webcraft', body: h('div', { class: 'about' },
+      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Webcraft'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
+      h('p', null, 'Webcraft fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
       h('p', { class: 'muted' }, 'Interface inspirée des conventions des logiciels de montage non linéaire professionnels (panneaux Source/Programme, outils, J/K/L, montage à 3 points), avec son propre design.')) });
   }
 
@@ -6906,17 +6951,17 @@ body.dragging-clip * { cursor: grabbing !important; }
     let chosen = false;
     const pick = (fn) => () => { chosen = true; fn(); };
     const box = NC.modal({
-      title: 'Bienvenue dans Kinora',
+      title: 'Bienvenue dans Webcraft',
       onClose: () => { if (!chosen && has && !force) { chosen = true; NC.restoreAutosave(); } },
       wide: true,
       cls: 'welcome',
       body: h('div', { class: 'welcome-body' },
-        h('div', { class: 'wl-hero' }, h('span', { class: 'logo big' }, 'K'), h('div', null, h('h2', null, 'Studio de montage vidéo, sans installation'), h('p', { class: 'muted' }, 'Multipiste, images clés, effets, étalonnage, titres, transitions, mixage audio et export — directement dans votre navigateur.'))),
+        h('div', { class: 'wl-hero' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Studio de montage vidéo, sans installation'), h('p', { class: 'muted' }, 'Multipiste, images clés, effets, étalonnage, titres, transitions, mixage audio et export — directement dans votre navigateur.'))),
         h('div', { class: 'wl-actions' },
           has && !force ? h('button', { class: 'wl-card primary', onclick: pick(async () => { box.close(); NC.setStatus('Restauration du projet…'); await NC.restoreAutosave(); NC.setStatus(''); }) }, h('b', null, 'Reprendre le dernier projet'), h('span', null, 'Restauré depuis ce navigateur')) : null,
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); if (has && !force) NC.newProjectReset(); NC.importDialog(); }) }, h('b', null, 'Nouveau projet'), h('span', null, 'Importer des médias')),
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.loadDemo(); }) }, h('b', null, 'Projet de démonstration'), h('span', null, 'Titres, caches, transitions, animations')),
-          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .kinora.json'))),
+          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .webcraft.json'))),
         h('div', { class: 'wl-tips' }, ...tips.map(([a, b]) => h('div', { class: 'wl-tip' }, h('b', null, a), h('span', null, b))))),
       buttons: [{ label: 'Fermer', primary: true }],
     });
@@ -6927,7 +6972,7 @@ body.dragging-clip * { cursor: grabbing !important; }
     const go = async () => {
       if (NC.project.media.length || NC.project.seq.clips.length) await NC.newProjectReset();
       const P = NC.project;
-      P.name = 'Démo Kinora';
+      P.name = 'Démo Webcraft';
       const S = P.settings;
       const mk = (name, color) => { const m = { id: NC.uid('m'), name, type: 'color', color, duration: Infinity }; m.thumb = NC.solidThumb(color); P.media.push(m); return m; };
       const c1 = mk('Fond nuit', '#1b1f4b'), c2 = mk('Fond corail', '#d9534f'), c3 = mk('Fond sarcelle', '#13807a');
@@ -6946,7 +6991,7 @@ body.dragging-clip * { cursor: grabbing !important; }
       NC.ops.applyTransition('pushL', b, 'end', 0.8);
       NC.ops.applyTransition('iris', c, 'end', 1);
       NC.ops.applyTransition('dipBlack', a, 'start', 1);
-      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Kinora');
+      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Webcraft');
       t1.out = 4;
       t1.motion.scale.keys = [{ t: 0, v: 80, ease: 'easeOut' }, { t: 1.2, v: 100, ease: 'linear' }];
       t1.opacity.opacity.keys = [{ t: 0, v: 0, ease: 'linear' }, { t: 0.8, v: 100, ease: 'linear' }, { t: 3.2, v: 100, ease: 'linear' }, { t: 3.5, v: 0, ease: 'linear' }];
@@ -7002,11 +7047,29 @@ body.dragging-clip * { cursor: grabbing !important; }
     ex.onclick = () => NC.exportDialog();
     const pn = document.getElementById('proj-name');
     pn.onclick = renameProject;
-    const ws = document.getElementById('workspaces');
-    for (const k in NC.WORKSPACES) ws.appendChild(h('button', { class: 'ws', dataset: { ws: k }, onclick: () => NC.applyWorkspace(k) }, NC.WORKSPACES[k].label));
+    // modes Importer / Montage / Exporter
+    const modes = document.getElementById('modes');
+    const mk = (id, label, fn) => modes.appendChild(h('button', { class: 'mode', dataset: { mode: id }, onclick: fn }, label));
+    mk('import', 'Importer', () => { NC.applyWorkspace('assemblage'); NC.showPanel('project'); NC.importDialog(); });
+    mk('edit', 'Montage', () => NC.applyWorkspace(NC.ui.workspace === 'assemblage' ? 'montage' : NC.ui.workspace));
+    mk('export', 'Exporter', () => NC.exportDialog());
+    const wsBtn = document.getElementById('btn-ws');
+    wsBtn.onclick = () => {
+      const r = wsBtn.getBoundingClientRect();
+      NC.contextMenu(r.left - 120, r.bottom + 4, [
+        ...Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => NC.applyWorkspace(k) })),
+        '-',
+        { label: 'Réinitialiser l’espace de travail actuel', action: () => NC.applyWorkspace(NC.ui.workspace) },
+      ]);
+    };
+    const updModes = () => {
+      NC.$$('.mode', modes).forEach((b) => b.classList.toggle('active', b.dataset.mode === (NC.ui.workspace === 'assemblage' ? 'import' : 'edit')));
+      wsBtn.innerHTML = I.grid + '<span>' + NC.WORKSPACES[NC.ui.workspace].label + '</span>';
+    };
+    NC.on('layout', updModes);
     const upd = () => {
       pn.textContent = NC.project.name;
-      document.title = NC.project.name + ' — Kinora';
+      document.title = NC.project.name + ' — Webcraft';
       document.getElementById('status-seq').textContent = NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s • ' + NC.tc(NC.seqDuration());
       document.getElementById('btn-undo').disabled = NC.history.index <= 0;
       document.getElementById('btn-redo').disabled = NC.history.index >= NC.history.stack.length - 1;

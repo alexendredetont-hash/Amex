@@ -1,4 +1,4 @@
-/* Kinora — démarrage : menus, espaces de travail, accueil, démo */
+/* Webcraft — démarrage : menus, espaces de travail, accueil, démo */
 (function () {
   'use strict';
   const NC = window.NC;
@@ -11,7 +11,7 @@
     NC.menubar([
       { label: 'Fichier', items: () => [
         { label: 'Nouveau projet', action: () => NC.confirm('Nouveau projet', 'Le projet actuel et ses médias stockés dans ce navigateur seront effacés. Enregistrez une copie d’abord si besoin.', () => NC.newProjectReset()) },
-        { label: 'Ouvrir un projet (.kinora.json)…', action: () => NC.pickFiles('.json,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
+        { label: 'Ouvrir un projet (.webcraft.json)…', action: () => NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])) },
         '-',
         { label: 'Enregistrer', key: K('save'), action: run('save') },
         { label: 'Enregistrer une copie…', key: K('saveAs'), action: run('saveAs') },
@@ -111,6 +111,29 @@
         { label: 'Marqueur précédent', key: K('prevMarker'), action: run('prevMarker') },
         { label: 'Effacer tous les marqueurs', action: () => NC.edit('Effacer les marqueurs', () => (NC.project.seq.markers = [])) },
       ] },
+      { label: 'Graphiques et titres', items: () => [
+        { label: 'Nouveau calque', sub: [
+          { label: 'Texte', key: K('newTitle'), action: () => NC.newTitleAtPlayhead() },
+          { label: 'Tiers inférieur', action: () => NC.newTitleAtPlayhead('Prénom Nom\nFonction', (c) => { const S = NC.project.settings; Object.assign(c.text, { size: 54, weight: 700, align: 'left', bg: true, bgColor: '#101418', bgOpacity: 75, shadow: false }); c.motion.posX.value = S.width * 0.3; c.motion.posY.value = S.height * 0.82; }) },
+          { label: 'Sous-titre', action: () => NC.newTitleAtPlayhead('Texte du sous-titre', (c) => { Object.assign(c.text, { size: 48, weight: 600, bg: true, bgColor: '#000000', bgOpacity: 55, shadow: false }); c.motion.posY.value = NC.project.settings.height * 0.88; }) },
+        ] },
+        { label: 'Calque d’effets', action: () => NC.newAdjustmentLayer() },
+        { label: 'Cache couleur…', action: () => NC.colorMatteDialog() },
+        '-',
+        { label: 'Graphiques essentiels', action: () => NC.showPanel('essential') },
+        { label: 'Outil Texte', key: 't', action: () => NC.setTool('type') },
+      ] },
+      { label: 'Affichage', items: () => [
+        { label: 'Résolution de lecture', sub: [[1, 'Intégrale'], [0.5, '1/2'], [0.25, '1/4'], [0.125, '1/8']].map(([v, l]) => ({ label: l, checked: NC.ui.resolution === v, action: () => { NC.ui.resolution = v; NC.engine.resize(); } })) },
+        { label: 'Marges de sécurité', checked: NC.program.safe, action: () => { NC.program.safe = !NC.program.safe; NC.drawProgramOverlay(); } },
+        { label: 'Afficher les images clés sur les clips', checked: NC.ui.showKeyframes, action: () => { NC.ui.showKeyframes = !NC.ui.showKeyframes; NC.renderTimeline(); } },
+        '-',
+        { label: 'Zoom avant', key: K('zoomIn'), action: run('zoomIn') },
+        { label: 'Zoom arrière', key: K('zoomOut'), action: run('zoomOut') },
+        { label: 'Ajuster la séquence', key: K('zoomFit'), action: run('zoomFit') },
+        '-',
+        { label: 'Agrandir le cadre actif', key: K('maximize'), action: run('maximize') },
+      ] },
       { label: 'Fenêtre', items: () => [
         { label: 'Espaces de travail', sub: Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => NC.applyWorkspace(k) })) },
         { label: 'Réinitialiser l’espace de travail', action: () => NC.applyWorkspace(NC.ui.workspace) },
@@ -122,7 +145,7 @@
       { label: 'Aide', items: () => [
         { label: 'Guide de démarrage', action: () => welcome(true) },
         { label: 'Raccourcis clavier…', key: K('shortcuts'), action: run('shortcuts') },
-        { label: 'À propos de Kinora', action: about },
+        { label: 'À propos de Webcraft', action: about },
       ] },
     ]);
   }
@@ -140,9 +163,9 @@
       }) }] });
   }
   function about() {
-    NC.modal({ title: 'À propos de Kinora', body: h('div', { class: 'about' },
-      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'K'), h('div', null, h('h2', null, 'Kinora'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
-      h('p', null, 'Kinora fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
+    NC.modal({ title: 'À propos de Webcraft', body: h('div', { class: 'about' },
+      h('div', { class: 'about-logo' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Webcraft'), h('p', { class: 'muted' }, 'Studio de montage vidéo dans le navigateur'))),
+      h('p', null, 'Webcraft fonctionne entièrement dans votre navigateur : vos médias ne quittent jamais votre ordinateur. Le projet est enregistré automatiquement dans le stockage local du navigateur.'),
       h('p', { class: 'muted' }, 'Interface inspirée des conventions des logiciels de montage non linéaire professionnels (panneaux Source/Programme, outils, J/K/L, montage à 3 points), avec son propre design.')) });
   }
 
@@ -160,17 +183,17 @@
     let chosen = false;
     const pick = (fn) => () => { chosen = true; fn(); };
     const box = NC.modal({
-      title: 'Bienvenue dans Kinora',
+      title: 'Bienvenue dans Webcraft',
       onClose: () => { if (!chosen && has && !force) { chosen = true; NC.restoreAutosave(); } },
       wide: true,
       cls: 'welcome',
       body: h('div', { class: 'welcome-body' },
-        h('div', { class: 'wl-hero' }, h('span', { class: 'logo big' }, 'K'), h('div', null, h('h2', null, 'Studio de montage vidéo, sans installation'), h('p', { class: 'muted' }, 'Multipiste, images clés, effets, étalonnage, titres, transitions, mixage audio et export — directement dans votre navigateur.'))),
+        h('div', { class: 'wl-hero' }, h('span', { class: 'logo big' }, 'Wc'), h('div', null, h('h2', null, 'Studio de montage vidéo, sans installation'), h('p', { class: 'muted' }, 'Multipiste, images clés, effets, étalonnage, titres, transitions, mixage audio et export — directement dans votre navigateur.'))),
         h('div', { class: 'wl-actions' },
           has && !force ? h('button', { class: 'wl-card primary', onclick: pick(async () => { box.close(); NC.setStatus('Restauration du projet…'); await NC.restoreAutosave(); NC.setStatus(''); }) }, h('b', null, 'Reprendre le dernier projet'), h('span', null, 'Restauré depuis ce navigateur')) : null,
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); if (has && !force) NC.newProjectReset(); NC.importDialog(); }) }, h('b', null, 'Nouveau projet'), h('span', null, 'Importer des médias')),
           h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.loadDemo(); }) }, h('b', null, 'Projet de démonstration'), h('span', null, 'Titres, caches, transitions, animations')),
-          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .kinora.json'))),
+          h('button', { class: 'wl-card', onclick: pick(() => { box.close(); NC.pickFiles('.json,.webcraft,.kinora', false, (f) => f[0] && NC.openProjectFile(f[0])); }) }, h('b', null, 'Ouvrir un projet'), h('span', null, 'Fichier .webcraft.json'))),
         h('div', { class: 'wl-tips' }, ...tips.map(([a, b]) => h('div', { class: 'wl-tip' }, h('b', null, a), h('span', null, b))))),
       buttons: [{ label: 'Fermer', primary: true }],
     });
@@ -181,7 +204,7 @@
     const go = async () => {
       if (NC.project.media.length || NC.project.seq.clips.length) await NC.newProjectReset();
       const P = NC.project;
-      P.name = 'Démo Kinora';
+      P.name = 'Démo Webcraft';
       const S = P.settings;
       const mk = (name, color) => { const m = { id: NC.uid('m'), name, type: 'color', color, duration: Infinity }; m.thumb = NC.solidThumb(color); P.media.push(m); return m; };
       const c1 = mk('Fond nuit', '#1b1f4b'), c2 = mk('Fond corail', '#d9534f'), c3 = mk('Fond sarcelle', '#13807a');
@@ -200,7 +223,7 @@
       NC.ops.applyTransition('pushL', b, 'end', 0.8);
       NC.ops.applyTransition('iris', c, 'end', 1);
       NC.ops.applyTransition('dipBlack', a, 'start', 1);
-      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Kinora');
+      const t1 = NC.ops.addTitle(0.5, V[1].id, 'Bienvenue dans Webcraft');
       t1.out = 4;
       t1.motion.scale.keys = [{ t: 0, v: 80, ease: 'easeOut' }, { t: 1.2, v: 100, ease: 'linear' }];
       t1.opacity.opacity.keys = [{ t: 0, v: 0, ease: 'linear' }, { t: 0.8, v: 100, ease: 'linear' }, { t: 3.2, v: 100, ease: 'linear' }, { t: 3.5, v: 0, ease: 'linear' }];
@@ -256,11 +279,29 @@
     ex.onclick = () => NC.exportDialog();
     const pn = document.getElementById('proj-name');
     pn.onclick = renameProject;
-    const ws = document.getElementById('workspaces');
-    for (const k in NC.WORKSPACES) ws.appendChild(h('button', { class: 'ws', dataset: { ws: k }, onclick: () => NC.applyWorkspace(k) }, NC.WORKSPACES[k].label));
+    // modes Importer / Montage / Exporter
+    const modes = document.getElementById('modes');
+    const mk = (id, label, fn) => modes.appendChild(h('button', { class: 'mode', dataset: { mode: id }, onclick: fn }, label));
+    mk('import', 'Importer', () => { NC.applyWorkspace('assemblage'); NC.showPanel('project'); NC.importDialog(); });
+    mk('edit', 'Montage', () => NC.applyWorkspace(NC.ui.workspace === 'assemblage' ? 'montage' : NC.ui.workspace));
+    mk('export', 'Exporter', () => NC.exportDialog());
+    const wsBtn = document.getElementById('btn-ws');
+    wsBtn.onclick = () => {
+      const r = wsBtn.getBoundingClientRect();
+      NC.contextMenu(r.left - 120, r.bottom + 4, [
+        ...Object.entries(NC.WORKSPACES).map(([k, w]) => ({ label: w.label, checked: NC.ui.workspace === k, action: () => NC.applyWorkspace(k) })),
+        '-',
+        { label: 'Réinitialiser l’espace de travail actuel', action: () => NC.applyWorkspace(NC.ui.workspace) },
+      ]);
+    };
+    const updModes = () => {
+      NC.$$('.mode', modes).forEach((b) => b.classList.toggle('active', b.dataset.mode === (NC.ui.workspace === 'assemblage' ? 'import' : 'edit')));
+      wsBtn.innerHTML = I.grid + '<span>' + NC.WORKSPACES[NC.ui.workspace].label + '</span>';
+    };
+    NC.on('layout', updModes);
     const upd = () => {
       pn.textContent = NC.project.name;
-      document.title = NC.project.name + ' — Kinora';
+      document.title = NC.project.name + ' — Webcraft';
       document.getElementById('status-seq').textContent = NC.project.settings.width + '×' + NC.project.settings.height + ' • ' + NC.project.settings.fps + ' i/s • ' + NC.tc(NC.seqDuration());
       document.getElementById('btn-undo').disabled = NC.history.index <= 0;
       document.getElementById('btn-redo').disabled = NC.history.index >= NC.history.stack.length - 1;

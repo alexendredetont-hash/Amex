@@ -1,4 +1,4 @@
-/* Kinora — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
+/* Webcraft — moteur de lecture : synchronisation des médias, compositing, transitions, audio */
 (function () {
   'use strict';
   const NC = window.NC;
