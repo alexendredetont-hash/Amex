@@ -66,8 +66,11 @@ svg { width: 100%; height: 100%; display: block; }
 .mi-key { color: var(--muted); font-size: 11px; margin-left: 18px; }
 .menu-item:hover .mi-key { color: #eaf3ff; }
 .menu-sep { height: 1px; background: #353a41; margin: 4px 6px; }
-.submenu { display: none; position: absolute; left: 100%; top: -6px; }
-.menu-item.has-sub:hover > .submenu { display: block; }
+.submenu { display: none; position: fixed; max-height: calc(100vh - 8px); overflow-y: auto; }
+.menu-item.has-sub.sub-open > .submenu { display: block; }
+.menu-item.has-sub.sub-open { background: #33373d; color: #fff; }
+.menu-drop { position: fixed; z-index: 450; overflow-y: auto; overflow-x: visible; }
+.menu-item.kb { background: var(--accent2); color: #fff; }
 .ctx { position: fixed; }
 #ctx-root { position: fixed; z-index: 400; }
 #workspaces { display: flex; gap: 2px; background: #1c1f23; padding: 3px; border-radius: 8px; border: 1px solid var(--line); }
@@ -3936,9 +3939,19 @@ body { background: var(--bg); }
         const sub = buildMenu(typeof it.sub === 'function' ? it.sub() : it.sub, done);
         sub.classList.add('submenu');
         row.appendChild(sub);
+        const place = () => {
+          [...m.querySelectorAll(':scope > .menu-item.sub-open')].forEach((o) => o !== row && o.classList.remove('sub-open'));
+          row.classList.add('sub-open');
+          const rr = row.getBoundingClientRect(), r = sub.getBoundingClientRect();
+          sub.style.left = (rr.right + r.width > innerWidth - 4 ? Math.max(4, rr.left - r.width) : rr.right) + 'px';
+          sub.style.top = Math.max(4, Math.min(rr.top - 6, innerHeight - r.height - 4)) + 'px';
+        };
+        row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') place(); });
+        row.addEventListener('pointerdown', (e) => { if (e.target.closest('.submenu') !== sub) { e.preventDefault(); row.classList.contains('sub-open') && e.pointerType !== 'mouse' ? row.classList.remove('sub-open') : place(); } });
       } else if (!it.disabled) {
         row.addEventListener('mousedown', (e) => e.preventDefault());
         row.addEventListener('click', (e) => { e.stopPropagation(); done(); it.action && it.action(); });
+        row.addEventListener('pointerenter', () => [...m.querySelectorAll(':scope > .menu-item.sub-open')].forEach((o) => o.classList.remove('sub-open')));
       }
       m.appendChild(row);
     }
@@ -3950,34 +3963,65 @@ body { background: var(--bg); }
     return k.split('+').map((p) => ({ ctrl: 'Ctrl', shift: 'Maj', alt: 'Alt', arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', delete: 'Suppr', backspace: '⌫', space: 'Espace', home: 'Début', end: 'Fin', escape: 'Échap', enter: 'Entrée', pageup: 'PgPréc', pagedown: 'PgSuiv' }[p] || (p.length === 1 ? p.toUpperCase() : p))).join('+');
   };
 
-  /* ---------- Barre de menus ---------- */
+  /* ---------- Barre de menus : un seul menu ouvert à la fois ---------- */
   NC.menubar = function (defs) {
     const nav = document.getElementById('menus');
     nav.innerHTML = '';
-    let open = null;
-    const closeAll = () => { if (open) { open.classList.remove('open'); open = null; } };
-    for (const d of defs) {
+    let openTop = null, drop = null, hoverOpened = null;
+    const tops = [];
+    const closeAll = () => {
+      if (drop) { drop.remove(); drop = null; }
+      if (openTop) { openTop.classList.remove('open'); openTop = null; }
+    };
+    NC.closeMenus = closeAll;
+    const openMenu = (top, d) => {
+      closeAll();
+      drop = buildMenu(typeof d.items === 'function' ? d.items() : d.items, closeAll);
+      drop.classList.add('menu-drop');
+      document.body.appendChild(drop);
+      const r = top.getBoundingClientRect();
+      drop.style.maxHeight = Math.max(160, innerHeight - r.bottom - 10) + 'px';
+      const w = drop.getBoundingClientRect().width;
+      drop.style.left = Math.max(4, Math.min(r.left, innerWidth - w - 4)) + 'px';
+      drop.style.top = r.bottom + 2 + 'px';
+      top.classList.add('open');
+      openTop = top;
+    };
+    defs.forEach((d, i) => {
       const top = h('div', { class: 'menu-top' }, h('span', null, d.label));
-      top.addEventListener('mousedown', (e) => {
-        if (e.target.closest('.menu-list')) return;
+      top.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        if (open === top) return closeAll();
-        closeAll();
-        const old = top.querySelector('.menu-list');
-        if (old) old.remove();
-        top.appendChild(buildMenu(typeof d.items === 'function' ? d.items() : d.items, closeAll));
-        top.classList.add('open');
-        open = top;
+        e.stopPropagation();
+        if (openTop === top && hoverOpened !== top) closeAll(); else if (openTop !== top) openMenu(top, d);
+        hoverOpened = null;
       });
-      top.addEventListener('mouseenter', () => {
-        if (open && open !== top) {
-          closeAll();
-          top.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-        }
+      top.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse' && openTop && openTop !== top) { openMenu(top, d); hoverOpened = top; }
       });
+      tops.push([top, d]);
       nav.appendChild(top);
-    }
-    document.addEventListener('mousedown', (e) => { if (open && !open.contains(e.target)) closeAll(); });
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (drop && !drop.contains(e.target) && !nav.contains(e.target)) closeAll();
+    }, true);
+    window.addEventListener('resize', closeAll);
+    window.addEventListener('blur', closeAll);
+    document.addEventListener('keydown', (e) => {
+      if (!drop) return;
+      const items = [...drop.querySelectorAll(':scope > .menu-item:not(.disabled)')];
+      let k = items.findIndex((x) => x.classList.contains('kb'));
+      const mark = (n) => { items.forEach((x) => x.classList.remove('kb')); if (items[n]) items[n].classList.add('kb'); };
+      const idx = tops.findIndex(([t]) => t === openTop);
+      if (e.key === 'Escape') closeAll();
+      else if (e.key === 'ArrowDown') mark((k + 1) % items.length);
+      else if (e.key === 'ArrowUp') mark((k - 1 + items.length) % items.length);
+      else if (e.key === 'ArrowRight') openMenu(...tops[(idx + 1) % tops.length]);
+      else if (e.key === 'ArrowLeft') openMenu(...tops[(idx - 1 + tops.length) % tops.length]);
+      else if (e.key === 'Enter' && items[k]) items[k].click();
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
   };
 
   /* ---------- Valeur glissable (« hot text ») ---------- */
