@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Voxelia</title>
-<meta name="claude:search" content="Voxelia est un jeu bac à sable en 3D à la manière de Minecraft, jouable dans le navigateur sur ordinateur, mobile et manette, dans un monde infini généré procéduralement avec cycle jour/nuit. Modes survie (récolte, fabrication, cœurs, chutes, noyade) ou créatif (blocs illimités, vol). Un mode Spider-Man en option donne un skin araignée en blocs, le balancement de toile en toile, l'escalade des murs et un monde à part hérissé de pitons rocheux, de falaises et d'arbres géants.">
+<meta name="claude:search" content="Voxelia est un jeu bac à sable en 3D à la manière de Minecraft, jouable dans le navigateur sur ordinateur, mobile et manette, dans un monde infini généré procéduralement avec cycle jour/nuit. Modes survie (récolte, fabrication, cœurs, chutes, noyade) ou créatif (blocs illimités, vol). Un mode Spider-Man ouvre un New York en blocs façon Minecraft (gratte-ciel, Central Park, châteaux d’eau) avec toutes les mécaniques d’un jeu de super-héros : balancement à la toile, course sur les murs, ailes, combat et crimes à arrêter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -37,11 +37,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .slot{position:relative}
 .slot em{position:absolute;right:3px;bottom:1px;font:700 12px Silkscreen,monospace;font-style:normal;color:#fff;text-shadow:1px 1px 0 #000}
 .slot.dim img{opacity:.3}
-#sv{position:absolute;left:50%;bottom:calc(10px + clamp(30px,calc((100vw - 70px)/9),50px) + 14px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;font:16px/1 Inter,sans-serif;text-shadow:0 1px 0 #000}
-#hearts span{display:inline-block;width:15px;text-align:center;color:#ff3b3b}
+#sv{position:absolute;left:50%;bottom:calc(10px + clamp(30px,calc((100vw - 70px)/9),50px) + 12px);transform:translateX(-50%);display:flex;gap:18px;align-items:center;font:26px/1 Inter,sans-serif;text-shadow:0 1px 0 #000}
+#hearts span{display:inline-block;width:25px;text-align:center;color:#ff3b3b;-webkit-text-stroke:1px #000}
 #hearts span.e{color:rgba(40,10,12,.75)}
-#hearts span.h{background:linear-gradient(90deg,#ff3b3b 50%,rgba(40,10,12,.75) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#airb{color:#bfe6ff;letter-spacing:1px}
+#hearts span.h{position:relative;color:rgba(40,10,12,.75)}
+#hearts span.h::after{content:'♥';position:absolute;inset:0;color:#ff3b3b;clip-path:inset(0 50% 0 0)}
+#airb{color:#bfe6ff;letter-spacing:1px;font-size:20px}
 #mine{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:conic-gradient(rgba(255,255,255,.9) calc(var(--p,0)*1turn),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
 #hurt{position:absolute;inset:0;background:rgba(200,0,0,.35);opacity:0;transition:opacity .35s}
 #webhint{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font:600 13px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .3s}
@@ -105,7 +106,7 @@ h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#
 .seg button{padding:0 4px;font-size:14px}
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #mtxt{margin:10px 0 0;font-size:13px;color:var(--mut)}
-#spider{width:100%;margin-top:8px}
+#spider{width:100%;margin-top:8px;background:#c8161d;color:#fff;border-color:#ff6b6b}
 #spider[aria-pressed=true]{background:#c8161d;color:#fff;border-color:#ff6b6b}
 .seg button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
 .row{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
@@ -128,7 +129,7 @@ h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#
     <div class="opts">
       <h2>Mode de jeu</h2>
       <div class="seg two" id="modes"><button data-m="s">Survie</button><button data-m="c">Créatif</button></div>
-      <button id="spider" aria-pressed="false">Mode Spider-Man</button>
+      <button id="spider" aria-pressed="false">Mode Spider-Man — New York</button>
       <p id="mtxt"></p>
     </div>
     <div class="opts">
@@ -396,7 +397,8 @@ const PRE={max:{rd:MOB?3:4,res:MOB?35:45,fancy:false,aa:false,clouds:false,dyn:t
 const CFG=Object.assign({preset:'bal',fov:72,sens:1,cycle:true},PRE.bal,store.get('voxelia-cfg')||{});
 let dyn=1,refInt=1/30,dtHist=[],lowT=0,highT=0,cpuMs=0;
 // Deux mondes séparés : le monde normal et le monde Spider-Man (relief vertical, pitons rocheux)
-if(typeof CFG.spider!=='boolean')CFG.spider=false;
+// le mode Spider-Man est maintenant un jeu à part (New York en blocs, toutes les mécaniques de Tisseur) : spider/index.html
+CFG.spider=false;
 const WKEY=()=>CFG.spider?'voxelia-world-spider':'voxelia-world';
 function loadSave(){let s=store.get(WKEY());
   if(!s||typeof s.seed!=='number'||typeof s.edits!=='object')s={seed:(Math.random()*2147483647)|0,edits:{}};
@@ -429,12 +431,18 @@ fill(6,x=>{const k=((x*7+3)%5<2)?0.82:1;return vary([112*k,86*k,52*k],0.08)});
 fill(7,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));if(d>6.5)return vary([100,78,46],0.08);return (Math.floor(d)%2)?vary([182,148,96],0.04):vary([158,126,80],0.04)});
 fill(8,()=>{const c=vary([64,140,44],0.2);return R()<0.2?[c[0],c[1],c[2],0]:c});
 fill(9,(x,y)=>{const row=y>>2;if(y%4===3||(x+row*5)%16===0)return vary([118,92,54],0.05);return vary([172,138,86],0.06)});
-fill(10,(x,y)=>{if(x===0||y===0||x===15||y===15)return [210,230,238,255];if((x-y===4&&x>4&&x<11)||(x-y===3&&x>5&&x<9))return [240,248,252,255];return [200,225,235,0]});
+// Verre : cadre net (clair en haut/à gauche, plus sombre en bas/à droite) et petits reflets en coin, centre transparent
+fill(10,(x,y)=>{if(y===0||x===0)return [226,240,246,255];if(y===15||x===15)return [168,196,208,255];
+  if((x+y===6&&x>=2&&x<=4)||(x+y===9&&x>=3&&x<=6)||(x+y===24&&x>=11&&x<=13))return [236,246,250,255];return [200,225,235,0]});
 fill(11,(x,y)=>{const w=Math.sin((x+y*2)*Math.PI/8)*0.5+0.5;return vary([46+w*16,98+w*22,196+w*24],0.04)});
 fill(12,()=>vary([238,244,250],0.03));
 {const e=[...Array(16)].map(()=>2+(R()*3|0));fill(13,(x,y)=>y<e[x]?vary([238,244,250],0.03):dirt());}
 fill(14,()=>{const v=R();return v<0.33?vary([42,42,44],0.1):v<0.66?vary([84,84,86],0.1):vary([122,122,124],0.08)});
-fill(15,(x,y)=>{const off=((y>>2)%2)*4;if(y%4===3||(x+off)%8===7)return vary([182,176,166],0.04);return vary([154,72,56],0.08)});
+// Briques : chaque brique a sa propre teinte (pas de bruit pixel par pixel), arête claire en haut, ombre en bas, joints nets
+{const bc=[...Array(8)].map(()=>{const k=0.9+R()*0.2;return [154*k,70*k,54*k]});
+ fill(15,(x,y)=>{const row=y>>2,off=(row&1)*4,bx=((x+off)&15)>>3,ry=y&3;
+  if(ry===3)return [178,170,160];if(((x+off)&7)===7)return [166,158,148];
+  const c=bc[row*2+bx],k=ry===0?1.12:ry===2?0.9:1;return [c[0]*k,c[1]*k,c[2]*k];});}
 fill(16,()=>{const v=R();return v<0.45?vary([130,124,120],0.14):v<0.85?vary([96,90,86],0.14):vary([166,156,146],0.06)});
 const ores=[[17,[36,36,38]],[18,[218,176,146]],[19,[250,212,64]]];
 for(const [l,c] of ores){fill(l,stone);for(let b=0;b<4;b++){const cx=2+R()*12,cy=2+R()*12;for(let y=0;y<16;y++)for(let x=0;x<16;x++){if(Math.hypot(x+.5-cx,y+.5-cy)<1.7&&R()<0.85){const i=((l*TN+y)*TN+x)*4,k=vary(c,0.1);tex[i]=k[0];tex[i+1]=k[1];tex[i+2]=k[2];}}}}
@@ -501,6 +509,8 @@ in vec2 vUV;flat in float vL;in float vLight;in vec3 vRel;out vec4 o;
 void main(){
   vec2 uv=vUV;if(uWater>0.5)uv+=vec2(uTime*0.035,uTime*0.021);
   vec4 c=textureGrad(uTex,vec3(fract(uv),vL),dFdx(uv),dFdy(uv));
+  // découpe (verre, feuilles) : les mipmaps diluent l'alpha, on le compense selon la distance pour que rien ne disparaisse au loin
+  {vec2 gx=dFdx(uv)*16.0,gy=dFdy(uv)*16.0;c.a*=1.0+max(0.0,0.5*log2(max(dot(gx,gx),dot(gy,gy))))*0.6;}
   float a=1.0;vec3 col;
   if(uWater<0.5){if(c.a<0.5)discard;col=c.rgb*vLight*uLight;}
   else{vec3 vd=normalize(vRel);float fr=pow(1.0-abs(vd.y),3.0);col=c.rgb*vLight*uLight;col=mix(col,uFog,fr*0.45);a=mix(0.66,0.94,fr);
@@ -849,7 +859,7 @@ function handPos(){const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   if(VIEW===0){const sp=Math.sin(P.pitch),cp=Math.cos(P.pitch),ey=P.y+1.62;return [P.x+cy*0.3-sy*cp*0.4-sy*sp*0.3,ey+sp*0.4-cp*0.3,P.z-sy*0.3-cy*cp*0.4-cy*sp*0.3];}
   return [P.x+cy*0.37-sy*0.35,P.y+1.45,P.z-sy*0.37-cy*0.35];}
 function webTick(dt){W.fl+=240*dt;if(W.zf>0)W.zf-=dt;if(webMsgT>0){webMsgT-=dt;if(webMsgT<=0)$('webhint').style.opacity=0;}}
-function rumbleW(d,s,ms){const ps=navigator.getGamepads?navigator.getGamepads():[];for(const g of ps)if(g&&g.connected&&g.vibrationActuator){try{g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:d,weakMagnitude:s});}catch(e){}break;}}
+function rumbleW(d,s,ms){let ps=[];try{ps=navigator.getGamepads?navigator.getGamepads()||[]:[];}catch(e){}for(const g of ps)if(g&&g.connected&&g.vibrationActuator){try{g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:d,weakMagnitude:s});}catch(e){}break;}}
 // ---------- Survie : santé, récolte, fabrication ----------
 const HARD=[0,0.6,0.5,1.6,1.8,0.5,1.4,0.2,1.2,0.3,0,0.3,-1,2,0.6,2.2,2.6,2.8,3.4,0.4,1.2,1.4,0.2];
 const DROP=[0,2,2,4,4,5,6,7,8,0,0,11,0,13,14,15,16,17,18,19,20,21,22];
@@ -931,7 +941,9 @@ function setSpider(on){if(on===CFG.spider)return;if(started)persist();CFG.spider
   EPOCH++;for(const c of chunks.values())dispose(c);chunks.clear();uploads.length=0;
   save=loadSave();SH.setStyle(on);SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed,tall:on?1:0});}
   hot=save.mode==='s'?save.hotS:save.hotC;sel=0;W.st=0;W.air=false;P.fly=false;spawn();started=false;$('play').textContent='Chargement…';syncMode();drawBar();}
-$('spider').onclick=()=>setSpider(!CFG.spider);
+// Mode Spider-Man : ouvre le New York en blocs (spider/index.html), ton monde Voxelia est sauvegardé avant
+function openSpider(){if(started)persist();try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}location.href='spider/index.html';}
+$('spider').onclick=openSpider;
 $('invClose').onclick=closeInv;
 
 function helpHTML(){const sp=CFG.spider;
@@ -1031,7 +1043,7 @@ addEventListener('gamepadconnected',e=>toast('Manette connectée'));
 addEventListener('gamepaddisconnected',()=>toast('Manette déconnectée'));
 function invMark(){const bs=$('grid').querySelectorAll('button');if(!bs.length)return;invIdx=(invIdx+bs.length)%bs.length;for(let i=0;i<bs.length;i++)bs[i].classList.toggle('sel',i===invIdx);bs[invIdx].scrollIntoView({block:'nearest'});}
 function pollPad(dt){
-  const ps=navigator.getGamepads?navigator.getGamepads():[];let g=null;for(const p of ps)if(p&&p.connected){g=p;break;}
+  let ps=[];try{ps=navigator.getGamepads?navigator.getGamepads()||[]:[];}catch(e){}let g=null;for(const p of ps)if(p&&p.connected){g=p;break;}
   gx=gy=0;padJump=padDown=padSprint=padBreak=padPlace=padWeb=false;if(!g)return;
   const cur=g.buttons.map(b=>!!(b&&(b.pressed||b.value>0.5))),prev=padPrev,B=i=>!!cur[i],pr=i=>B(i)&&!prev[i];padPrev=cur;
   const ax=dzn(g.axes[0]||0),ay=dzn(g.axes[1]||0),rx=dzn(g.axes[2]||0),ry=dzn(g.axes[3]||0);
