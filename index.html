@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Voxelia</title>
-<meta name="claude:search" content="Voxelia est un jeu bac à sable en 3D à la manière de Minecraft, jouable dans le navigateur sur ordinateur, mobile et manette. On incarne un homme-araignée en blocs qui se balance de toile en toile entre arbres géants, falaises et constructions, grimpe aux murs et lance des tire-toiles. Mode survie (récolte, fabrication, cœurs, chutes, noyade) ou créatif (blocs illimités, vol), dans un monde infini généré procéduralement avec cycle jour/nuit.">
+<meta name="claude:search" content="Voxelia est un jeu bac à sable en 3D à la manière de Minecraft, jouable dans le navigateur sur ordinateur, mobile et manette, dans un monde infini généré procéduralement avec cycle jour/nuit. Modes survie (récolte, fabrication, cœurs, chutes, noyade) ou créatif (blocs illimités, vol). Un mode Spider-Man en option donne un skin araignée en blocs, le balancement de toile en toile, l'escalade des murs et un monde à part hérissé de pitons rocheux, de falaises et d'arbres géants.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +105,8 @@ h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#
 .seg button{padding:0 4px;font-size:14px}
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #mtxt{margin:10px 0 0;font-size:13px;color:var(--mut)}
+#spider{width:100%;margin-top:8px}
+#spider[aria-pressed=true]{background:#c8161d;color:#fff;border-color:#ff6b6b}
 .seg button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
 .row{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
 .row b{color:#fff;font-variant-numeric:tabular-nums}
@@ -126,6 +128,7 @@ h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#
     <div class="opts">
       <h2>Mode de jeu</h2>
       <div class="seg two" id="modes"><button data-m="s">Survie</button><button data-m="c">Créatif</button></div>
+      <button id="spider" aria-pressed="false">Mode Spider-Man</button>
       <p id="mtxt"></p>
     </div>
     <div class="opts">
@@ -184,7 +187,8 @@ var BT=new Uint8Array([0,0,0, 0,2,1, 2,2,2, 3,3,3, 4,4,4, 5,5,5, 7,7,6, 8,8,8, 9
 var OPQ=new Uint8Array(256),SOLID=new Uint8Array(256),AOB=new Uint8Array(256),LEAFY=new Uint8Array(256);
 (function(){for(var i=1;i<NB;i++){SOLID[i]=1;OPQ[i]=1;}OPQ[LEAVES]=OPQ[GLASS]=OPQ[WATER]=OPQ[SPRUCE_LEAVES]=0;SOLID[WATER]=0;for(i=1;i<NB;i++)AOB[i]=OPQ[i];AOB[LEAVES]=AOB[SPRUCE_LEAVES]=1;LEAFY[LEAVES]=LEAFY[SPRUCE_LEAVES]=1;})();
 
-var PERM=new Uint8Array(512),PM12=new Uint8Array(512),SEED=0,TB=0,TW=0;
+var PERM=new Uint8Array(512),PM12=new Uint8Array(512),SEED=0,TB=0,TW=0,TP=0,TALL=0;
+function setStyle(t){TALL=t?1:0;}
 var G3=[1,1,0,-1,1,0,1,-1,0,-1,-1,0,1,0,1,-1,0,1,1,0,-1,-1,0,-1,0,1,1,0,-1,1,0,1,-1,0,-1,-1];
 function initSeed(seed){SEED=seed|0;var p=new Uint8Array(256),i,s=(seed>>>0)||1;for(i=0;i<256;i++)p[i]=i;for(i=255;i>0;i--){s^=s<<13;s^=s>>>17;s^=s<<5;s>>>=0;var j=s%(i+1),t=p[i];p[i]=p[j];p[j]=t;}for(i=0;i<512;i++){PERM[i]=p[i&255];PM12[i]=PERM[i]%12;}}
 var F2=0.5*(Math.sqrt(3)-1),G2=(3-Math.sqrt(3))/6;
@@ -211,10 +215,20 @@ function terrainH(x,z){
   var hl=fbm(x*0.009+31.7,z*0.009-12.3,4);
   var m=fbm(x*0.0035-91.1,z*0.0035+44.4,3);
   var r=1-Math.abs(n2(x*0.006+7.7,z*0.006+3.3));r*=r;
-  var ms=smooth((m-0.04)/0.42);
-  var h=SEA+3+c*22+hl*(5+ms*7)+ms*(r*46+6);
+  var ms=TALL?smooth((m+0.12)/0.4):smooth((m-0.04)/0.42);
+  var h=TALL?SEA+4+c*20+hl*(7+ms*10)+ms*(r*64+10):SEA+3+c*22+hl*(5+ms*7)+ms*(r*46+6);
   var t=fbm(x*0.0011+500,z*0.0011-300,3),w=fbm(x*0.006-200,z*0.006+800,2);
-  TB=t>0.27?2:(t<-0.27?3:(w>0.1?1:0));TW=w;
+  TB=t>0.27?2:(t<-0.27?3:(w>0.1?1:0));TW=w;TP=0;
+  if(TALL){
+    // Monde Spider-Man : forêt de pitons rocheux (façon Zhangjiajie), 20 à 65 blocs de haut,
+    // assez serrés pour enchaîner les toiles de l'un à l'autre, avec un sommet herbeux
+    var PC=17,gx=Math.floor(x/PC),gz=Math.floor(z/PC),ddx,ddz;
+    for(ddz=-1;ddz<=1;ddz++)for(ddx=-1;ddx<=1;ddx++){var qx=gx+ddx,qz=gz+ddz;if(hash3(qx,777,qz)>0.72)continue;
+      var px=qx*PC+3+hash3(qx,778,qz)*(PC-6),pz=qz*PC+3+hash3(qx,779,qz)*(PC-6),rad=2.6+hash3(qx,780,qz)*4.2;
+      var dd=Math.hypot(x+0.5-px,z+0.5-pz)+n2(x*0.31+qx,z*0.31-qz)*0.9;if(dd>=rad)continue;
+      var top=SEA+20+hash3(qx,781,qz)*48;if(dd>rad-1.3)top-=1+hash3(x,782,z)*4;
+      if(top>h){h=top;TP=1;}}
+  }
   if(h<4)h=4;if(h>H-14)h=H-14;
   return h|0;
 }
@@ -230,6 +244,7 @@ function genChunk(cx,cz){
   for(z=0;z<16;z++)for(x=0;x<16;x++){
     var wx=x0+x,wz=z0+z,h=terrainH(wx,wz),b=TB,top,fill,fd=3,base=x|(z<<4);
     if(h<=SEA+1){if(h>=SEA-2){top=fill=SAND;}else{var rr=hash3(wx>>2,7,wz>>2);top=fill=rr<0.35?GRAVEL:((rr<0.7||b===2)?SAND:DIRT);}}
+    else if(TP){top=GRASS;fill=DIRT;fd=2;}
     else if(h>SEA+42||(b===3&&h>SEA+3)){top=SNOW;fill=h>SEA+30?STONE:DIRT;}
     else if(h>SEA+26){top=hash3(wx,1,wz)<0.15?GRAVEL:STONE;fill=STONE;}
     else if(b===2){top=fill=SAND;}
@@ -251,9 +266,9 @@ function genChunk(cx,cz){
   for(var tz=-3;tz<19;tz++)for(var tx=-3;tx<19;tx++){
     var wx2=x0+tx,wz2=z0+tz,r=hash3(wx2,9991,wz2);
     if(r>=0.04)continue;
-    var th0=terrainH(wx2,wz2),bb=TB;
+    var th0=terrainH(wx2,wz2),bb=TB,onP=TP;
     var dens=bb===1?0.04:bb===0?0.005:bb===3?0.014:0.006;
-    if(r>=dens||th0<=SEA+1||th0>SEA+24)continue;
+    if(r>=dens||th0<=SEA+1||(th0>SEA+24&&!onP)||th0>H-12)continue;
     if(cave(wx2,th0,wz2))continue;
     var r2=hash3(wx2,77,wz2),hh=th0,ly,dx,dz,rad;
     if(bb===2){
@@ -287,7 +302,7 @@ function genChunk(cx,cz){
     var gwx=gxc*GC+2+((hash3(gxc,11,gzc)*(GC-6))|0),gwz=gzc*GC+2+((hash3(gxc,13,gzc)*(GC-6))|0);
     var glx=gwx-x0,glz=gwz-z0;if(glx<-12||glx>27||glz<-12||glz>27)continue;
     var gh=terrainH(gwx,gwz);if(gh<=SEA+1||gh>SEA+24)continue;
-    var gp=TB===1?(TW>0.16?1:0.3):(TB===0?0.17:0);if(hash3(gxc,4243,gzc)>=gp)continue;
+    var gp=TB===1?(TW>0.16?1:0.3):(TB===0?0.17:0);if(TALL)gp=TB===2?0.1:Math.min(1,gp*2+0.25);if(TP)continue;if(hash3(gxc,4243,gzc)>=gp)continue;
     var tall=28+((hash3(gxc,17,gzc)*18)|0);if(gh+tall+6>=H)tall=H-8-gh;
     var gy,gdx,gdz;
     for(gy=-1;gy<=tall;gy++)for(gdz=0;gdz<2;gdz++)for(gdx=0;gdx<2;gdx++)put(glx+gdx,gh+gy,glz+gdz,LOG,false);
@@ -358,7 +373,7 @@ function mesh(P,maxY,fancy){
 </script>
 <script id="wtail" type="text/plain">
 onmessage=function(e){var m=e.data;
-  if(m.t==='init'){initSeed(m.seed);return;}
+  if(m.t==='init'){initSeed(m.seed);setStyle(m.tall);return;}
   if(m.t==='gen'){var r=genChunk(m.cx,m.cz);postMessage({t:'gen',ep:m.ep,k:m.k,gid:m.gid,data:r.d,maxY:r.maxY},[r.d.buffer]);}
   else if(m.t==='mesh'){var q=mesh(m.P,m.maxY,m.fancy);postMessage({t:'mesh',ep:m.ep,k:m.k,gid:m.gid,ver:m.ver,o:q.o,w:q.w},[q.o.buffer,q.w.buffer]);}
 };
@@ -369,7 +384,7 @@ onmessage=function(e){var m=e.data;
 'use strict';
 const $=id=>document.getElementById(id);
 const SRC=$('wsrc').textContent,TAIL=$('wtail').textContent;
-const SH=new Function(SRC+'\nreturn {initSeed:initSeed,genChunk:genChunk,mesh:mesh,terrainH:terrainH,biome:function(){return [TB,TW]},H:H,SEA:SEA,SOLID:SOLID,NAMES:NAMES,BT:BT,WATER:WATER,BEDROCK:BEDROCK};')();
+const SH=new Function(SRC+'\nreturn {setStyle:setStyle,initSeed:initSeed,genChunk:genChunk,mesh:mesh,terrainH:terrainH,biome:function(){return [TB,TW]},H:H,SEA:SEA,SOLID:SOLID,NAMES:NAMES,BT:BT,WATER:WATER,BEDROCK:BEDROCK};')();
 const {H,SEA,SOLID,NAMES,BT,WATER,BEDROCK}=SH;
 const MOB=matchMedia('(pointer:coarse)').matches;
 const cv=$('c');
@@ -380,15 +395,20 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const PRE={max:{rd:MOB?3:4,res:MOB?35:45,fancy:false,aa:false,clouds:false,dyn:true},perf:{rd:MOB?4:6,res:MOB?60:75,fancy:false,aa:false,clouds:true,dyn:true},bal:{rd:MOB?6:10,res:MOB?80:100,fancy:true,aa:true,clouds:true,dyn:false},ultra:{rd:MOB?9:16,res:100,fancy:true,aa:true,clouds:true,dyn:false}};
 const CFG=Object.assign({preset:'bal',fov:72,sens:1,cycle:true},PRE.bal,store.get('voxelia-cfg')||{});
 let dyn=1,refInt=1/30,dtHist=[],lowT=0,highT=0,cpuMs=0;
-let save=store.get('voxelia-world');
-if(!save||typeof save.seed!=='number'||typeof save.edits!=='object')save={seed:(Math.random()*2147483647)|0,edits:{}};
-// mode de jeu, inventaire de survie et santé (anciens mondes : créatif, comme avant)
-if(save.mode!=='s'&&save.mode!=='c')save.mode=save.p?'c':'s';
-if(!Array.isArray(save.hotC)||save.hotC.length!==9)save.hotC=Array.isArray(save.hot)&&save.hot.length===9?save.hot:[1,2,3,4,8,6,9,13,5];
-if(!Array.isArray(save.hotS)||save.hotS.length!==9)save.hotS=[0,0,0,0,0,0,0,0,0];
-if(!save.inv||typeof save.inv!=='object')save.inv={};
-if(typeof save.hp!=='number'||save.hp<=0)save.hp=20;
-delete save.hot;
+// Deux mondes séparés : le monde normal et le monde Spider-Man (relief vertical, pitons rocheux)
+if(typeof CFG.spider!=='boolean')CFG.spider=false;
+const WKEY=()=>CFG.spider?'voxelia-world-spider':'voxelia-world';
+function loadSave(){let s=store.get(WKEY());
+  if(!s||typeof s.seed!=='number'||typeof s.edits!=='object')s={seed:(Math.random()*2147483647)|0,edits:{}};
+  // mode de jeu, inventaire de survie et santé (anciens mondes : créatif, comme avant)
+  if(s.mode!=='s'&&s.mode!=='c')s.mode=s.p?'c':'s';
+  if(!Array.isArray(s.hotC)||s.hotC.length!==9)s.hotC=Array.isArray(s.hot)&&s.hot.length===9?s.hot:[1,2,3,4,8,6,9,13,5];
+  if(!Array.isArray(s.hotS)||s.hotS.length!==9)s.hotS=[0,0,0,0,0,0,0,0,0];
+  if(!s.inv||typeof s.inv!=='object')s.inv={};
+  if(typeof s.hp!=='number'||s.hp<=0)s.hp=20;
+  delete s.hot;return s;}
+let save=loadSave();
+SH.setStyle(CFG.spider);
 SH.initSeed(save.seed);
 
 // ---------- Textures procédurales (pixel art 16×16) ----------
@@ -586,7 +606,7 @@ function onGen(c,data,maxY){c.data=data;c.maxY=maxY;c.gen=false;applyEdits(c);}
 let workers=[];
 try{const url=URL.createObjectURL(new Blob([SRC+'\n'+TAIL],{type:'text/javascript'}));
   const nw=Math.max(1,Math.min(6,(navigator.hardwareConcurrency||4)-1));
-  for(let i=0;i<nw;i++){const w=new Worker(url);w.busy=0;w.onmessage=onW;w.onerror=()=>{w.dead=true};w.postMessage({t:'init',seed:save.seed});workers.push(w);}
+  for(let i=0;i<nw;i++){const w=new Worker(url);w.busy=0;w.onmessage=onW;w.onerror=()=>{w.dead=true};w.postMessage({t:'init',seed:save.seed,tall:CFG.spider?1:0});workers.push(w);}
 }catch(e){workers=[];}
 function onW(e){const m=e.data,w=e.target;w.busy--;if(m.ep!==EPOCH)return;const c=chunks.get(m.k);if(!c||c.gid!==m.gid)return;
   if(m.t==='gen')onGen(c,m.data,m.maxY);else uploads.push([c,m.o,m.w,m.ver]);}
@@ -615,7 +635,7 @@ function processUploads(){const t0=performance.now();while(uploads.length&&perfo
 
 // Éditions sauvegardées
 let saveT=0;
-function persist(){save.p=[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3),+P.pitch.toFixed(3)];store.set('voxelia-world',save);}
+function persist(){save.p=[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3),+P.pitch.toFixed(3)];store.set(WKEY(),save);}
 function setBlock(x,y,z,id){if(y<0||y>=H)return;const cx=x>>4,cz=z>>4,c=chunks.get(K(cx,cz));if(!c||!c.data)return;
   const lx=x&15,lz=z&15,i=lx|(lz<<4)|(y<<8);c.data[i]=id;if(id&&y>c.maxY)c.maxY=y;
   const ck=cx+','+cz;(save.edits[ck]||(save.edits[ck]={}))[i]=id;saveT=1.5;
@@ -760,7 +780,7 @@ function physics(dt){
   const surv=save.mode==='s';if(surv)P.fly=false;
   let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jy-gy,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx+gx;
   const jump=keys.Space||tJump||padJump,down=keys.ShiftLeft||keys.ShiftRight||tDown||padDown,sprint=keys.ControlLeft||keys.ControlRight||padSprint||(MOB&&Math.hypot(jx,jy)>0.95);
-  const web=!!(keys.KeyR||tWeb||padWeb),jumpP=jump&&!W.pj,webP=web&&!W.pw;W.pj=jump;W.pw=web;
+  const spider=CFG.spider,web=spider&&!!(keys.KeyR||tWeb||padWeb),jumpP=jump&&!W.pj,webP=web&&!W.pw;W.pj=jump;W.pw=web;
   W.cd=Math.max(0,W.cd-dt);W.zipCD=Math.max(0,W.zipCD-dt);W.scanT-=dt;
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   let wx=-sy*f+cy*s,wz=-cy*f-sy*s;const l=Math.hypot(wx,wz);if(l>1){wx/=l;wz/=l;}
@@ -802,10 +822,10 @@ function physics(dt){
     if(moveAxis(2,P.vz*h)){P.vz=0;bump=true;}}
   if(P.ground){if(W.st)endSwing(false);W.air=false;W.chain=0;W.chainSw=false;W.airT=0;}
   // en l'air contre un mur en avançant : on grimpe comme une araignée
-  if(bump&&!P.ground&&!P.fly&&!P.water&&!W.st&&f>0.3&&!solidAt(Math.floor(P.x),Math.floor(P.y+PH+0.2),Math.floor(P.z))){P.vy=Math.max(P.vy,web?9:5);W.air=false;}
+  if(spider&&bump&&!P.ground&&!P.fly&&!P.water&&!W.st&&f>0.3&&!solidAt(Math.floor(P.x),Math.floor(P.y+PH+0.2),Math.floor(P.z))){P.vy=Math.max(P.vy,web?9:5);W.air=false;}
   if(bump&&!P.fly&&(f||s)){if(P.water)P.vy=6.5;else if(MOB&&P.ground)P.vy=8.4;}
   // dégâts de chute (survie) : l'araignée encaisse plus qu'un humain
-  if(surv&&P.ground&&!wasGround&&!P.water&&vImp<-21)hurt(Math.ceil((-vImp-21)/2));
+  {const T=spider?21:14;if(surv&&P.ground&&!wasGround&&!P.water&&vImp<-T)hurt(Math.ceil((-vImp-T)/2));}
   if(P.ground&&P.fly&&down)P.fly=false;
   if(P.y<-40){if(surv)hurt(99);else{save.p=null;spawn();}}
 }
@@ -901,16 +921,25 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&
 function setMode(m){save.mode=m;hot=m==='s'?save.hotS:save.hotC;if(m==='s')P.fly=false;W.st=0;W.air=false;syncMode();drawBar();persist();}
 function syncMode(){const sv=save.mode==='s';for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===save.mode);
   $('mtxt').textContent=sv?'Survie : casse les blocs pour les récolter, fabrique dans l’inventaire, et gare aux chutes et à la noyade (10 cœurs). Pas de vol.':'Créatif : tous les blocs à volonté, casse instantanée et vol libre.';
+  if(CFG.spider)$('mtxt').textContent+=' Mode Spider-Man activé : toile, escalade et skin araignée, dans un monde à part plein de pitons rocheux, de falaises et d’arbres géants (ton monde normal t’attend si tu le désactives).';
+  $('spider').setAttribute('aria-pressed',CFG.spider);$('bHook').hidden=!CFG.spider;$('help').innerHTML=helpHTML();
   $('sv').hidden=!sv;$('bFly').hidden=sv;$('bInv').textContent=sv?'Sac':'Blocs';SV.hp=-1;SV.ai=-1;if(sv)drawSV();}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 syncMode();
 $('respawn').onclick=respawn;
+function setSpider(on){if(on===CFG.spider)return;if(started)persist();CFG.spider=on;store.set('voxelia-cfg',CFG);
+  EPOCH++;for(const c of chunks.values())dispose(c);chunks.clear();uploads.length=0;
+  save=loadSave();SH.setStyle(on);SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed,tall:on?1:0});}
+  hot=save.mode==='s'?save.hotS:save.hotC;sel=0;W.st=0;W.air=false;P.fly=false;spawn();started=false;$('play').textContent='Chargement…';syncMode();drawBar();}
+$('spider').onclick=()=>setSpider(!CFG.spider);
 $('invClose').onclick=closeInv;
 
-const PADHELP='<br><br><b>Manette</b> : stick gauche se déplacer · stick droit regarder · <kbd>A</kbd>/<kbd>✕</kbd> sauter (lâcher la toile) · <kbd>X</kbd>/<kbd>▢</kbd> toile (maintenir) · <kbd>B</kbd>/<kbd>◯</kbd> descendre / plonger · <kbd>RT</kbd>/<kbd>R2</kbd> casser · <kbd>LT</kbd>/<kbd>L2</kbd> poser · <kbd>LB</kbd> <kbd>RB</kbd> ou croix ◀ ▶ choisir · <kbd>Y</kbd>/<kbd>△</kbd> inventaire · <kbd>R3</kbd> changer de vue · croix ▲ voler (créatif) · <kbd>L3</kbd> courir · <kbd>Start</kbd> jouer / pause';
-const WEBHELP='<br><br><b>Toile</b> (comme dans Tisseur) : maintiens la toile, les toiles s\'enchaînent seules vers les arbres, falaises et constructions devant toi (au sol : petit bond puis toile). La direction oriente le balancement. Saut pendant le balancement = lâcher : en fin d\'arc, quand tu remontes, c\'est le lâcher parfait qui fait monter haut. Saut en l\'air après une toile = tire-toile vers l\'avant. Regarder vers le haut = toiles plus hautes. Descendre en l\'air = plongeon. Avancer contre un mur en l\'air = grimper. Les forêts d\'arbres géants sont faites pour ça.';
-$('help').innerHTML=(MOB?'Glisse à gauche pour te déplacer, à droite pour regarder. Maintiens « Casser » sur un bloc pour le récolter en survie. « Vue » change de caméra, « Vol » active le vol libre en créatif, « Sac » ouvre l\'inventaire.':
- '<kbd>ZQSD</kbd>/<kbd>WASD</kbd> se déplacer · <kbd>Espace</kbd> sauter · <kbd>Ctrl</kbd> courir · <kbd>Maj</kbd> descendre · clic gauche casser (maintenir en survie) · clic droit poser · <kbd>1-9</kbd>/molette choisir · clic molette copier · <kbd>E</kbd> inventaire · <kbd>R</kbd> toile (maintenir) · <kbd>V</kbd> ou <kbd>F5</kbd> changer de vue · double <kbd>Espace</kbd> ou <kbd>F</kbd> voler (créatif) · <kbd>Échap</kbd> pause')+WEBHELP+PADHELP;
+function helpHTML(){const sp=CFG.spider;
+  const pad=sp?'<br><br><b>Manette (mode Spider-Man)</b> : stick gauche se déplacer · stick droit regarder · <kbd>R2</kbd>/<kbd>RT</kbd> toile (maintenir, comme dans Tisseur) · <kbd>✕</kbd>/<kbd>A</kbd> sauter, lâcher la toile, tire-toile · <kbd>◯</kbd>/<kbd>B</kbd> descendre / plonger · <kbd>R1</kbd>/<kbd>RB</kbd> casser · <kbd>L2</kbd>/<kbd>LT</kbd> poser · <kbd>L1</kbd>/<kbd>LB</kbd> ou croix ◀ ▶ choisir · <kbd>△</kbd>/<kbd>Y</kbd> inventaire · <kbd>R3</kbd> vue · <kbd>L3</kbd> courir · <kbd>Start</kbd> pause'
+   :'<br><br><b>Manette</b> : stick gauche se déplacer · stick droit regarder · <kbd>A</kbd>/<kbd>✕</kbd> sauter · <kbd>B</kbd>/<kbd>◯</kbd> descendre · <kbd>RT</kbd>/<kbd>R2</kbd> casser · <kbd>LT</kbd>/<kbd>L2</kbd> poser · <kbd>LB</kbd> <kbd>RB</kbd> ou croix ◀ ▶ choisir · <kbd>Y</kbd>/<kbd>△</kbd> inventaire · <kbd>R3</kbd> changer de vue · croix ▲ voler (créatif) · <kbd>L3</kbd> courir · <kbd>Start</kbd> jouer / pause';
+  const web=sp?'<br><br><b>Toile</b> (comme dans Tisseur) : maintiens <kbd>R</kbd> (ou TOILE), les toiles s\'enchaînent seules vers les pitons, arbres et falaises devant toi (au sol : petit bond puis toile). La direction oriente le balancement. Saut pendant le balancement = lâcher : en fin d\'arc, quand tu remontes, lâcher parfait qui fait monter haut. Saut en l\'air après une toile = tire-toile. Regarder vers le haut = toiles plus hautes. Descendre en l\'air = plongeon. Avancer contre un mur en l\'air = grimper.':'';
+  return (MOB?'Glisse à gauche pour te déplacer, à droite pour regarder. Maintiens « Casser » sur un bloc pour le récolter en survie. « Vue » change de caméra, « Vol » active le vol libre en créatif, « Sac » ouvre l\'inventaire.':
+ '<kbd>ZQSD</kbd>/<kbd>WASD</kbd> se déplacer · <kbd>Espace</kbd> sauter · <kbd>Ctrl</kbd> courir · <kbd>Maj</kbd> descendre · clic gauche casser (maintenir en survie) · clic droit poser · <kbd>1-9</kbd>/molette choisir · clic molette copier · <kbd>E</kbd> inventaire'+(sp?' · <kbd>R</kbd> toile (maintenir)':'')+' · <kbd>V</kbd> ou <kbd>F5</kbd> changer de vue · double <kbd>Espace</kbd> ou <kbd>F</kbd> voler (créatif) · <kbd>Échap</kbd> pause')+web+pad;}
 
 function syncUI(){$('sRd').max=MOB?14:24;$('sRd').value=CFG.rd;$('vRd').textContent=CFG.rd+' chunks';$('sRes').value=CFG.res;$('vRes').textContent=CFG.res+' %';
   $('sFov').value=CFG.fov;$('vFov').textContent=CFG.fov+'°';$('sSens').value=CFG.sens;$('vSens').textContent=(+CFG.sens).toFixed(1);
@@ -931,7 +960,7 @@ let nwT=0;
 $('newWorld').onclick=()=>{const b=$('newWorld');if(!nwT){b.textContent='Confirmer : effacer ce monde ?';nwT=setTimeout(()=>{b.textContent='Nouveau monde';nwT=0},3500);return;}
   clearTimeout(nwT);nwT=0;b.textContent='Nouveau monde';
   EPOCH++;for(const c of chunks.values())dispose(c);chunks.clear();uploads.length=0;
-  save={seed:(Math.random()*2147483647)|0,edits:{},mode:save.mode,hotC:save.hotC,hotS:[0,0,0,0,0,0,0,0,0],inv:{},hp:20};hot=save.mode==='s'?save.hotS:save.hotC;drawBar();W.st=0;W.air=false;SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed});}
+  save={seed:(Math.random()*2147483647)|0,edits:{},mode:save.mode,hotC:save.hotC,hotS:[0,0,0,0,0,0,0,0,0],inv:{},hp:20};hot=save.mode==='s'?save.hotS:save.hotC;drawBar();W.st=0;W.air=false;SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed,tall:CFG.spider?1:0});}
   spawn();started=false;$('play').textContent='Chargement…';persist();};
 
 // ---------- Entrées ----------
@@ -1016,9 +1045,10 @@ function pollPad(dt){
   if(state==='dead'){if(pr(0)||pr(9))respawn();return;}
   if(state!=='play'){if((pr(9)||pr(0))&&!$('play').disabled)play(true);return;}
   gx=ax;gy=ay;look(rx*Math.abs(rx)*2.8*dt,ry*Math.abs(ry)*2.2*dt);
-  padJump=B(0);padDown=B(1);padSprint=B(10);padBreak=B(7);padPlace=B(6);padWeb=B(2);
-  if(pr(7)&&save.mode==='c'){act('break');rep=0.3;rumble();}if(pr(6)){act('place');rep=0.3;}
-  if(pr(4)||pr(14))selectSlot(sel-1);if(pr(5)||pr(15))selectSlot(sel+1);
+  const spd=CFG.spider,bB=spd?5:7;   // mode Spider-Man : R2 = toile (comme Tisseur), R1 = casser
+  padJump=B(0);padDown=B(1);padSprint=B(10);padBreak=B(bB);padPlace=B(6);padWeb=spd&&(B(7)||B(2));
+  if(pr(bB)&&save.mode==='c'){act('break');rep=0.3;rumble();}if(pr(6)){act('place');rep=0.3;}
+  if(pr(4)||pr(14))selectSlot(sel-1);if((!spd&&pr(5))||pr(15))selectSlot(sel+1);
   if((pr(12)||pr(8))&&save.mode==='c'){P.fly=!P.fly;P.vy=0;}if(pr(13))pick();if(pr(11))cycleView();
   if(pr(3)){openInv();invMark();}if(pr(9))pause();
   function rumble(){try{g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:45,strongMagnitude:0.25,weakMagnitude:0.4});}catch(e){}}
@@ -1039,6 +1069,7 @@ function resize(){resPct=Math.max(20,Math.round(CFG.res*(CFG.dyn?dyn:1)));const 
   const px=resPct<65;if(px!==pix){pix=px;cv.style.imageRendering=px?'pixelated':'auto';}}
 // Personnage (vue à la 3e personne)
 const PM=new Float32Array(16),BM=new Float32Array(16),anim={ph:0};
+const STV={shirt:[0.0,0.64,0.66],pants:[0.24,0.22,0.58],shoe:[0.32,0.32,0.35],skin:[0.80,0.59,0.46],hair:[0.27,0.17,0.10],eye:[0.30,0.24,0.62],white:[0.97,0.97,1.0],mouth:[0.42,0.26,0.18]};
 const COL={red:[0.80,0.09,0.11],red2:[0.62,0.06,0.08],blue:[0.11,0.21,0.66],dark:[0.05,0.05,0.07],white:[0.97,0.97,1.0],web:[0.93,0.94,0.96]};
 function part(px,py,pz,rx,ox,oy,oz,sx,sy,sz,c){PM.set(BM);mT(PM,px,py,pz);if(rx)mRX(PM,rx);mT(PM,ox,oy,oz);mS(PM,sx,sy,sz);gl.uniformMatrix4fv(BX.u.uM,false,PM);gl.uniform3fv(BX.u.uCol,c);gl.drawArrays(gl.TRIANGLES,0,36);}
 function seg(a,b,th,c,ex,ey,ez){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz);if(L<1e-3)return;const nx=dx/L,ny=dy/L,nz=dz/L;
@@ -1063,24 +1094,36 @@ function drawActors(ex,ey,ez,light,fog,fr,dt){
     if(W.st===1){const dxa=W.ax-P.x,dza=W.az-P.z,hd=Math.hypot(dxa,dza);aR=Math.PI/2+Math.atan2(W.ay-(P.y+ly),hd);aL=0.4;lL=0.85;lR=0.25;lean=-0.18;}
     else if(W.zf>0)aR=Math.PI/2;
     mI(BM);mT(BM,P.x-ex,P.y-ey-(sneak?0.12:0),P.z-ez);mRY(BM,P.yaw);
+    if(!CFG.spider){
+      // joueur classique façon Minecraft : t-shirt cyan, pantalon bleu, cheveux bruns
+      for(const [sx,a] of [[-0.125,lL],[0.125,lR]]){part(sx,0.75,0,a,0,-0.3,0,0.25,0.6,0.25,STV.pants);part(sx,0.75,0,a,0,-0.67,0,0.255,0.15,0.255,STV.shoe);}
+      part(0,0.75,0,lean,0,0.375,0,0.5,0.75,0.25,STV.shirt);
+      for(const [sx,a] of [[-0.375,aL],[0.375,aR]]){part(sx,ly,lz,a,0,-0.12,0,0.25,0.25,0.25,STV.shirt);part(sx,ly,lz,a,0,-0.43,0,0.245,0.38,0.245,STV.skin);}
+      const hp=P.pitch*0.8;
+      part(0,hy,hz,hp,0,0.25,0,0.5,0.5,0.5,STV.skin);
+      part(0,hy,hz,hp,0,0.44,0,0.51,0.13,0.51,STV.hair);part(0,hy,hz,hp,0,0.3,0.06,0.51,0.38,0.39,STV.hair);
+      for(const sx of [-0.12,0.12]){part(0,hy,hz,hp,sx*1.35,0.26,-0.252,0.07,0.065,0.01,STV.white);part(0,hy,hz,hp,sx*0.8,0.26,-0.253,0.065,0.065,0.01,STV.eye);}
+      part(0,hy,hz,hp,0,0.13,-0.252,0.19,0.06,0.01,STV.mouth);
+    }else{
     // jambes : haut bleu, bas rouge (bottes), comme le costume
-    for(const [sx,a] of [[-0.125,lL],[0.125,lR]]){part(sx,0.75,0,a,0,-0.2,0,0.25,0.36,0.25,COL.blue);part(sx,0.75,0,a,0,-0.56,0,0.25,0.38,0.25,COL.red);
-      part(sx,0.75,0,a,0,-0.62,-0.128,0.18,0.02,0.01,COL.dark);}
-    // torse rouge, flancs bleus, araignée noire sur la poitrine, ceinture
-    part(0,0.75,0,lean,0,0.375,0,0.5,0.75,0.25,COL.red);
-    part(0,0.75,0,lean,-0.2,0.3,0,0.105,0.6,0.255,COL.blue);part(0,0.75,0,lean,0.2,0.3,0,0.105,0.6,0.255,COL.blue);
-    part(0,0.75,0,lean,0,0.04,0,0.505,0.07,0.255,COL.red2);
-    part(0,0.75,0,lean,0,0.52,-0.128,0.07,0.16,0.01,COL.dark);
-    part(0,0.75,0,lean,0,0.56,-0.128,0.24,0.025,0.01,COL.dark);part(0,0.75,0,lean,0,0.48,-0.128,0.22,0.025,0.01,COL.dark);
-    // bras : rouges avec la bande bleue du costume, gants rouges
-    for(const [sx,a] of [[-0.375,aL],[0.375,aR]]){part(sx,ly,lz,a,0,-0.3,0,0.25,0.6,0.25,COL.red);part(sx,ly,lz,a,sx<0?-0.07:0.07,-0.25,0,0.11,0.42,0.255,COL.blue);part(sx,ly,lz,a,0,-0.66,0,0.25,0.13,0.25,COL.red2);}
-    // tête cubique rouge, grands yeux blancs cerclés de noir, lignes de toile
-    const hp=P.pitch*0.8;
-    part(0,hy,hz,hp,0,0.25,0,0.5,0.5,0.5,COL.red);
-    for(const sx of [-0.11,0.11]){part(0,hy,hz,hp,sx,0.29,-0.252,0.17,0.12,0.01,COL.dark);part(0,hy,hz,hp,sx*1.04,0.29,-0.259,0.12,0.075,0.01,COL.white);}
-    part(0,hy,hz,hp,0,0.25,-0.251,0.018,0.5,0.008,COL.red2);part(0,hy,hz,hp,0,0.13,-0.251,0.5,0.018,0.008,COL.red2);
-    part(0,hy,hz,hp,0,0.4,-0.251,0.5,0.018,0.008,COL.red2);part(0,hy,hz,hp,0,0.5,0,0.018,0.006,0.5,COL.red2);
+      for(const [sx,a] of [[-0.125,lL],[0.125,lR]]){part(sx,0.75,0,a,0,-0.2,0,0.25,0.36,0.25,COL.blue);part(sx,0.75,0,a,0,-0.56,0,0.25,0.38,0.25,COL.red);
+        part(sx,0.75,0,a,0,-0.62,-0.128,0.18,0.02,0.01,COL.dark);}
+      // torse rouge, flancs bleus, araignée noire sur la poitrine, ceinture
+      part(0,0.75,0,lean,0,0.375,0,0.5,0.75,0.25,COL.red);
+      part(0,0.75,0,lean,-0.2,0.3,0,0.105,0.6,0.255,COL.blue);part(0,0.75,0,lean,0.2,0.3,0,0.105,0.6,0.255,COL.blue);
+      part(0,0.75,0,lean,0,0.04,0,0.505,0.07,0.255,COL.red2);
+      part(0,0.75,0,lean,0,0.52,-0.128,0.07,0.16,0.01,COL.dark);
+      part(0,0.75,0,lean,0,0.56,-0.128,0.24,0.025,0.01,COL.dark);part(0,0.75,0,lean,0,0.48,-0.128,0.22,0.025,0.01,COL.dark);
+      // bras : rouges avec la bande bleue du costume, gants rouges
+      for(const [sx,a] of [[-0.375,aL],[0.375,aR]]){part(sx,ly,lz,a,0,-0.3,0,0.25,0.6,0.25,COL.red);part(sx,ly,lz,a,sx<0?-0.07:0.07,-0.25,0,0.11,0.42,0.255,COL.blue);part(sx,ly,lz,a,0,-0.66,0,0.25,0.13,0.25,COL.red2);}
+      // tête cubique rouge, grands yeux blancs cerclés de noir, lignes de toile
+      const hp=P.pitch*0.8;
+      part(0,hy,hz,hp,0,0.25,0,0.5,0.5,0.5,COL.red);
+      for(const sx of [-0.11,0.11]){part(0,hy,hz,hp,sx,0.29,-0.252,0.17,0.12,0.01,COL.dark);part(0,hy,hz,hp,sx*1.04,0.29,-0.259,0.12,0.075,0.01,COL.white);}
+      part(0,hy,hz,hp,0,0.25,-0.251,0.018,0.5,0.008,COL.red2);part(0,hy,hz,hp,0,0.13,-0.251,0.5,0.018,0.008,COL.red2);
+      part(0,hy,hz,hp,0,0.4,-0.251,0.5,0.018,0.008,COL.red2);part(0,hy,hz,hp,0,0.5,0,0.018,0.006,0.5,COL.red2);
   }
+    }
   const h=handPos();
   if(W.st===1){const dx=W.ax-h[0],dy=W.ay-h[1],dz=W.az-h[2],L=Math.hypot(dx,dy,dz)||1,k=Math.min(1,W.fl/L),e=[h[0]+dx*k,h[1]+dy*k,h[2]+dz*k];
     seg(h,e,VIEW?0.04:0.025,COL.web,ex,ey,ez);
