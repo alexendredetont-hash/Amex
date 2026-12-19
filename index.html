@@ -50,6 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #spd{font:700 24px/1 Silkscreen,monospace;color:#fff;text-shadow:0 2px 0 #000;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px}
 #spd small{font-size:12px;opacity:.8}
 @media (max-width:700px){#map{width:128px;height:128px}}
+#ptgt{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
 #webhint{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font:600 13px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .3s}
 #dead{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgba(90,0,0,.55);text-align:center;padding:20px}
 #dead h2{font:700 clamp(32px,8vw,54px)/1.1 Silkscreen,monospace;margin:0 0 10px;color:#fff;text-shadow:0 4px 0 #3a0000}
@@ -62,6 +63,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <div id="cross"></div>
   <div id="mine" hidden></div>
   <div id="webhint"></div>
+  <div id="ptgt" hidden></div>
   <div id="sv" hidden><div id="hearts"></div><div id="airb" hidden></div></div>
   <div id="stats"></div>
   <div id="tr"><canvas id="map" width="180" height="180" hidden></canvas><div id="spd" hidden></div></div>
@@ -81,6 +83,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #bBreak{width:64px;height:64px;right:64px;bottom:182px}
 #bDown{width:56px;height:56px;right:4px;bottom:192px}
 #bHook{width:72px;height:72px;right:146px;bottom:178px;border-color:#ff6b6b}
+#bWing{width:58px;height:58px;right:14px;bottom:272px}
+#bPoint{width:58px;height:58px;right:150px;bottom:262px}
 #ttop{position:absolute;right:10px;top:8px;display:flex;gap:6px}
 #ttop button{min-height:40px;padding:0 12px;background:rgba(0,0,0,.4);font-size:13px}
 #ttop button.on{background:var(--acc);color:#0f1d0a;border-color:transparent}
@@ -92,6 +96,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <button class="tb" id="bJump" aria-label="Sauter"><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>Saut</span></button>
   <button class="tb" id="bDown" aria-label="Descendre" hidden><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg>Bas</span></button>
   <button class="tb" id="bHook" aria-label="Toile"><span><svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/><path d="M12 7l3.5 1.5L17 12l-1.5 3.5L12 17l-3.5-1.5L7 12l1.5-3.5z"/></svg>Toile</span></button>
+  <button class="tb" id="bWing" aria-label="Ailes" hidden><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 6 2 16l5-1 5 3 5-3 5 1z"/></svg>Ailes</span></button>
+  <button class="tb" id="bPoint" aria-label="Lance-pierre" hidden><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 3v7a6 6 0 0 0 12 0V3M12 16v6"/></svg>Lancer</span></button>
   <div id="ttop"><button id="bView">Vue</button><button id="bFly">Vol</button><button id="bInv">Blocs</button><button id="bPause">Pause</button></div>
 </div>
 
@@ -1021,133 +1027,372 @@ function moveAxis(ax,d){if(!d)return false;
   for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(solidAt(x,y,z)){
     if(ax===0)P.x=d>0?x-HW-1e-4:x+1+HW+1e-4;else if(ax===1)P.y=d>0?y-PH-1e-4:y+1;else P.z=d>0?z-HW-1e-4:z+1+HW+1e-4;return true;}
   return false;}
-const keys={};let jx=0,jy=0,tJump=false,tDown=false,tWeb=false;
+const keys={};let jx=0,jy=0,tJump=false,tDown=false,tWeb=false,tPoint=false;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const angD=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
 const rotY=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,z*c-x*s];};
-// ---------- Toile d'araignée (même modèle que Tisseur) ----------
-// La toile visible s'accroche à un vrai bloc devant, en haut et sur le côté ; la physique utilise un pivot
-// virtuel dans l'axe de la course. Assistance de vitesse le long de l'arc, toile élastique, lâcher automatique
-// en fin d'arc et nouvelle toile tant que la touche TOILE reste maintenue.
-const W={st:0,px:0,py:0,pz:0,ax:0,ay:0,az:0,dx:0,dz:-1,len:0,min:0,side:1,cd:0,t:0,turn:0,kick:0,chain:0,lastPh:-1,
-  air:false,airT:0,zipCD:0,chainSw:false,pj:false,pw:false,scanT:0,fl:0,zf:0,zx:0,zy:0,zz:0,noA:0,gl:false,ga:0};
-let SW_G=34,SW_ASSIST=11,SW_CAP=32;
-function groundBelow(){const x=Math.floor(P.x),z=Math.floor(P.z);let y=Math.floor(P.y);for(let i=0;i<64&&y>=0;i++,y--)if(solidAt(x,y,z))return y+1;return P.y-64;}
-let inW=[0,0],inL=0;
-function swingDir(){const hs=Math.hypot(P.vx,P.vz);
+// ---------- Spider-Man : mêmes mécaniques que Tisseur ----------
+// Balancement (pivot virtuel dans l'axe de la course, toile élastique, assistance, lâcher automatique),
+// course et reptation sur les façades, tire-toile, point d'ancrage, lance-pierre, ailes (△),
+// plongeon, figures, saut chargé, roulade et réception. Les valeurs reprennent celles de Tisseur.
+const TU={swingG:39,ropeK:150,ropeC:24,kick:0.6,assistMin:16,speedCap:46,pivotRecenter:3,relBase:3,relSpeed:0.2,wallRun:18};
+const SG=30;
+const W={s:'air',ax:0,ay:0,az:0,px:0,py:0,pz:0,dx:0,dz:1,len:0,min:0,side:1,swT:0,turn:0,kick:0,chain:0,lastPh:-1,hand:'R',swVar:0,
+  swCD:0,zipCD:0,wallCD:0,airT:0,chainSw:false,coyote:0,jumpHold:-1,slingT:-1,perchT:0,launchQ:false,zip:null,
+  wings:false,wYaw:0,wPitch:0,wSpeed:0,wBank:0,wTurn:0,diving:false,relT:0,relDur:1,relType:'',relDir:1,
+  landT:0,landDur:1,landHard:false,rollT:0,rollDur:0.5,trickT:0,trickKind:0,perchIdle:0,
+  nx:0,nz:0,wcx:0,wcz:0,wallUp:0,wallSide:0,camTurn:0,crawl:[0,1,0],
+  noA:0,scanT:0,pt:null,ptT:0,fl:0,zf:0,zx:0,zy:0,zz:0,by:0,
+  qW:false,qD:false,qT:false,hp:{},st:0,air:false};
+W.by=P.yaw+Math.PI;
+function spReset(){W.by=P.yaw+Math.PI;W.s='air';W.wings=false;W.diving=false;W.slingT=-1;W.jumpHold=-1;W.zip=null;W.relT=0;W.trickT=0;W.rollT=0;W.landT=0;W.chain=0;W.st=0;W.qW=W.qD=W.qT=false;}
+const flat=()=>Math.hypot(P.vx,P.vz);
+const camFx=()=>-Math.sin(P.yaw),camFz=()=>-Math.cos(P.yaw);
+function groundBelow(x,z,y){x=Math.floor(x===undefined?P.x:x);z=Math.floor(z===undefined?P.z:z);let yy=Math.floor(y===undefined?P.y:y);for(let i=0;i<96&&yy>=0;i++,yy--)if(solidAt(x,yy,z))return yy+1;return -40;}
+let inW=[0,0],inL=0,inMx=0,inMz=0;
+function swingDir(){const hs=flat();
   if(inL>0.15)return [inW[0]/inL,inW[1]/inL];
   if(hs>3)return [P.vx/hs,P.vz/hs];
-  return [-Math.sin(P.yaw),-Math.cos(P.yaw)];}
+  return [camFx(),camFz()];}
+// la toile visible : un vrai bloc devant, en haut et sur le côté (le point idéal de Tisseur, cherché dans les blocs)
+function anchorScan(ix,iy,iz,D,Rx,Rz,side,rad,step,cand){
+  const X=Math.floor(ix),Z=Math.floor(iz),Y=Math.min(H-1,Math.floor(iy)),yLo=Math.floor(P.y+7);
+  for(let dz=-rad;dz<=rad;dz+=step)for(let dx=-rad;dx<=rad;dx+=step){const x=X+dx,z=Z+dz,ox=x+0.5-P.x,oz=z+0.5-P.z;
+    const ah=ox*D[0]+oz*D[1];if(ah<3)continue;const lat=ox*Rx+oz*Rz;if(Math.abs(lat)>45)continue;
+    let y=-1;
+    if(Y>=yLo&&solidAt(x,Y,z)){y=iy;if(Math.abs(dx)<1.5&&Math.abs(dz)<1.5){let t=Y;while(t<H-1&&t<Y+40&&solidAt(x,t+1,z))t++;y=t+1;}}
+    else for(let yy=Y-1;yy>=yLo;yy--)if(solidAt(x,yy,z)){y=yy+1;break;}
+    if(y<0||y-P.y<7)continue;
+    const cy=y-0.5;if(Math.hypot(ox,cy-P.y,oz)>85)continue;
+    cand.push([x+0.5,cy,z+0.5,Math.hypot(x+0.5-ix,(cy-iy)*0.7,z+0.5-iz)+(lat*side<0?4:0)]);}}
 function findAnchor(){
-  const D=swingDir(),Rx=-D[1],Rz=D[0],hs=Math.hypot(P.vx,P.vz),side=W.side;
-  const A=clamp(9+hs*0.3,9,22),Hh=12+clamp((hs-20)*0.3,0,6)+clamp((P.pitch+0.15)*14,-4,8);
-  const ix=P.x+D[0]*A+Rx*side*6,iy=P.y+Hh,iz=P.z+D[1]*A+Rz*side*6;
-  const cand=[],X=Math.floor(ix),Z=Math.floor(iz),yTop=Math.min(H-1,Math.floor(iy)+10),yLo=Math.floor(P.y)+4;
-  for(let dz=-12;dz<=12;dz++)for(let dx=-12;dx<=12;dx++){const x=X+dx,z=Z+dz,ox=x+0.5-P.x,oz=z+0.5-P.z,ah=ox*D[0]+oz*D[1];if(ah<2)continue;
-    const lat=ox*Rx+oz*Rz;if(Math.abs(lat)>30)continue;
-    for(let y=yTop;y>=yLo;y--){if(solidAt(x,y,z)){const cy=y+0.5;if(Math.hypot(ox,cy-P.y,oz)<=58)cand.push([x+0.5,cy,z+0.5,Math.hypot(x+0.5-ix,(cy-iy)*0.7,z+0.5-iz)+(lat*side<0?3:0)]);break;}}}
+  const D=swingDir(),Rx=-D[1],Rz=D[0],hs=flat(),side=W.side;
+  const A=clamp(12+hs*0.35,12,28);
+  const gY=groundBelow();
+  const Hh=16+clamp((hs-26)*0.35,0,9)+clamp((P.pitch+0.15)*18,-5,10)-clamp((P.y-gY-70)*0.15,0,5);
+  const ix=P.x+D[0]*A+Rx*side*9,iy=P.y+Hh,iz=P.z+D[1]*A+Rz*side*9;
+  const cand=[];anchorScan(ix,iy,iz,D,Rx,Rz,side,12,1,cand);
+  if(!cand.length)anchorScan(ix,iy,iz,D,Rx,Rz,side,39,3,cand);
   cand.sort((a,b)=>a[3]-b[3]);
-  const ex=P.x,ey=P.y+1.5,ez=P.z;
-  for(let k=0;k<Math.min(8,cand.length);k++){const c=cand[k],vx=c[0]-ex,vy=c[1]-ey,vz=c[2]-ez,L=Math.hypot(vx,vy,vz);
-    if(ray(ex,ey,ez,vx/L,vy/L,vz/L,L+1,RT)){const hx=ex+vx/L*RT.t,hy=ey+vy/L*RT.t,hz=ez+vz/L*RT.t;
-      // la toile colle au premier bloc touché (branche, feuillage…) s'il est assez haut et devant
-      if(hy>P.y+3.5&&(hx-P.x)*D[0]+(hz-P.z)*D[1]>1&&(Math.hypot(hx-c[0],hy-c[1],hz-c[2])<2.2||RT.t>4))return [hx,hy,hz,D];}}
-  // sinon : là où l'on vise (comme l'ancien grappin)
-  if(ray(AIM.ox,AIM.oy,AIM.oz,AIM.dx,AIM.dy,AIM.dz,AIM.extra+60,RT)){const hx=AIM.ox+AIM.dx*RT.t,hy=AIM.oy+AIM.dy*RT.t,hz=AIM.oz+AIM.dz*RT.t;
-    if(hy>P.y+3.5){const ddx=hx-P.x,ddz=hz-P.z,l=Math.hypot(ddx,ddz);if(l>0.5)return [hx,hy,hz,[ddx/l,ddz/l]];}}
+  const ex=P.x,ey=P.y+1.6,ez=P.z;
+  for(let k=0;k<Math.min(6,cand.length);k++){const c=cand[k],vx=c[0]-ex,vy=c[1]-ey,vz=c[2]-ez,L=Math.hypot(vx,vy,vz);
+    if(ray(ex,ey,ez,vx/L,vy/L,vz/L,L+1,RT)&&RT.t>L-2.5){const t=RT.t;return [ex+vx/L*t,ey+vy/L*t,ez+vz/L*t,D];}}
   return null;}
 function startSwing(a){
-  const D=a[3],Rx=-D[1],Rz=D[0],cy=P.y+0.9,dx=a[0]-P.x,dz=a[2]-P.z,h=a[1]-cy;
-  let ah=clamp(dx*D[0]+dz*D[1],3,30),lat=(dx*Rx+dz*Rz)*0.12;
-  const gY=groundBelow(),maxL=Math.max(h,a[1]-gY-3.2),dhMax=Math.sqrt(Math.max(9,maxL*maxL-h*h)),dh=Math.hypot(ah,lat);
-  if(dh>dhMax){ah*=dhMax/dh;lat*=dhMax/dh;}
+  const D=a[3],Rx=-D[1],Rz=D[0],dx=a[0]-P.x,dz=a[2]-P.z,h=a[1]-P.y;
+  let ah=clamp(dx*D[0]+dz*D[1],4,38),lat=(dx*Rx+dz*Rz)*0.12;
+  const gY=groundBelow((P.x+a[0])/2,(P.z+a[2])/2,P.y),maxL=Math.max(h,a[1]-gY-4.5);
+  const dhMax=Math.sqrt(Math.max(9,maxL*maxL-h*h)),dh=Math.hypot(ah,lat);if(dh>dhMax){ah*=dhMax/dh;lat*=dhMax/dh;}
   W.px=P.x+D[0]*ah+Rx*lat;W.py=a[1];W.pz=P.z+D[1]*ah+Rz*lat;
-  W.len=Math.hypot(W.px-P.x,W.py-cy,W.pz-P.z);W.min=W.len*0.65;
-  W.st=1;W.gl=false;W.ax=a[0];W.ay=a[1];W.az=a[2];W.dx=D[0];W.dz=D[1];W.t=0;W.turn=0;W.side=-W.side;W.fl=0;W.air=false;W.noA=0;
-  const rx=(P.x-W.px)/W.len,ry=(cy-W.py)/W.len,rz=(P.z-W.pz)/W.len,dd=D[0]*rx+D[1]*rz;
+  W.len=Math.hypot(W.px-P.x,W.py-P.y,W.pz-P.z);
+  W.s='swing';W.st=1;W.ax=a[0];W.ay=a[1];W.az=a[2];W.dx=D[0];W.dz=D[1];W.wings=false;W.swT=0;W.turn=0;W.fl=0;W.noA=0;
+  W.side=-W.side;W.swVar=(W.swVar+1+((Math.random()*3)|0))%4;
+  W.hand=(dx*Rx+dz*Rz)>0?'R':'L';
+  const rx=(P.x-W.px)/W.len,ry=(P.y-W.py)/W.len,rz=(P.z-W.pz)/W.len,dd=D[0]*rx+D[1]*rz;
   let tx=D[0]-rx*dd,ty=-ry*dd,tz=D[1]-rz*dd;const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
   // l'élan est conservé : la vitesse de chute est rendue le long de l'arc, progressivement
   const vr=P.vx*rx+P.vy*ry+P.vz*rz,v2=P.vx*P.vx+P.vy*P.vy+P.vz*P.vz,vt0=Math.sqrt(Math.max(0,v2-vr*vr));
   let kick=vr>0?Math.sqrt(vt0*vt0+0.8*vr*vr)-vt0:0;
-  const vt=P.vx*tx+P.vy*ty+P.vz*tz,vmin=SW_ASSIST+Math.min(W.chain,6)*1.5;
-  if(vt+kick<vmin)kick+=(vmin-vt-kick)*0.6;
-  W.kick=kick;W.lastPh=-1;rumbleW(0.05,0.35,70);}
+  W.min=W.len*0.65;
+  const vt=P.vx*tx+P.vy*ty+P.vz*tz,vmin=14+Math.min(W.chain,6)*1.5;
+  if(vt+kick<vmin)kick+=(vmin-vt-kick)*TU.kick;
+  W.kick=kick;W.diving=false;W.lastPh=-1;W.chainSw=false;rumbleW(0.05,0.35,70);}
 function phase(){return ((P.x-W.px)*W.dx+(P.z-W.pz)*W.dz)/W.len;}
-function endSwing(jump,auto){if(W.st!==1)return;
-  const ph=clamp(phase(),-1,1),dx=W.dx,dz=W.dz,sp=Math.hypot(P.vx,P.vy,P.vz);
-  W.st=0;W.air=true;W.airT=0;W.cd=jump?0.3:0.14;W.chain=Math.min(W.chain+1,8);W.chainSw=false;
+function endSwing(jump,auto){if(W.s!=='swing')return;
+  const ph=clamp(phase(),-1,1),dx=W.dx,dz=W.dz;
+  W.s='air';W.st=0;W.airT=0;W.swCD=jump?0.3:0.14;W.chain=Math.min(W.chain+1,8);
   if(jump){
-    // l'élan devient de la hauteur : plus on va vite et plus on lâche en fin d'arc, plus on monte
-    const k=clamp(ph,0,1),perfect=ph>0.4&&P.vy>0;
-    const boost=(3+0.2*sp)*(0.5+0.7*k)+(perfect?2+clamp(sp-20,0,30)*0.12:0);
+    const k=clamp(ph,0,1),perfect=ph>0.4&&P.vy>0,sp=Math.hypot(P.vx,P.vy,P.vz);
+    // l'élan devient de la hauteur : tôt dans la descente = petit bond, en fin d'arc = grand bond
+    const boost=(TU.relBase+TU.relSpeed*sp)*(0.5+0.7*k)+(perfect?2+clamp(sp-24,0,30)*0.12:0);
     P.vy=Math.max(P.vy,0)+boost;const fw=3+0.06*sp*(1-0.5*k)+(perfect?2:0);P.vx+=dx*fw;P.vz+=dz*fw;
-    if(perfect){toast('Lâcher parfait !');rumbleW(0.35,0.6,90);}
-  }else if(auto){P.vy+=1+0.04*sp;P.vx+=dx*2;P.vz+=dz*2;}}
-function swingMove(dt,jumpP,web){
-  W.t+=dt;
-  // gravité continue, un peu plus forte en descente, plus douce en remontée
-  P.vy-=(SW_G-5*Math.tanh(P.vy/8))*dt;
-  // le stick fait tourner l'axe du balancement (environ 70° par toile)
-  if(inL>0.15){const want=Math.atan2(inW[0],inW[1]),cur=Math.atan2(W.dx,W.dz);let da=clamp(angD(cur,want),-1.35*dt,1.35*dt);da=clamp(da,-1.2-W.turn,1.2-W.turn);W.turn+=da;
-    if(da){let r=rotY(W.dx,W.dz,da);W.dx=r[0];W.dz=r[1];r=rotY(P.vx,P.vz,da);P.vx=r[0];P.vz=r[1];
-      r=rotY(W.px-P.x,W.pz-P.z,da);W.px=P.x+r[0];W.pz=P.z+r[1];r=rotY(W.ax-P.x,W.az-P.z,da);W.ax=P.x+r[0];W.az=P.z+r[1];}}
-  const Rx=-W.dz,Rz=W.dx;
-  // le pivot reste dans l'axe de la course
-  const lat=(W.px-P.x)*Rx+(W.pz-P.z)*Rz,kp=Math.min(1,3*dt);W.px-=Rx*lat*kp;W.pz-=Rz*lat*kp;
-  const vl=P.vx*Rx+P.vz*Rz,kv=Math.min(1,3.5*dt);P.vx-=Rx*vl*kv;P.vz-=Rz*vl*kv;
-  // assistance : vitesse minimale le long de l'arc (plus forte quand on enchaîne), seulement en descente
-  let rx=P.x-W.px,ry=P.y+0.9-W.py,rz=P.z-W.pz;const rl=Math.hypot(rx,ry,rz)||1;rx/=rl;ry/=rl;rz/=rl;
-  const dd=W.dx*rx+W.dz*rz;let tx=W.dx-rx*dd,ty=-ry*dd,tz=W.dz-rz*dd;const tl=Math.hypot(tx,ty,tz);
-  if(tl>1e-2){tx/=tl;ty/=tl;tz/=tl;
-    const vt=P.vx*tx+P.vy*ty+P.vz*tz,vmin=SW_ASSIST+Math.min(W.chain,6)*1.5,ka=clamp((0.35-ty)/0.35,0,1);
-    let add=(vt<vmin?(vmin-vt)*Math.min(1,3*dt)*ka:0)+5*dt*ka;
-    if(W.kick>0){const k=Math.min(W.kick,W.kick*8*dt+0.5);add+=k;W.kick-=k;}
-    P.vx+=tx*add;P.vy+=ty*add;P.vz+=tz*add;}
-  const sp=Math.hypot(P.vx,P.vy,P.vz),cap=SW_CAP+Math.min(W.chain,6)*2;
-  if(sp>cap){const q=1-Math.min(1,(sp-cap)/sp*2*dt);P.vx*=q;P.vy*=q;P.vz*=q;}
-  // on ne racle jamais le sol : la toile se raccourcit en douceur
-  {const lim=W.py-(groundBelow()+2.4);if(W.len>lim)W.len=Math.max(3,W.len-Math.min(W.len-lim,14*dt));}
-  if(jumpP){endSwing(true);return;}
-  if(!web){endSwing(false);return;}
-  const ph=phase();if(W.lastPh<0&&ph>=0&&sp>20)rumbleW(0.25,0.2,80);W.lastPh=ph;
-  // fin d'arc automatique : regarder vers le haut laisse l'arc monter plus loin
-  const phMax=0.64+clamp((P.pitch+0.1)*0.7,-0.1,0.28);
-  if((ph>phMax&&P.vy>0)||(ph>0.1&&P.vy<-1.5)||(W.t>0.5&&sp<8)||P.y+0.9>W.py+0.5||W.t>3)endSwing(false,true);}
+    if(perfect)rumbleW(0.35,0.6,90);
+    W.relType=perfect||Math.random()<0.4?'flip':'cork';W.relDur=W.relT=perfect?0.62:0.5;W.relDir=Math.random()<0.5?1:-1;
+  }else if(auto){P.vy+=1+0.04*Math.hypot(P.vx,P.vy,P.vz);P.vx+=dx*2;P.vz+=dz*2;W.relType='tuck';W.relDur=W.relT=0.4;}}
 function rope(h){
-  const cx=P.x-W.px,cy=P.y+0.9-W.py,cz=P.z-W.pz,L=Math.hypot(cx,cy,cz);if(L<1e-3)return;
+  const cx=P.x-W.px,cy=P.y-W.py,cz=P.z-W.pz,L=Math.hypot(cx,cy,cz);if(L<1e-3)return;
   const nx=cx/L,ny=cy/L,nz=cz/L,vr=P.vx*nx+P.vy*ny+P.vz*nz;
   if(L<W.len&&L>W.min&&vr<0)W.len=L;            // toile toujours tendue
   if(L>W.len){const ex=L-W.len;
     if(ex>2.5){const k=ex-2.5;moveAxis(1,-ny*k);moveAxis(0,-nx*k);moveAxis(2,-nz*k);if(vr>0){P.vx-=nx*vr;P.vy-=ny*vr;P.vz-=nz*vr;}}
-    else{const q=150*ex*h+Math.min(1,24*h)*vr;P.vx-=nx*q;P.vy-=ny*q;P.vz-=nz*q;}}}
-function webAir(dt,jumpP,dive){
-  // gravité plus douce au sommet, plongeon (Maj) = forte accélération
-  const g=dive?28*2.4:28*(Math.abs(P.vy)<5?0.7:1);P.vy-=g*dt;P.vy=Math.max(P.vy,dive?-90:-55);
-  if(dive){const D=swingDir();P.vx+=D[0]*10*dt;P.vz+=D[1]*10*dt;}
+    else{const q=TU.ropeK*ex*h+Math.min(1,TU.ropeC*h)*vr;P.vx-=nx*q;P.vy-=ny*q;P.vz-=nz*q;}}}
+// force qui écarte des façades, sauf si on fonce dedans
+function repelWalls(dt){
+  const hs=flat(),y=Math.floor(P.y+0.9);
+  for(let k=0;k<4;k++){const ax=k<2?0:2,sg=k&1?-1:1;let dist=99;
+    for(let d=0;d<=5;d++){const x=ax===0?Math.floor(P.x)+sg*d:Math.floor(P.x),z=ax===2?Math.floor(P.z)+sg*d:Math.floor(P.z);
+      if(d&&solidAt(x,y,z)){const p=ax===0?P.x:P.z,c=ax===0?x:z;dist=sg>0?c-p:p-(c+1);break;}}
+    if(dist>5.5||dist<0.01)continue;
+    const nx=ax===0?-sg:0,nz=ax===2?-sg:0,into=-(P.vx*nx+P.vz*nz);
+    if(into>0.6*hs||-(inW[0]*nx+inW[1]*nz)>0.6)continue;
+    const f=24*(1-dist/5.5)*dt;P.vx+=nx*f;P.vz+=nz*f;
+    if(into>0){P.vx+=nx*into*Math.min(1,5*dt);P.vz+=nz*into*Math.min(1,5*dt);}}}
+function wallCell(nx,nz,y){return solidAt(Math.floor(P.x-nx*(HW+0.5)),Math.floor(y),Math.floor(P.z-nz*(HW+0.5)));}
+function onWall(){for(const o of [0.25,1.0,1.7])if(wallCell(W.nx,W.nz,P.y+o)){W.wcx=Math.floor(P.x-W.nx*(HW+0.5));W.wcz=Math.floor(P.z-W.nz*(HW+0.5));return true;}return false;}
+function tryWall(nx,nz,pv,hp){
+  if(W.wallCD>0)return false;
+  if(!wallCell(nx,nz,P.y+1.3))return false;                          // trop bas : une marche, pas un mur
+  const into=-(inW[0]*nx+inW[1]*nz),velInto=-(pv[0]*nx+pv[2]*nz),spd=Math.hypot(pv[0],pv[1],pv[2]);
+  if(hp.swing||into>0.4||velInto>6||W.s==='swing'||(spd>14&&velInto>1.5)){
+    const tx=-nz,tz=nx;
+    W.wallUp=clamp(Math.max(pv[1],0)+spd*0.55,0,34);W.wallSide=(pv[0]*tx+pv[2]*tz)*0.6;
+    if(W.s==='swing')W.st=0;
+    W.s='wall';W.nx=nx;W.nz=nz;W.wings=false;W.diving=false;W.chain=0;P.vx=P.vy=P.vz=0;onWall();
+    return true;}
+  return false;}
+function pointLaunch(perfect){const fx=camFx(),fz=camFz(),v=perfect?26:20;
+  P.vx=fx*v;P.vy=v;P.vz=fz*v;W.s='air';W.perchT=0;W.swCD=0.35;W.jumpHold=-1;rumbleW(0.3,0.5,90);
+  W.relType='flip';W.relDur=W.relT=0.7;}
+function airTrick(){
+  // le stick choisit la figure : avant = salto, côtés = roue, arrière = vrille, rien = toupie
+  let k=1;if(inL>0.3){const f=inMz,sd=Math.abs(inMx);k=sd>Math.abs(f)?2:f>0?0:3;}
+  W.trickT=0.55;W.trickKind=[0,1,2,3][k];}
+function groundMove(dt,hp,pp,slow){
+  W.perchIdle=flat()<0.8&&inL<0.1?W.perchIdle+dt:0;
+  if(W.landT>0&&W.landHard){P.vx*=0.85;P.vz*=0.85;P.vy-=SG*dt;return;}
+  if(W.rollT>0){
+    // roulade : l'élan est absorbé en une demi-seconde, la direction suit le stick
+    const hs=flat(),target=hp.swing?21:11;
+    if(hs>target){const k=Math.max(target,hs-60*dt)/hs;P.vx*=k;P.vz*=k;}
+    if(inL>0.2&&hs>1){const r=rotY(P.vx,P.vz,clamp(angD(Math.atan2(P.vx,P.vz),Math.atan2(inW[0],inW[1])),-3*dt,3*dt));P.vx=r[0];P.vz=r[1];}
+    P.vy-=SG*dt;
+    if(pp.jump){W.rollT=0;P.vy=15;W.s='air';W.coyote=0;W.relType='flip';W.relDur=W.relT=0.55;}
+    return;}
+  const max=hp.swing?21:(slow?3:10.5),tx=inW[0]*max,tz=inW[1]*max;
+  const acc=(inL>0.1?70:45)*dt,over=flat()>max+1,a=acc*(over?0.8:1);
+  P.vx+=clamp(tx-P.vx,-a,a);P.vz+=clamp(tz-P.vz,-a,a);
+  P.vy-=SG*dt;
+  // saut (chargé si TOILE maintenue) / lancement depuis un point d'ancrage
+  if(pp.jump){
+    if(W.perchT>0){pointLaunch(W.perchT>0.2);return;}
+    if(hp.swing)W.jumpHold=0;
+    else{P.vy=11.5;W.s='air';W.jumpHold=-1;W.coyote=0;return;}}
+  if(W.jumpHold>=0){W.jumpHold+=dt;
+    if(!hp.jump||W.jumpHold>0.45){const ch=clamp((W.jumpHold-0.12)/0.33,0,1);P.vy=11.5+ch*11;W.s='air';W.jumpHold=-1;W.coyote=0;}}}
+function airMove(dt,hp,pp){
+  if(W.wings){
+    // ailes : stick gauche/droite = virer, haut = remonter, bas = piquer ; on plane longtemps
+    const sx=inL>0.1?inMx:0,sz=inL>0.1?-inMz:0;let s=W.wSpeed;
+    const tt=time,gustR=Math.sin(tt*1.3)*0.6+Math.sin(tt*2.9+1.3)*0.4,gustP=Math.sin(tt*1.9+0.7)*0.6+Math.sin(tt*3.7+0.2)*0.4;
+    const ex=Math.sign(sx)*(0.35*Math.abs(sx)+0.65*sx*sx),maxRate=1.55+clamp((40-s)/40,0,0.5);
+    W.wTurn+=(-ex*maxRate-W.wTurn)*Math.min(1,dt*7);
+    W.wYaw+=W.wTurn*dt;
+    W.wBank+=(-W.wTurn/1.6*0.85+gustR*0.03-W.wBank)*Math.min(1,dt*6);
+    let pt=sz>0?-0.07-sz*0.83:-0.07-sz*0.32;
+    if(s<20)pt=Math.min(pt,-0.07-(20-s)*0.05);
+    W.wPitch+=(pt-W.wPitch)*Math.min(1,dt*3.2)+gustP*0.12*dt;
+    const sp=Math.sin(W.wPitch);
+    s+=(sp<0?-24*sp:-15*sp)*dt-0.0021*s*s*dt-Math.abs(W.wTurn)*0.8*dt;
+    if(s<26&&W.wPitch>-0.15&&W.wPitch<0.05)s+=(26-s)*dt*0.5;
+    s=clamp(s,14,80);W.wSpeed=s;
+    const sink=1.3+3*clamp((24-s)/10,0,1),cpi=Math.cos(W.wPitch);
+    P.vx=Math.sin(W.wYaw)*cpi*s;P.vy=sp*s-sink+gustP*0.5;P.vz=Math.cos(W.wYaw)*cpi*s;
+    // au ras de l'eau avec de la vitesse : ricochet
+    if(getB(Math.floor(P.x),Math.floor(P.y-0.8),Math.floor(P.z))===WATER&&s>24){P.vy=Math.max(P.vy,2);W.wPitch=Math.max(W.wPitch,0);W.wSpeed*=1-0.25*dt;}
+    repelWalls(dt);W.wYaw+=angD(W.wYaw,Math.atan2(P.vx,P.vz));
+    if(hp.swing&&W.swCD<=0)W.wings=false;          // TOILE : on referme et on repart en toile
+    else if(pp.jump)W.wings=false;                 // saut : tire-toile
+    else return;}
+  // gravité plus douce au sommet, plongeon = forte accélération
+  const g=W.diving?SG*2.4:SG*(Math.abs(P.vy)<5?0.7:1);
+  P.vy-=g*dt;P.vy=Math.max(P.vy,W.diving?-90:-55);
+  if(W.diving){const D=swingDir();P.vx+=D[0]*10*dt;P.vz+=D[1]*10*dt;}
   // contrôle aérien : on oriente l'élan, on n'accélère pas
-  const hs=Math.hypot(P.vx,P.vz);
-  if(inL>0.1){if(hs<9){P.vx+=inW[0]/Math.max(1,inL)*12*dt;P.vz+=inW[1]/Math.max(1,inL)*12*dt;}
-    else{const da=clamp(angD(Math.atan2(P.vx,P.vz),Math.atan2(inW[0],inW[1])),-1.9*dt,1.9*dt),r=rotY(P.vx,P.vz,da);P.vx=r[0];P.vz=r[1];}}
-  // tire-toile : saut en l'air = élan vers l'avant
-  if(jumpP&&W.zipCD<=0){const D=swingDir(),fw=Math.max(hs,16)+6;P.vx=D[0]*fw;P.vz=D[1]*fw;P.vy=Math.max(P.vy,0)+5;W.zipCD=0.6;W.airT=0;
-    const h=handPos();W.zx=h[0]+D[0]*24;W.zy=h[1]+6;W.zz=h[2]+D[1]*24;W.zf=0.15;rumbleW(0.1,0.4,60);}}
-// ---------- Planeur (comme les élytres de Minecraft) ----------
-// Même calcul que les élytres, au rythme de 20 pas par seconde : regarder vers le bas fait prendre de la
-// vitesse, relever le nez la transforme en altitude, la vitesse horizontale suit la direction du regard.
-function glide(dt){
-  W.ga+=dt;
-  while(W.ga>=0.05){W.ga-=0.05;
-    const cp=Math.cos(P.pitch),lx=-Math.sin(P.yaw)*cp,ly=Math.sin(P.pitch),lz=-Math.cos(P.yaw)*cp,pit=-P.pitch;
-    let vx=P.vx/20,vy=P.vy/20,vz=P.vz/20;const d=Math.hypot(lx,lz),e=Math.hypot(vx,vz),f=Math.cos(pit)**2;
-    vy+=0.08*(-1+f*0.75);
-    if(vy<0&&d>0){const i=vy*-0.1*f;vx+=lx*i/d;vy+=i;vz+=lz*i/d;}
-    if(pit<0&&d>0){const j=e*-Math.sin(pit)*0.04;vx-=lx*j/d;vy+=j*3.2;vz-=lz*j/d;}
-    if(d>0){vx+=(lx/d*e-vx)*0.1;vz+=(lz/d*e-vz)*0.1;}
-    P.vx=vx*0.99*20;P.vy=vy*0.98*20;P.vz=vz*0.99*20;}
-  // le stick (ou Q/D) fait virer en douceur
-  if(inL>0.1){const sx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx+gx;P.yaw-=clamp(sx,-1,1)*1.4*dt;}}
-function glideToggle(){if(!CFG.spider||P.ground||P.fly||P.water||W.st)return false;W.gl=!W.gl;W.air=false;W.ga=0;
-  if(W.gl){toast('Planeur');rumbleW(0.1,0.3,60);}return true;}
+  const hs=flat();
+  if(inL>0.1){if(hs<9){P.vx+=inW[0]*12*dt;P.vz+=inW[1]*12*dt;}
+    else{const r=rotY(P.vx,P.vz,clamp(angD(Math.atan2(P.vx,P.vz),Math.atan2(inW[0],inW[1])),-1.9*dt,1.9*dt));P.vx=r[0];P.vz=r[1];}}
+  repelWalls(dt);
+  // tire-toile (saut en l'air) : petit élan vers l'avant
+  if(pp.jump&&W.zipCD<=0){const D=swingDir(),fw=Math.max(hs,20)+7;
+    P.vx=D[0]*fw;P.vz=D[1]*fw;P.vy=Math.max(P.vy,0)+5;W.zipCD=0.6;W.diving=false;W.airT=0;
+    W.zx=P.x+D[0]*28;W.zy=P.y+6;W.zz=P.z+D[1]*28;W.zf=0.12;W.relType='zip';W.relDur=W.relT=0.4;rumbleW(0.1,0.4,60);}
+  // TOILE maintenue : nouvelle toile dès qu'on redescend (ou après un court vol)
+  if(hp.swing&&W.swCD<=0&&W.slingT<0&&(P.vy<4||W.airT>0.8||(W.chainSw&&W.airT>0.12))){
+    if(W.scanT<=0){const a=findAnchor();if(a){startSwing(a);return;}W.scanT=0.08;W.noA+=0.08;
+      if(W.noA>0.6&&webMsgT<=0)webHint('Rien où accrocher : descends vers les immeubles ou ouvre les ailes (△ / G)');}}
+  else W.noA=0;}
+function swingMove(dt,hp,pp){
+  W.swT+=dt;
+  P.vy-=(TU.swingG-5*Math.tanh(P.vy/8))*dt;
+  // le stick fait tourner l'axe du balancement (environ 70° par toile)
+  if(inL>0.15){const want=Math.atan2(inW[0],inW[1]),cur=Math.atan2(W.dx,W.dz);let da=clamp(angD(cur,want),-1.35*dt,1.35*dt);da=clamp(da,-1.2-W.turn,1.2-W.turn);W.turn+=da;
+    if(da){let r=rotY(W.dx,W.dz,da);W.dx=r[0];W.dz=r[1];r=rotY(P.vx,P.vz,da);P.vx=r[0];P.vz=r[1];
+      r=rotY(W.px-P.x,W.pz-P.z,da);W.px=P.x+r[0];W.pz=P.z+r[1];r=rotY(W.ax-P.x,W.az-P.z,da);W.ax=P.x+r[0];W.az=P.z+r[1];}}
+  // la toile reste dans la main du côté du point d'accroche
+  {const ax=W.ax-P.x,az=W.az-P.z,latR=-(ax*Math.cos(W.by)-az*Math.sin(W.by));if(Math.abs(latR)>2.5&&(latR>0?'R':'L')!==W.hand)W.hand=latR>0?'R':'L';}
+  const Rx=-W.dz,Rz=W.dx;
+  const lat=(W.px-P.x)*Rx+(W.pz-P.z)*Rz,kp=Math.min(1,TU.pivotRecenter*dt);W.px-=Rx*lat*kp;W.pz-=Rz*lat*kp;
+  const vl=P.vx*Rx+P.vz*Rz,kv=Math.min(1,3.5*dt);P.vx-=Rx*vl*kv;P.vz-=Rz*vl*kv;
+  // assistance : vitesse minimale le long de l'arc, seulement dans la descente et au bas de l'arc
+  let rx=P.x-W.px,ry=P.y-W.py,rz=P.z-W.pz;const rl=Math.hypot(rx,ry,rz)||1;rx/=rl;ry/=rl;rz/=rl;
+  const dd=W.dx*rx+W.dz*rz;let tx=W.dx-rx*dd,ty=-ry*dd,tz=W.dz-rz*dd;const tl=Math.hypot(tx,ty,tz);
+  if(tl>1e-2){tx/=tl;ty/=tl;tz/=tl;
+    const vt=P.vx*tx+P.vy*ty+P.vz*tz,vmin=TU.assistMin+Math.min(W.chain,6)*1.8,ka=clamp((0.35-ty)/0.35,0,1);
+    let add=(vt<vmin?(vmin-vt)*Math.min(1,3*dt)*ka:0)+5*dt*ka;
+    if(W.kick>0){const k=Math.min(W.kick,W.kick*8*dt+0.5);add+=k;W.kick-=k;}
+    P.vx+=tx*add;P.vy+=ty*add;P.vz+=tz*add;}
+  const sp=Math.hypot(P.vx,P.vy,P.vz),cap=TU.speedCap+Math.min(W.chain,6)*2;
+  if(sp>cap){const q=1-Math.min(1,(sp-cap)/sp*2*dt);P.vx*=q;P.vy*=q;P.vz*=q;}
+  repelWalls(dt);
+  // on ne racle jamais la rue : la toile se raccourcit en douceur
+  {const lim=W.py-(groundBelow()+2.2);if(W.len>lim)W.len=Math.max(3,W.len-Math.min(W.len-lim,14*dt));}
+  if(pp.jump){endSwing(true);return;}
+  if(!hp.swing){endSwing(false);return;}
+  const ph=phase();if(W.lastPh<0&&ph>=0&&sp>24)rumbleW(0.25,0.2,80);W.lastPh=ph;
+  // fin d'arc automatique : en regardant vers le haut, l'arc monte plus loin
+  const phMax=0.64+clamp((P.pitch+0.1)*0.7,-0.1,0.28);
+  if((ph>phMax&&P.vy>0)||(ph>0.1&&P.vy<-1.5)||(W.swT>0.5&&sp<11)||P.y>W.py+0.5||W.swT>3)endSwing(false,true);}
+function wallMove(dt,hp,pp){
+  const nx=W.nx,nz=W.nz,tx=-nz,tz=nx;
+  const cfx=camFx(),cfz=camFz(),crx=-cfz,crz=cfx,fwdInto=-(cfx*nx+cfz*nz);
+  // stick relatif à l'écran : face au mur, haut = monter, côtés = longer la façade
+  const mx=inL>0.1?inMx:0,mz=inL>0.1?inMz:0;
+  const cfT=cfx*tx+cfz*tz,crT=crx*tx+crz*tz,aT=Math.min(1,Math.abs(cfT)*1.2);
+  let wUp=mz*(1-aT),wSide=mz*cfT*aT/Math.max(0.01,Math.abs(cfT))+mx*crT;
+  const wl=Math.hypot(wUp,wSide);if(wl>1){wUp/=wl;wSide/=wl;}
+  // stick seul = on rampe (lent) · TOILE maintenue = on court dans la direction du stick (vers le haut sinon)
+  const run=hp.swing;let vUp,vSide;
+  if(run){if(wl<0.2){vUp=TU.wallRun;vSide=0;}else{const k=1/Math.max(wl,0.01);vUp=wUp*k*TU.wallRun;vSide=wSide*k*TU.wallRun*0.83;}}
+  else{vUp=wUp*6.5;vSide=wSide*5.5;}
+  if(W.wallUp>0){vUp=Math.max(vUp,W.wallUp);W.wallUp=Math.max(0,W.wallUp-16*dt);}
+  if(Math.abs(W.wallSide)>0.5){vSide+=W.wallSide;W.wallSide-=clamp(W.wallSide,-14*dt,14*dt);}
+  P.vx=tx*vSide;P.vy=vUp;P.vz=tz*vSide;
+  const running=run||W.wallUp>0.5||Math.abs(W.wallSide)>4;
+  // déplacement : vertical puis le long de la façade
+  if(moveAxis(1,vUp*dt)){if(vUp<0){W.s='ground';W.wallCD=0.4;P.vy=0;return;}P.vy=0;}
+  const ta=tx?0:2,ts=tx||tz,dSide=vSide*dt*ts;
+  const ox=P.x,oz=P.z;
+  if(dSide&&moveAxis(ta,dSide)){                    // coin rentrant : on passe sur la façade d'en face
+    const nnx=ta===0?-Math.sign(dSide):0,nnz=ta===2?-Math.sign(dSide):0;
+    if(wallCell(nnx,nnz,P.y+1.0)){W.nx=nnx;W.nz=nnz;W.camTurn+=angD(Math.atan2(-nx,-nz),Math.atan2(-nnx,-nnz));W.wallSide=0;onWall();return;}}
+  if(!onWall()){
+    const yTop=P.y-0.6;
+    if(vUp>0&&wallCell(nx,nz,yTop)){                // sommet : on se hisse sur le toit
+      let t=Math.floor(yTop);while(t<H-1&&wallCell(nx,nz,t+1))t++;
+      const yy=P.y;P.y=t+1.02;if(collides()){P.y=yy;W.s='air';W.wallCD=0.4;return;}
+      moveAxis(nx?0:2,-(nx||nz)*1.0);
+      if(running){P.vx=-nx*7;P.vy=9+(hp.swing?5:0)+vUp*0.35;P.vz=-nz*7;W.relType='flip';W.relDur=W.relT=0.55;W.wallCD=0.3;}
+      else{P.vx=-nx*2.5;P.vy=2;P.vz=-nz*2.5;W.wallCD=0.4;}
+      W.s='air';W.wallUp=0;return;}
+    // bord de la façade : on tourne autour du coin (en rampant avec le stick, en course avec ○)
+    const sg=Math.sign(dSide)||1,wrap=run?hp.dodge:inL>0.2;
+    const cx=W.wcx,cz=W.wcz,enx=ta===0?sg:0,enz=ta===2?sg:0;
+    if(wrap&&dSide){const sx=P.x,sz=P.z;
+      if(ta===0){P.x=enx>0?cx+1+HW+1e-3:cx-HW-1e-3;P.z=cz+0.5;}else{P.z=enz>0?cz+1+HW+1e-3:cz-HW-1e-3;P.x=cx+0.5;}
+      if(!collides()&&wallCell(enx,enz,P.y+1.0)){W.camTurn+=angD(Math.atan2(-nx,-nz),Math.atan2(-enx,-enz));W.nx=enx;W.nz=enz;
+        W.wallSide=run?Math.max(Math.abs(vSide),8)*(Math.sign(-(nx*(-enz)+nz*enx))||1):0;onWall();return;}
+      P.x=sx;P.z=sz;}
+    P.x=ox;P.z=oz;W.wallSide=0;
+    if(!onWall()){W.s='air';W.wallCD=0.3;return;}}
+  // ✕ en course murale : on s'élance dans le sens de la course · ✕ en rampant : on saute du mur
+  const wantsOff=cfx*nx+cfz*nz>0.2;
+  if(pp.jump&&running){
+    const sideways=Math.abs(vSide)>3&&Math.abs(vSide)>vUp*0.6;
+    if(wantsOff){const l=Math.hypot(cfx,cfz)||1;P.vx=cfx/l*18;P.vy=9;P.vz=cfz/l*18;}
+    else if(sideways){const sp=Math.max(Math.abs(vSide),14)+6,sg=Math.sign(vSide);P.vx=tx*sg*sp+nx*9;P.vy=9;P.vz=tz*sg*sp+nz*9;}
+    else{P.vx=nx*13;P.vy=Math.max(vUp*0.6,11);P.vz=nz*13;}
+    W.s='air';W.wallCD=0.35;W.airT=0;W.wallUp=0;W.wallSide=0;W.chainSw=hp.swing;W.swCD=Math.min(W.swCD,0.12);
+    W.relType='flip';W.relDur=W.relT=0.5;rumbleW(0.2,0.4,70);return;}
+  if(pp.jump){const dx=wantsOff?cfx:nx,dz=wantsOff?cfz:nz;P.vx=dx*13+nx*4;P.vy=11;P.vz=dz*13+nz*4;W.s='air';W.wallCD=0.35;return;}
+  if(pp.dodge&&!run){W.s='air';W.wallCD=0.5;P.vx=nx*3;P.vy=0;P.vz=nz*3;return;}
+  if(hp.swing&&fwdInto<-0.5&&W.swCD<=0){             // dos au mur + TOILE : on repart en balancement
+    const sx=P.x,sz=P.z;moveAxis(nx?0:2,(nx||nz)*0.6);const a=findAnchor();
+    if(a){W.wallCD=0.4;P.vx=nx*8;P.vy=4;P.vz=nz*8;startSwing(a);}else{P.x=sx;P.z=sz;}}}
+function collides(){const x0=Math.floor(P.x-HW),x1=Math.floor(P.x+HW-1e-7),y0=Math.floor(P.y),y1=Math.floor(P.y+PH-1e-7),z0=Math.floor(P.z-HW),z1=Math.floor(P.z+HW-1e-7);
+  for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(solidAt(x,y,z))return true;return false;}
+function zipMove(dt,pp){
+  const z=W.zip;z.t+=dt/z.dur;if(pp.jump)W.launchQ=true;
+  const t=Math.min(1,z.t);
+  P.x=z.fx+(z.tx-z.fx)*t;P.y=z.fy+(z.ty-z.fy)*t+Math.sin(t*Math.PI)*1.5;P.z=z.fz+(z.tz-z.fz)*t;
+  P.vx=(z.tx-z.fx)/z.dur;P.vy=(z.ty-z.fy)/z.dur;P.vz=(z.tz-z.fz)/z.dur;
+  if(t>=1){P.x=z.tx;P.y=z.ty;P.z=z.tz;P.vx=P.vy=P.vz=0;W.s='ground';W.coyote=0.2;W.perchT=0.45;W.zip=null;
+    if(W.launchQ)pointLaunch(true);}}
+// Point d'ancrage : le bord de toit (ou le dessus d'un bloc) visé, dans un petit cône autour du viseur
+function scanPoint(){
+  const ex=P.x,ey=P.y+1.6,ez=P.z;let best=null,bs=1e9;
+  const f=[AIM.dx,AIM.dy,AIM.dz],ux=-f[2],uz=f[0],ul=Math.hypot(ux,uz)||1;
+  const off=[[0,0],[0.05,0],[-0.05,0],[0,0.05],[0,-0.05],[0.1,0],[-0.1,0],[0,0.09]];
+  for(const [a,b] of off){let dx=f[0]+ux/ul*a,dy=f[1]+b,dz=f[2]+uz/ul*a;const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;
+    if(!ray(AIM.ox,AIM.oy,AIM.oz,dx,dy,dz,AIM.extra+85,RT))continue;
+    const x=RT.x,z=RT.z;let t=RT.y;
+    if(RT.ny!==1){let k=0;while(k<90&&solidAt(x,t+1,z)){t++;k++;}if(k>=90)continue;}
+    if(solidAt(x,t+1,z)||solidAt(x,t+2,z)||solidAt(x,t+3,z))continue;
+    if(solidAt(x+1,t-2,z)&&solidAt(x-1,t-2,z)&&solidAt(x,t-2,z+1)&&solidAt(x,t-2,z-1))continue;   // un rebord (toit, corniche), pas le sol
+    const px=x+0.5,py=t+1,pz=z+0.5,d=Math.hypot(px-ex,py-ey,pz-ez);if(d<7||d>85)continue;
+    const wx=px-AIM.ox,wy=py-AIM.oy,wz=pz-AIM.oz,dot=(wx*f[0]+wy*f[1]+wz*f[2])/Math.hypot(wx,wy,wz);if(dot<0.94)continue;
+    const s=(1-dot)*500+d*0.12+(py<P.y-10?8:0);if(s>=bs)continue;
+    const vx=px-ex,vy=py+0.6-ey,vz=pz-ez,L=Math.hypot(vx,vy,vz);
+    if(ray(ex,ey,ez,vx/L,vy/L,vz/L,L,RT)&&RT.t<L-1.6)continue;
+    best=[px,py,pz];bs=s;}
+  W.pt=best;}
+const SPK={};
+function spPhys(dt,jumpRaw,downRaw){
+  for(const k of ['swCD','zipCD','wallCD','perchT','trickT','relT','landT','rollT'])W[k]=Math.max(0,W[k]-dt);
+  W.scanT-=dt;
+  // entrées (comme dans Tisseur : L2 + ✕ = lance-pierre, L2 + R2 = point d'ancrage)
+  const L2=padL2,hp={jump:(keys.Space||tJump||padJump)&&!(padJump&&L2),swing:!!(keys.KeyR||keys.ShiftLeft||keys.ShiftRight||tWeb||(padWeb&&!L2)),
+    point:!!(keys.KeyX||tPoint||(padWeb&&L2)),sling:padJump&&L2,dodge:!!(keys.KeyC||padDown||tDown)},pp={};
+  for(const k in hp){pp[k]=hp[k]&&!SPK[k];SPK[k]=hp[k];}
+  const S=()=>W.s,gw=()=>W.s==='ground'||W.s==='wall';
+  W.ptT-=dt;if(W.ptT<=0&&W.s!=='zip'){W.ptT=0.1;scanPoint();}
+  if(W.camTurn){const k=W.camTurn*Math.min(1,dt*7);P.yaw+=k;W.camTurn-=k;if(Math.abs(W.camTurn)<1e-3)W.camTurn=0;}
+  let skip=false;
+  if(pp.point&&S()!=='zip'){
+    if(W.pt){if(S()==='swing')endSwing(false);const [tx,ty,tz]=W.pt,d=Math.hypot(tx-P.x,ty-P.y,tz-P.z);
+      W.s='zip';W.st=0;W.zip={fx:P.x,fy:P.y,fz:P.z,tx,ty,tz,t:0,dur:Math.max(0.2,d/60)};W.launchQ=false;W.wings=false;W.diving=false;rumbleW(0.1,0.3,60);}
+    else if(gw()&&W.slingT<0){W.slingT=0;W.jumpHold=-1;}
+    else webHint('Aucun point d’ancrage visé (cercle blanc)');}
+  if(pp.sling&&gw()&&W.slingT<0){W.slingT=0;W.jumpHold=-1;}
+  if(W.slingT>=0){W.slingT+=dt;
+    if(gw()){P.vx=P.vz=0;if(S()==='wall')P.vy=0;}
+    if(!(hp.point||hp.sling)||!gw()){
+      const ch=clamp(W.slingT/1.0,0.2,1);let dx=AIM.dx,dy=AIM.dy,dz=AIM.dz;if(dy<0.3){dy=0.3;const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;}
+      const v=26+40*ch;P.vx=dx*v;P.vy=dy*v;P.vz=dz*v;if(S()==='wall'){P.vx+=W.nx*6;P.vz+=W.nz*6;}
+      W.s='air';W.wallCD=0.4;W.slingT=-1;W.swCD=0.45;W.airT=0;rumbleW(0.6,0.5,140);W.relType='flip';W.relDur=W.relT=0.7;skip=true;}}
+  if(W.qW){W.qW=false;
+    if(S()==='air'||S()==='swing'){
+      if(W.wings)W.wings=false;
+      else if(P.y-groundBelow()<6)webHint('Trop bas pour les ailes : prends de la hauteur');
+      else{if(S()==='swing')endSwing(false);const hs=flat();W.wings=true;W.diving=false;rumbleW(0.1,0.4,120);
+        W.wYaw=hs>3?Math.atan2(P.vx,P.vz):Math.atan2(camFx(),camFz());W.wPitch=clamp(Math.atan2(P.vy,Math.max(hs,1)),-0.8,0.3);
+        W.wSpeed=clamp(Math.hypot(P.vx,P.vy,P.vz)*0.95,24,80);W.wBank=0;W.wTurn=0;}}}
+  if(W.qD){W.qD=false;if(S()==='air'||S()==='swing'){if(S()==='swing')endSwing(false);W.wings=false;W.diving=!W.diving;}}
+  if(W.qT){W.qT=false;if(S()==='air'&&W.trickT<=0&&!W.wings)airTrick();}
+  if(!skip)switch(W.s){
+    case 'ground':groundMove(dt,hp,pp,downRaw&&!keys.KeyC);break;
+    case 'air':airMove(dt,hp,pp);break;
+    case 'swing':swingMove(dt,hp,pp);break;
+    case 'wall':wallMove(dt,hp,pp);break;
+    case 'zip':zipMove(dt,pp);break;}
+  if(W.s==='zip'||W.s==='wall'){P.ground=false;return;}
+  // intégration par sous-pas + collisions
+  const sp=Math.hypot(P.vx,P.vy,P.vz),steps=Math.max(1,Math.ceil(sp*dt/0.4),W.s==='swing'?Math.ceil(dt*120):1),h=dt/steps;
+  const pre=[P.vx,P.vy,P.vz];let landed=false,wall=null;
+  for(let i=0;i<steps;i++){
+    if(moveAxis(1,P.vy*h)){if(P.vy<0)landed=true;P.vy=0;}
+    for(const ax of [0,2]){const d=(ax?P.vz:P.vx)*h;if(!d)continue;const sx=P.x,sy=P.y,sz=P.z;
+      if(moveAxis(ax,d)){
+        // une marche d'un bloc (trottoir…) : on la monte sans s'arrêter
+        if((W.s==='ground'||landed)&&!wallCell(ax===0?-Math.sign(d):0,ax===2?-Math.sign(d):0,P.y+1.3)){
+          const bx=P.x,bz=P.z;if(!moveAxis(1,1.02)&&!moveAxis(ax,d))continue;P.x=bx;P.y=sy;P.z=bz;}
+        wall=[ax===0?-Math.sign(d):0,ax===2?-Math.sign(d):0];if(ax)P.vz=0;else P.vx=0;}}
+    if(W.s==='swing')rope(h);}
+  if(landed){
+    if(W.s!=='ground'){
+      W.chain=0;const impact=pre[1],hsl=Math.hypot(pre[0],pre[2]);
+      if(W.s==='swing')W.st=0;
+      W.s='ground';W.wings=false;W.diving=false;W.relT=0;W.trickT=0;
+      if(impact<-26&&hsl<12){W.landHard=true;W.landDur=W.landT=0.5;P.vx*=0.2;P.vz*=0.2;rumbleW(0.8,0.7,160);}
+      else if(hsl>13){W.rollDur=W.rollT=0.5;W.landT=0;rumbleW(0.25,0.3,80);}
+      else if(impact<-9){W.landHard=false;W.landDur=W.landT=0.24;rumbleW(0.2,0.3,60);}
+      // survie : l'araignée encaisse beaucoup, et une roulade absorbe la chute
+      if(save.mode==='s'&&impact<-36&&!(hsl>13))hurt(Math.ceil((-impact-36)/2));}
+    W.coyote=0.12;W.airT=0;}
+  else if(W.s==='ground'){W.coyote-=dt;if(W.coyote<=0)W.s='air';}
+  if(wall&&(W.s==='air'||W.s==='swing'||W.s==='ground'))tryWall(wall[0],wall[1],pre,hp);
+  if(W.s==='air')W.airT+=dt;
+  P.ground=W.s==='ground';
+  {const vm=Math.hypot(P.vx,P.vy,P.vz);if(vm>95){const q=95/vm;P.vx*=q;P.vy*=q;P.vz*=q;}}}
 let webMsgT=0;
 function webHint(t){const e=$('webhint');if(t){e.textContent=t;e.style.opacity=1;webMsgT=1.4;}}
 function physics(dt){
@@ -1161,56 +1406,35 @@ function physics(dt){
   const surv=save.mode==='s';if(surv)P.fly=false;
   let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jy-gy,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx+gx;
   const jump=keys.Space||tJump||padJump,down=keys.ShiftLeft||keys.ShiftRight||tDown||padDown,sprint=keys.ControlLeft||keys.ControlRight||padSprint||(MOB&&Math.hypot(jx,jy)>0.95);
-  const spider=CFG.spider,web=spider&&!!(keys.KeyR||tWeb||padWeb),jumpP=jump&&!W.pj,webP=web&&!W.pw;W.pj=jump;W.pw=web;
-  W.cd=Math.max(0,W.cd-dt);W.zipCD=Math.max(0,W.zipCD-dt);W.scanT-=dt;
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+  {const ml=Math.hypot(f,s);inMz=ml>1?f/ml:f;inMx=ml>1?s/ml:s;}
   let wx=-sy*f+cy*s,wz=-cy*f-sy*s;const l=Math.hypot(wx,wz);if(l>1){wx/=l;wz/=l;}
   inW[0]=wx;inW[1]=wz;inL=Math.min(1,l);
   const eyeB=getB(Math.floor(P.x),Math.floor(P.y+1.5),Math.floor(P.z));
   P.water=getB(Math.floor(P.x),Math.floor(P.y+0.4),Math.floor(P.z))===WATER||eyeB===WATER;
-  if(P.fly||P.water){if(W.st)endSwing(false);W.air=false;}
-  if(P.fly||P.water||P.ground)W.gl=false;
-  let jumpW=jumpP;
-  if(spider&&jumpP&&!P.ground&&!P.fly&&!P.water&&!W.st&&!(W.air&&W.zipCD<=0)){glideToggle();jumpW=false;}
-  const swinging=W.st===1;
-  if(swinging)swingMove(dt,jumpP,web);
-  if(W.st===1){/* le balancement gère tout */}
-  else if(W.gl)glide(dt);
-  else if(W.air&&!P.ground&&!P.fly&&!P.water)webAir(dt,jumpW,down);
-  else{
-    const sp=P.fly?(sprint?24:11):P.water?3.2:(down?1.6:(sprint?5.8:4.3));
-    const hs=Math.hypot(P.vx,P.vz);
-    if(!P.ground&&!P.fly&&!P.water&&hs>sp*1.05){
-      // en l'air avec de l'élan : on garde la vitesse, on ne fait que l'orienter
-      P.vx+=wx*9*dt;P.vz+=wz*9*dt;
-      const ns=Math.hypot(P.vx,P.vz),cap=Math.max(sp,hs*(1-0.18*dt));if(ns>cap){P.vx*=cap/ns;P.vz*=cap/ns;}
-    }else{const acc=(P.fly||P.ground)?14:(P.water?5:3.5),k=Math.min(1,acc*dt);P.vx+=(wx*sp-P.vx)*k;P.vz+=(wz*sp-P.vz)*k;}
-    if(P.fly){P.vy+=(((jump?1:0)-(down?1:0))*sp*0.8-P.vy)*Math.min(1,10*dt);}
-    else if(P.water){P.vy-=10*dt;P.vy*=Math.max(0,1-2.5*dt);if(jump)P.vy=Math.min(P.vy+30*dt,3.6);}
-    else{P.vy-=28*dt;if(P.vy<-55)P.vy=-55;if(jump&&P.ground)P.vy=8.4;}
-  }
-  // TOILE au sol : petit bond, la toile part juste après
-  if(!W.st&&webP&&P.ground&&!P.fly&&!P.water){P.vy=9.5;W.chainSw=true;W.air=true;W.airT=0;}
-  // TOILE maintenue en l'air : nouvelle toile dès qu'on redescend (ou juste après un lâcher)
-  if(!W.st&&web&&!P.ground&&!P.fly&&!P.water&&W.cd<=0&&(P.vy<4||W.airT>0.8||(W.chainSw&&W.airT>0.12))){
-    if(W.scanT<=0){W.scanT=0.08;const a=findAnchor();if(a)startSwing(a);else{W.noA+=0.08;if(W.noA>0.6&&webMsgT<=0)webHint('Rien où accrocher : vise un arbre, une falaise ou une construction');}}
-  }else W.noA=0;
-  if(!P.ground)W.airT+=dt;
-  {const vm=Math.hypot(P.vx,P.vy,P.vz);if(vm>90){const q=90/vm;P.vx*=q;P.vy*=q;P.vz*=q;}}
+  if(CFG.spider&&!P.fly&&!P.water){spPhys(dt,jump,down);
+    if(P.y<-40){if(surv)hurt(99);else{save.p=null;spawn();}}return;}
+  if(CFG.spider&&W.s!=='air'){spReset();}
+  const sp=P.fly?(sprint?24:11):P.water?3.2:(down?1.6:(sprint?5.8:4.3));
+  const hs=Math.hypot(P.vx,P.vz);
+  if(!P.ground&&!P.fly&&!P.water&&hs>sp*1.05){
+    // en l'air avec de l'élan : on garde la vitesse, on ne fait que l'orienter
+    P.vx+=wx*9*dt;P.vz+=wz*9*dt;
+    const ns=Math.hypot(P.vx,P.vz),cap=Math.max(sp,hs*(1-0.18*dt));if(ns>cap){P.vx*=cap/ns;P.vz*=cap/ns;}
+  }else{const acc=(P.fly||P.ground)?14:(P.water?5:3.5),k=Math.min(1,acc*dt);P.vx+=(wx*sp-P.vx)*k;P.vz+=(wz*sp-P.vz)*k;}
+  if(P.fly){P.vy+=(((jump?1:0)-(down?1:0))*sp*0.8-P.vy)*Math.min(1,10*dt);}
+  else if(P.water){P.vy-=10*dt;P.vy*=Math.max(0,1-2.5*dt);if(jump)P.vy=Math.min(P.vy+30*dt,3.6);}
+  else{P.vy-=28*dt;if(P.vy<-55)P.vy=-55;if(jump&&P.ground)P.vy=8.4;}
   const vImp=P.vy,wasGround=P.ground;
-  const sub=Math.max(1,Math.ceil(Math.max(Math.abs(P.vx),Math.abs(P.vy),Math.abs(P.vz))*dt/0.4),W.st?4:1),h=dt/sub;
+  const sub=Math.max(1,Math.ceil(Math.max(Math.abs(P.vx),Math.abs(P.vy),Math.abs(P.vz))*dt/0.4)),h=dt/sub;
   P.ground=false;let bump=false;
   for(let i=0;i<sub;i++){
-    if(W.st===1)rope(h);
     if(moveAxis(1,P.vy*h)){if(P.vy<0)P.ground=true;P.vy=0;}
     if(moveAxis(0,P.vx*h)){P.vx=0;bump=true;}
     if(moveAxis(2,P.vz*h)){P.vz=0;bump=true;}}
-  if(P.ground){if(W.st)endSwing(false);W.air=false;W.gl=false;W.chain=0;W.chainSw=false;W.airT=0;}
-  // en l'air contre un mur en avançant : on grimpe comme une araignée
-  if(spider&&bump&&!P.fly&&!P.water&&!W.st&&f>0.3&&!solidAt(Math.floor(P.x),Math.floor(P.y+PH+0.2),Math.floor(P.z))){P.vy=Math.max(P.vy,web?9:(sprint?7:5.5));W.air=false;W.gl=false;}
   if(bump&&!P.fly&&(f||s)){if(P.water)P.vy=6.5;else if(MOB&&P.ground)P.vy=8.4;}
-  // dégâts de chute (survie) : l'araignée encaisse plus qu'un humain
-  {const T=spider?21:14;if(surv&&P.ground&&!wasGround&&!P.water&&vImp<-T)hurt(Math.ceil((-vImp-T)/2));}
+  // dégâts de chute (survie)
+  if(surv&&P.ground&&!wasGround&&!P.water&&vImp<-14)hurt(Math.ceil((-vImp-14)/2));
   if(P.ground&&P.fly&&down)P.fly=false;
   if(P.y<-40){if(surv)hurt(99);else{save.p=null;spawn();}}
 }
@@ -1250,7 +1474,7 @@ function craft(i){const r=RECIPES[i];if(!r||!canCraft(r))return;for(const k in r
 function hurt(n){if(save.mode!=='s'||state!=='play'||n<=0)return;save.hp=Math.max(0,save.hp-n);SV.t=0;
   const e=$('hurt');e.style.transition='none';e.style.opacity=1;requestAnimationFrame(()=>{e.style.transition='';e.style.opacity=0;});rumbleW(0.5,0.6,120);
   if(save.hp<=0)die();}
-function die(){state='dead';W.st=0;W.air=false;MN.p=0;P.vx=P.vy=P.vz=0;$('dead').hidden=false;$('touch').hidden=true;
+function die(){state='dead';spReset();MN.p=0;P.vx=P.vy=P.vz=0;$('dead').hidden=false;$('touch').hidden=true;
   for(const k in keys)keys[k]=false;mouseL=mouseR=false;if(document.pointerLockElement)document.exitPointerLock();}
 function respawn(){save.hp=20;SV.air=10;SV.t=9;const s=save.sp||findSpawn();if(!save.sp)save.sp=s;
   P.x=s[0];P.z=s[1];P.yaw=s[2];P.pitch=-0.12;P.y=SH.terrainH(Math.floor(P.x),Math.floor(P.z))+2;P.vx=P.vy=P.vz=0;needY=true;
@@ -1303,11 +1527,11 @@ function openInv(){renderInv();invOpen=true;$('inv').hidden=false;if(document.po
 function closeInv(){invOpen=false;$('inv').hidden=true;if(state==='play'&&!MOB)tryLock();}
 function invPick(b){if(b.dataset.r!==undefined){craft(+b.dataset.r);return;}hot[sel]=+b.dataset.id;drawBar();closeInv();}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)invPick(b);});
-function setMode(m){save.mode=m;hot=m==='s'?save.hotS:save.hotC;if(m==='s')P.fly=false;W.st=0;W.air=false;syncMode();drawBar();persist();}
+function setMode(m){save.mode=m;hot=m==='s'?save.hotS:save.hotC;if(m==='s')P.fly=false;spReset();syncMode();drawBar();persist();}
 function syncMode(){const sv=save.mode==='s';for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===save.mode);
   $('mtxt').textContent=sv?'Survie : casse les blocs pour les récolter, fabrique dans l’inventaire, et gare aux chutes et à la noyade (10 cœurs). Pas de vol.':'Créatif : tous les blocs à volonté, casse instantanée et vol libre.';
   if(CFG.spider)$('mtxt').textContent+=' Mode Spider-Man activé : toile, escalade, planeur et skin araignée, dans un New York en vrais blocs (ton monde normal t’attend si tu le désactives).';
-  $('spider').setAttribute('aria-pressed',CFG.spider);$('bHook').hidden=!CFG.spider;$('help').innerHTML=helpHTML();
+  $('spider').setAttribute('aria-pressed',CFG.spider);$('bHook').hidden=!CFG.spider;$('bWing').hidden=!CFG.spider;$('bPoint').hidden=!CFG.spider;$('help').innerHTML=helpHTML();
   $('sv').hidden=!sv;$('bFly').hidden=sv;$('bInv').textContent=sv?'Sac':'Blocs';SV.hp=-1;SV.ai=-1;if(sv)drawSV();}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 syncMode();
@@ -1315,17 +1539,17 @@ $('respawn').onclick=respawn;
 function setSpider(on){if(on===CFG.spider)return;if(started)persist();CFG.spider=on;store.set('voxelia-cfg',CFG);
   EPOCH++;for(const c of chunks.values())dispose(c);chunks.clear();uploads.length=0;
   save=loadSave();SH.setStyle(on);SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed,tall:on?1:0});}
-  hot=save.mode==='s'?save.hotS:save.hotC;sel=0;W.st=0;W.air=false;P.fly=false;spawn();started=false;$('play').textContent='Chargement…';syncMode();drawBar();}
+  hot=save.mode==='s'?save.hotS:save.hotC;sel=0;spReset();P.fly=false;spawn();started=false;$('play').textContent='Chargement…';syncMode();drawBar();}
 $('spider').onclick=()=>setSpider(!CFG.spider);
 $('invClose').onclick=closeInv;
 
 function helpHTML(){const sp=CFG.spider;
-  const pad=sp?'<br><br><b>Manette</b> : stick gauche se déplacer · stick droit regarder · <kbd>R2</kbd>/<kbd>RT</kbd> toile (maintenir) · <kbd>✕</kbd>/<kbd>A</kbd> sauter, lâcher la toile, tire-toile, puis planeur · <kbd>◯</kbd>/<kbd>B</kbd> plonger · <kbd>R1</kbd>/<kbd>RB</kbd> casser · <kbd>L2</kbd>/<kbd>LT</kbd> poser · <kbd>L1</kbd> ou croix ◀ ▶ choisir · <kbd>△</kbd>/<kbd>Y</kbd> inventaire · <kbd>R3</kbd> vue · <kbd>L3</kbd> courir · <kbd>Start</kbd> pause'
+  const pad=sp?'<br><br><b>Manette</b> (comme Tisseur) : stick gauche se déplacer · stick droit regarder · <kbd>R2</kbd> toile (maintenir ; au sol : courir) · <kbd>✕</kbd> sauter, lâcher la toile, tire-toile en l\'air · <kbd>R2</kbd> + <kbd>✕</kbd> maintenu : saut chargé · <kbd>△</kbd> ailes en l\'air (au sol : inventaire) · <kbd>L2</kbd> + <kbd>✕</kbd> lance-pierre · <kbd>L2</kbd> + <kbd>R2</kbd> point d\'ancrage (cercle blanc) · <kbd>L3</kbd> plongeon · <kbd>□</kbd> figure · <kbd>◯</kbd> se décrocher du mur · <kbd>R1</kbd> casser · <kbd>L1</kbd> poser · croix ◀ ▶ choisir · <kbd>R3</kbd> vue · <kbd>Options</kbd> pause'
    :'<br><br><b>Manette</b> : stick gauche se déplacer · stick droit regarder · <kbd>A</kbd>/<kbd>✕</kbd> sauter · <kbd>B</kbd>/<kbd>◯</kbd> descendre · <kbd>RT</kbd>/<kbd>R2</kbd> casser · <kbd>LT</kbd>/<kbd>L2</kbd> poser · <kbd>LB</kbd> <kbd>RB</kbd> ou croix ◀ ▶ choisir · <kbd>Y</kbd>/<kbd>△</kbd> inventaire · <kbd>R3</kbd> changer de vue · croix ▲ voler (créatif) · <kbd>L3</kbd> courir · <kbd>Start</kbd> pause';
   const menu='<br><br><b>Menu à la manette</b> : stick ou croix pour choisir · <kbd>✕</kbd>/<kbd>A</kbd> valider · ◀ ▶ régler un curseur · <kbd>◯</kbd>/<kbd>B</kbd> ou <kbd>Start</kbd> reprendre';
-  const web=sp?'<br><br><b>Spider-Man</b> : maintiens <kbd>R</kbd> (ou TOILE) pour te balancer, les toiles s\'enchaînent seules sur les immeubles devant toi. Saut pendant le balancement = lâcher (en fin d\'arc : lâcher parfait). Saut en l\'air juste après une toile = tire-toile ; saut en l\'air sinon (ou <kbd>G</kbd>) = planeur : regarde vers le bas pour prendre de la vitesse, vers le haut pour remonter. <kbd>Maj</kbd> en l\'air = plongeon. Avance contre un mur pour l\'escalader.':'';
+  const web=sp?'<br><br><b>Spider-Man</b> : en l\'air, maintiens <kbd>R</kbd> ou <kbd>Maj</kbd> (TOILE) pour te balancer, les toiles s\'enchaînent seules. <kbd>Espace</kbd> pendant le balancement = lâcher (en fin d\'arc : lâcher parfait), en l\'air = tire-toile. Au sol, TOILE = courir, TOILE + <kbd>Espace</kbd> maintenu = saut chargé. Fonce dans un mur pour y courir (TOILE) ou ramper. <kbd>G</kbd> ailes, <kbd>C</kbd> plongeon, <kbd>X</kbd> point d\'ancrage visé (au sol, maintenir puis lâcher = lance-pierre), clic dans le vide en l\'air = figure.':'';
   return (MOB?'Glisse à gauche pour te déplacer, à droite pour regarder. Maintiens « Casser » sur un bloc pour le récolter en survie. « Vue » change de caméra, « Vol » active le vol libre en créatif, « Sac » ouvre l\'inventaire.':
- '<kbd>ZQSD</kbd>/<kbd>WASD</kbd> se déplacer · <kbd>Espace</kbd> sauter · <kbd>Ctrl</kbd> courir · <kbd>Maj</kbd> descendre · clic gauche casser (maintenir en survie) · clic droit poser · <kbd>1-9</kbd>/molette choisir · clic molette copier · <kbd>E</kbd> inventaire'+(sp?' · <kbd>R</kbd> toile · <kbd>G</kbd> planeur':'')+' · <kbd>V</kbd> ou <kbd>F5</kbd> changer de vue · double <kbd>Espace</kbd> ou <kbd>F</kbd> voler (créatif) · <kbd>Échap</kbd> pause')+web+pad+menu;}
+ '<kbd>ZQSD</kbd>/<kbd>WASD</kbd> se déplacer · <kbd>Espace</kbd> sauter · <kbd>Ctrl</kbd> courir · <kbd>Maj</kbd> descendre · clic gauche casser (maintenir en survie) · clic droit poser · <kbd>1-9</kbd>/molette choisir · clic molette copier · <kbd>E</kbd> inventaire'+' · <kbd>V</kbd> ou <kbd>F5</kbd> changer de vue · double <kbd>Espace</kbd> ou <kbd>F</kbd> voler (créatif) · <kbd>Échap</kbd> pause')+web+pad+menu;}
 
 function syncUI(){$('sRd').max=MOB?14:24;$('sRd').value=CFG.rd;$('vRd').textContent=CFG.rd+' chunks';$('sRes').value=CFG.res;$('vRes').textContent=CFG.res+' %';
   $('sFov').value=CFG.fov;$('vFov').textContent=CFG.fov+'°';$('sSens').value=CFG.sens;$('vSens').textContent=(+CFG.sens).toFixed(1);
@@ -1350,7 +1574,7 @@ let nwT=0;
 $('newWorld').onclick=()=>{const b=$('newWorld');if(!nwT){b.textContent='Confirmer : effacer ce monde ?';nwT=setTimeout(()=>{b.textContent='Nouveau monde';nwT=0},3500);return;}
   clearTimeout(nwT);nwT=0;b.textContent='Nouveau monde';
   EPOCH++;for(const c of chunks.values())dispose(c);chunks.clear();uploads.length=0;
-  save={seed:(Math.random()*2147483647)|0,edits:{},mode:save.mode,hotC:save.hotC,hotS:[0,0,0,0,0,0,0,0,0],inv:{},hp:20};hot=save.mode==='s'?save.hotS:save.hotC;drawBar();W.st=0;W.air=false;SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed,tall:CFG.spider?1:0});}
+  save={seed:(Math.random()*2147483647)|0,edits:{},mode:save.mode,hotC:save.hotC,hotS:[0,0,0,0,0,0,0,0,0],inv:{},hp:20};hot=save.mode==='s'?save.hotS:save.hotC;drawBar();spReset();SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed,tall:CFG.spider?1:0});}
   spawn();started=false;$('play').textContent='Chargement…';persist();};
 
 // ---------- Entrées ----------
@@ -1366,11 +1590,11 @@ addEventListener('keydown',e=>{
   if(state==='dead'){if(e.code==='Enter')respawn();return;}
   if(state!=='play'){if(e.code==='Enter'&&!$('play').disabled)play();return;}
   keys[e.code]=true;
-  if(e.code==='Space'){e.preventDefault();if(!e.repeat&&save.mode==='c'&&!W.st&&!W.air){const t=performance.now();if(t-lastSpace<280){P.fly=!P.fly;P.vy=0;lastSpace=0;}else lastSpace=t;}}
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat&&save.mode==='c'&&!CFG.spider){const t=performance.now();if(t-lastSpace<280){P.fly=!P.fly;P.vy=0;lastSpace=0;}else lastSpace=t;}}
   if((e.code==='KeyV'||e.code==='F5')&&!e.repeat){e.preventDefault();cycleView();}
   if(e.code==='KeyF'&&!e.repeat&&save.mode==='c'){P.fly=!P.fly;P.vy=0;}
   if(e.code==='KeyE'&&!e.repeat)openInv();
-  if(e.code==='KeyG'&&!e.repeat)glideToggle();
+  if(CFG.spider&&!e.repeat){if(e.code==='KeyG')W.qW=true;if(e.code==='KeyC')W.qD=true;}
   if(e.code==='Escape'&&lockFailed)pause();
   if(/^Digit[1-9]$/.test(e.code))selectSlot(+e.code[5]-1);
   if(e.code.startsWith('Control')||e.code==='Tab'||e.code.startsWith('Arrow'))e.preventDefault();});
@@ -1380,6 +1604,7 @@ let mouseL=false,mouseR=false,rep=0,dragX=0,dragY=0,dragged=false;
 cv.addEventListener('mousedown',e=>{if(MOB||state!=='play'||invOpen)return;
   if(!locked&&!lockFailed){tryLock();return;}
   dragX=e.clientX;dragY=e.clientY;dragged=false;
+  if(e.button===0&&CFG.spider&&locked&&!HIT.ok&&!P.fly&&(W.s==='air'||W.s==='swing')){W.qT=true;return;}
   if(e.button===0){if(locked||save.mode==='s'){if(locked)act('break');mouseL=true;rep=0.3;}}
   else if(e.button===2){act('place');mouseR=true;rep=0.3;}
   else if(e.button===1){pick();e.preventDefault();}});
@@ -1411,11 +1636,13 @@ hold('bDown',()=>{tDown=true;},()=>{tDown=false;});
 hold('bBreak',()=>{act('break');tBreak=true;rep=0.3;},()=>{tBreak=false;});
 hold('bPlace',()=>{act('place');tPlace=true;rep=0.3;},()=>{tPlace=false;});
 hold('bHook',()=>{tWeb=true;},()=>{tWeb=false;});
+hold('bPoint',()=>{tPoint=true;},()=>{tPoint=false;});
+$('bWing').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(W.s==='air'||W.s==='swing')W.qW=true;});
 $('bView').onclick=cycleView;
 $('bFly').onclick=()=>{if(save.mode==='c'){P.fly=!P.fly;P.vy=0;}};
 $('bInv').onclick=openInv;$('bPause').onclick=pause;
 // Manette (API Gamepad, disposition standard Xbox / PlayStation)
-let padWeb=false,gx=0,gy=0,padJump=false,padDown=false,padSprint=false,padBreak=false,padPlace=false,padPrev=[],invIdx=0,padNav=0;
+let padWeb=false,padL2=false,gx=0,gy=0,padJump=false,padDown=false,padSprint=false,padBreak=false,padPlace=false,padPrev=[],invIdx=0,padNav=0;
 const dzn=v=>Math.abs(v)<0.16?0:(v-Math.sign(v)*0.16)/0.84;
 function toast(t){$('bname').textContent=t;$('bname').style.opacity=1;nameT=2.2;}
 addEventListener('gamepadconnected',e=>toast('Manette connectée'));
@@ -1446,7 +1673,7 @@ function menuPad(dt,B,pr,ax,ay){
   if(pr(1)&&started&&!$('play').disabled)play(true);}
 function pollPad(dt){
   let ps=[];try{ps=navigator.getGamepads?navigator.getGamepads()||[]:[];}catch(e){}let g=null;for(const p of ps)if(p&&p.connected){g=p;break;}
-  gx=gy=0;padJump=padDown=padSprint=padBreak=padPlace=padWeb=false;if(!g)return;
+  gx=gy=0;padJump=padDown=padSprint=padBreak=padPlace=padWeb=padL2=false;if(!g)return;
   const cur=g.buttons.map(b=>!!(b&&(b.pressed||b.value>0.5))),prev=padPrev,B=i=>!!cur[i],pr=i=>B(i)&&!prev[i];padPrev=cur;
   const ax=dzn(g.axes[0]||0),ay=dzn(g.axes[1]||0),rx=dzn(g.axes[2]||0),ry=dzn(g.axes[3]||0);
   if((ax||ay||rx||ry||cur.some(Boolean))&&MOB&&state==='play')$('touch').hidden=true;
@@ -1459,12 +1686,15 @@ function pollPad(dt){
   if(state==='dead'){if(pr(0)||pr(9))respawn();return;}
   if(state!=='play'){menuPad(dt,B,pr,ax,ay);return;}
   gx=ax;gy=ay;look(rx*Math.abs(rx)*2.8*dt,ry*Math.abs(ry)*2.2*dt);
-  const spd=CFG.spider,bB=spd?5:7;   // mode Spider-Man : R2 = toile (comme Tisseur), R1 = casser
-  padJump=B(0);padDown=B(1);padSprint=B(10);padBreak=B(bB);padPlace=B(6);padWeb=spd&&(B(7)||B(2));
-  if(pr(bB)&&save.mode==='c'){act('break');rep=0.3;rumble();}if(pr(6)){act('place');rep=0.3;}
-  if(pr(4)||pr(14))selectSlot(sel-1);if((!spd&&pr(5))||pr(15))selectSlot(sel+1);
+  // mode Spider-Man : les commandes de Tisseur (R2 toile, ✕ saut, △ ailes, L2 + ✕ lance-pierre, L2 + R2 point d'ancrage,
+  // L3 plongeon, □ figure) ; R1 casse, L1 pose, la croix change de bloc
+  const spd=CFG.spider,bB=spd?5:7,pB=spd?4:6,airS=spd&&(W.s==='air'||W.s==='swing')&&!P.fly&&!P.water;
+  padL2=spd&&B(6);padJump=B(0);padDown=B(1);padSprint=!spd&&B(10);padBreak=B(bB);padPlace=B(pB);padWeb=spd&&B(7);
+  if(pr(bB)&&save.mode==='c'){act('break');rep=0.3;rumble();}if(pr(pB)){act('place');rep=0.3;}
+  if(spd){if(pr(10))W.qD=true;if(pr(2))W.qT=true;}
+  if((!spd&&pr(4))||pr(14))selectSlot(sel-1);if((!spd&&pr(5))||pr(15))selectSlot(sel+1);
   if((pr(12)||pr(8))&&save.mode==='c'){P.fly=!P.fly;P.vy=0;}if(pr(13))pick();if(pr(11))cycleView();
-  if(pr(3)){openInv();invMark();}if(pr(9))pause();
+  if(pr(3)){if(airS)W.qW=true;else{openInv();invMark();}}if(pr(9))pause();
   function rumble(){try{g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:45,strongMagnitude:0.25,weakMagnitude:0.4});}catch(e){}}
 }
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&MOB&&state==='play')$('touch').hidden=false;},true);
@@ -1491,26 +1721,181 @@ function seg(a,b,th,c,ex,ey,ez){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=M
   const r2x=r1y*nz-r1z*ny,r2y=r1z*nx-r1x*nz,r2z=r1x*ny-r1y*nx;
   PM.set([r1x*th,r1y*th,r1z*th,0,r2x*th,r2y*th,r2z*th,0,dx,dy,dz,0,(a[0]+b[0])/2-ex,(a[1]+b[1])/2-ey,(a[2]+b[2])/2-ez,1]);
   gl.uniformMatrix4fv(BX.u.uM,false,PM);gl.uniform3fv(BX.u.uCol,c);gl.drawArrays(gl.TRIANGLES,0,36);}
+// ---------- Animations de l'homme-araignée (celles de Tisseur, membres d'un seul bloc) ----------
+// Mêmes poses que Tisseur ; sans coude ni genou, chaque membre pivote à l'épaule ou à la hanche
+// et vise là où serait la main (ou le pied) du membre plié.
+const POSE_K=['figX','figZ','figY','figH','bodyX','bodyY','bodyZ','headX','aLx','aLy','aLz','fL','aRx','aRy','aRz','fR','lLx','lLz','kL','lRx','lRz','kR'];
+const pose={},tp={};for(const k of POSE_K)pose[k]=tp[k]=0;
+const AN={t:0,runPh:0,prevYaw:0,bank:0,u:[0,1,0],f:[0,0,1],crawl:[0,1,0],fx:0,fy:0,fz:0};
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+const bell=(x,c,w)=>smooth(1-Math.abs(x-c)/w);
+const HAND={L:[0,0,0],R:[0,0,0]},JNT={sL:[0,0,0],sR:[0,0,0],hL:[0,0,0],hR:[0,0,0]};
+function mRZ(m,a){const c=Math.cos(a),s=Math.sin(a);for(let i=0;i<3;i++){const x=m[i],y=m[4+i];m[i]=x*c+y*s;m[4+i]=-x*s+y*c;}}
+function eul(m,x,y,z){if(x)mRX(m,x);if(y)mRY(m,y);if(z)mRZ(m,z);}
+function nrm(v){const l=Math.hypot(v[0],v[1],v[2])||1;v[0]/=l;v[1]/=l;v[2]/=l;return v;}
+function crs(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function spPose(dt){
+  const s=W.s,vy=P.vy,sp=flat(),held=SPK;AN.t+=dt;
+  // orientation du corps (convention de Tisseur : avant = (sin, cos))
+  if(s==='ground'||s==='air'){if(sp>1.5&&W.trickT<=0)W.by+=angD(W.by,Math.atan2(P.vx,P.vz))*Math.min(1,dt*12);}
+  if(s==='swing')W.by+=angD(W.by,Math.atan2(W.dx,W.dz))*Math.min(1,dt*10);
+  if(s==='zip'&&W.zip){const dx=W.zip.tx-W.zip.fx,dz=W.zip.tz-W.zip.fz;if(Math.hypot(dx,dz)>1)W.by+=angD(W.by,Math.atan2(dx,dz))*Math.min(1,dt*14);}
+  if(W.wings)W.by+=angD(W.by,Math.atan2(P.vx,P.vz))*Math.min(1,dt*8);
+  if(s==='wall')W.by=Math.atan2(-W.nx,-W.nz);
+  const yawRate=dt>0?angD(AN.prevYaw,W.by)/dt:0;AN.prevYaw=W.by;
+  AN.bank+=(clamp(-yawRate*0.22,-0.7,0.7)*clamp(sp/20,0,1)-AN.bank)*Math.min(1,dt*6);const bank=AN.bank;
+  const wallRun=s==='wall'&&(held.swing||W.wallUp>0.5||Math.abs(W.wallSide)>4);
+  // orientation visée : debout, pieds sur la façade (course) ou à plat contre elle (reptation)
+  let U=[0,1,0],F=[Math.sin(W.by),0,Math.cos(W.by)];
+  if(wallRun){U=[W.nx,0,W.nz];F=[P.vx,P.vy,P.vz];const d=F[0]*U[0]+F[2]*U[2];F[0]-=U[0]*d;F[2]-=U[2]*d;if(Math.hypot(F[0],F[1],F[2])<1)F=[0,1,0];nrm(F);}
+  else if(s==='wall'){const n=[W.nx,0,W.nz];let d=[P.vx,P.vy,P.vz];const k=d[0]*n[0]+d[2]*n[2];d[0]-=n[0]*k;d[2]-=n[2]*k;
+    const still=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]<0.5;if(still)d=AN.crawl[1]<-0.3?[-n[2],0,n[0]]:[0,1,0];nrm(d);
+    const r=Math.min(1,dt*(still?1.2:6));for(let i=0;i<3;i++)AN.crawl[i]+=(d[i]-AN.crawl[i])*r;nrm(AN.crawl);
+    U=AN.crawl.slice();F=[-n[0],0,-n[2]];}
+  {const r=1-Math.exp(-(s==='ground'?20:11)*dt);for(let i=0;i<3;i++){AN.u[i]+=(U[i]-AN.u[i])*r;AN.f[i]+=(F[i]-AN.f[i])*r;}
+    nrm(AN.u);const k=AN.f[0]*AN.u[0]+AN.f[1]*AN.u[1]+AN.f[2]*AN.u[2];for(let i=0;i<3;i++)AN.f[i]-=AN.u[i]*k;
+    if(Math.hypot(AN.f[0],AN.f[1],AN.f[2])<1e-3)AN.f=F.slice();nrm(AN.f);}
+  for(const k of POSE_K)tp[k]=0;tp.fL=tp.fR=-0.2;tp.kL=tp.kR=0.08;tp.aLz=-0.08;tp.aRz=0.08;
+  let rate=14,fx=0,fy=0,fz=0;
+  if(s==='ground'){
+    rate=16;
+    if(W.rollT>0){const k=smooth(1-W.rollT/W.rollDur);fx=k*Math.PI*2;
+      tp.figH=-0.45*bell(k,0.5,0.7);tp.bodyX=1.0;tp.headX=0.6;tp.lLx=tp.lRx=-1.6;tp.kL=tp.kR=2.2;tp.aLx=tp.aRx=-0.9;tp.fL=tp.fR=-1.5;rate=30;}
+    else if(W.landT>0){const k=smooth(W.landT/W.landDur);
+      if(W.landHard){tp.figH=-0.55*k;tp.figX=0.45*k;tp.bodyX=0.35*k;tp.lLx=-1.45*k;tp.kL=2.1*k;tp.lRx=0.35*k;tp.kR=1.9*k;
+        tp.aRx=-0.25*k;tp.aRz=0.15;tp.fR=-0.05;tp.aLx=0.7*k;tp.aLz=-1.0*k;tp.fL=-0.3;tp.headX=-0.45*k;}
+      else{tp.figH=-0.3*k;tp.figX=0.25*k;tp.lLx=tp.lRx=-0.7*k;tp.kL=tp.kR=1.3*k;tp.aLz=-0.7*k;tp.aRz=0.7*k;tp.aLx=tp.aRx=-0.3*k;tp.headX=-0.2*k;}
+      rate=30;}
+    else if(W.jumpHold>=0||W.slingT>=0){const c=W.slingT>=0?clamp(W.slingT,0,1):clamp(W.jumpHold/0.45,0,1);
+      tp.figH=-0.25-0.3*c;tp.lLx=tp.lRx=-0.8-0.4*c;tp.kL=tp.kR=1.4+0.7*c;tp.figX=0.35;
+      if(W.slingT>=0){tp.figX=-0.25*c;tp.aLx=tp.aRx=-2.1;tp.fL=tp.fR=-0.15;tp.aLz=-0.25;tp.aRz=0.25;tp.headX=0.2;fx=Math.sin(AN.t*60)*0.02*c;}
+      else{tp.aLx=tp.aRx=0.5;tp.fL=tp.fR=-0.4;tp.bodyX=0.3;}
+      rate=18;}
+    else if(sp<0.8){const br=Math.sin(AN.t*2.1),onRoof=P.y>24;
+      if(onRoof&&W.perchIdle>0.6){tp.figH=-0.5;tp.figX=0.55;tp.lLx=-1.3;tp.lRx=-1.0;tp.lLz=-0.35;tp.lRz=0.35;tp.kL=2.0;tp.kR=1.8;
+        tp.aLx=-0.6;tp.aRx=-0.3;tp.aLz=-0.35;tp.aRz=0.2;tp.fL=-0.4;tp.fR=-0.6;tp.headX=-0.5+br*0.03;tp.bodyX=0.15+br*0.02;}
+      else{tp.bodyX=0.03+br*0.015;tp.aLz=-0.13-br*0.02;tp.aRz=0.13+br*0.02;tp.fL=tp.fR=-0.3;tp.lLz=-0.05;tp.lRz=0.05;tp.headX=br*0.02-clamp(P.pitch*0.6,-0.6,0.6);}
+      rate=6;}
+    else{const sprint=held.swing&&sp>12,f=clamp(0.5+sp/14,0.55,1.35);
+      AN.runPh+=dt*Math.PI*2*Math.max(sp,1.6)/(2.0+sp*0.16);
+      const sn=Math.sin(AN.runPh),cs=Math.cos(AN.runPh);
+      tp.lLx=sn*0.95*f;tp.lRx=-sn*0.95*f;tp.kL=0.15+Math.max(0,-cs)*1.5*f;tp.kR=0.15+Math.max(0,cs)*1.5*f;
+      tp.aLx=-sn*0.85*f;tp.aRx=sn*0.85*f;tp.fL=tp.fR=sprint?-1.6:-1.15;tp.aLz=-0.12;tp.aRz=0.12;
+      tp.figX=(sprint?0.32:0.12)*f;tp.bodyY=sn*0.18*f;tp.figZ=bank*0.8;tp.figH=Math.abs(cs)*0.07*f-0.05;tp.headX=-tp.figX*0.6;
+      if(sprint){tp.aLx=0.55-sn*0.4;tp.aRx=0.55+sn*0.4;tp.fL=tp.fR=-0.5;}
+      rate=22;}}
+  else if(s==='swing'){
+    // le corps entier s'aligne sur la corde
+    const rx=W.px-P.x,ry=W.py-P.y,rz=W.pz-P.z,sy=Math.sin(W.by),cy=Math.cos(W.by);
+    const fwd=rx*sy+rz*cy,lat=rx*cy-rz*sy;
+    tp.figX=clamp(Math.atan2(fwd,ry),-1.25,1.25);tp.figZ=clamp(-Math.atan2(lat,ry)*0.5,-0.5,0.5)+bank*0.6;tp.headX=-tp.figX*0.55;
+    const ph=phase(),dn=smooth((-ph-0.05)/0.5),bot=bell(ph,0,0.45),up=smooth((ph-0.05)/0.45);
+    const Lh=W.hand==='L',side=Lh?-1:1,wa=Lh?'aL':'aR',fa=Lh?'aR':'aL',wf=Lh?'fL':'fR',ff=Lh?'fR':'fL';
+    tp[wa+'x']=-Math.PI+0.12;tp[wa+'z']=side*0.12;tp[wf]=-0.05;
+    tp[fa+'x']=0.5*dn-0.3*bot-1.5*up;tp[fa+'z']=-side*(0.9-0.4*up);tp[ff]=-0.4-0.6*bot;
+    const v=W.swVar;
+    if(v===0){tp.lLx=0.35*dn-1.1*bot-1.25*up;tp.kL=0.5*dn+1.6*bot+0.25*up;tp.lRx=0.15*dn-0.5*bot-0.85*up;tp.kR=0.25*dn+1.1*bot+0.5*up;}
+    else if(v===1){tp[fa+'x']=-2.85;tp[fa+'z']=side*0.25;tp[ff]=-0.35;
+      tp.lLx=-0.9*bot-1.3*up+0.5*dn;tp.kL=0.3+0.8*bot;tp.lRx=0.6*bot-0.4*up+0.2*dn;tp.kR=0.9*bot+0.6*up;}
+    else if(v===2){tp.lLx=tp.lRx=0.2*dn-1.7*bot-1.0*up;tp.kL=tp.kR=0.4*dn+2.3*bot+0.9*up;tp[fa+'x']=-1.0*bot-1.4*up;tp[ff]=-1.7*bot-0.3;}
+    else{tp.figX+=0.25*(dn+bot);tp.lLx=tp.lRx=0.3*(dn+bot)-0.9*up;tp.kL=tp.kR=0.1+0.6*up;tp.lLz=-0.06;tp.lRz=0.06;tp[fa+'x']=-1.7*(dn+bot)-1.4*up;tp[ff]=-0.1;}
+    rate=11;}
+  else if(s==='wall'){const mv=Math.hypot(P.vx,P.vy,P.vz);
+    if(wallRun){AN.runPh+=dt*Math.PI*2*mv/(2.6+mv*0.12);const sn=Math.sin(AN.runPh),cs=Math.cos(AN.runPh),f=clamp(mv/9,0.4,1.3);
+      tp.lLx=sn*0.95*f;tp.lRx=-sn*0.95*f;tp.kL=0.15+Math.max(0,-cs)*1.5*f;tp.kR=0.15+Math.max(0,cs)*1.5*f;
+      tp.aLx=0.5-sn*0.4;tp.aRx=0.5+sn*0.4;tp.fL=tp.fR=-0.6;tp.aLz=-0.2;tp.aRz=0.2;tp.figX=0.3;tp.headX=-0.3;tp.figH=Math.abs(cs)*0.06-0.04;rate=20;}
+    else{if(mv>0.5)AN.runPh+=dt*Math.PI*2*mv/2.2;const sn=Math.sin(AN.runPh),cs=Math.cos(AN.runPh),m=mv>0.5?1:0;
+      tp.headX=-1.05;tp.aLx=-2.35+sn*0.55*m;tp.aRx=-2.35-sn*0.55*m;tp.aLz=-0.75;tp.aRz=0.75;
+      tp.fL=-1.0-Math.max(0,cs)*0.5*m;tp.fR=-1.0-Math.max(0,-cs)*0.5*m;
+      tp.lLx=-0.75-sn*0.45*m;tp.lRx=-0.75+sn*0.45*m;tp.lLz=-0.65;tp.lRz=0.65;tp.kL=1.5+Math.max(0,-cs)*0.5*m;tp.kR=1.5+Math.max(0,cs)*0.5*m;tp.figH=-0.15;rate=14;}}
+  else if(s==='zip'&&W.zip){const z=W.zip,t=z.t,pitch=Math.atan2(Math.hypot(z.tx-z.fx,z.tz-z.fz),z.ty-z.fy);
+    if(t<0.78){tp.figX=clamp(pitch,0.2,1.4);tp.aLx=tp.aRx=-Math.PI+0.25;tp.aLz=0.2;tp.aRz=-0.2;tp.fL=tp.fR=-0.05;tp.lLx=0.35;tp.lRx=0.15;tp.kL=0.7;tp.kR=0.4;tp.headX=-tp.figX*0.6;}
+    else{tp.figX=0.3;tp.lLx=tp.lRx=-1.5;tp.kL=tp.kR=2.0;tp.aLx=tp.aRx=0.3;tp.aLz=-0.9;tp.aRz=0.9;}
+    rate=18;}
+  else{
+    if(W.wings){const pitch=Math.atan2(-vy,Math.max(1,sp));
+      tp.figX=clamp(1.35+pitch*0.5,1.0,2.2);tp.figZ=W.wBank*1.1;
+      const fl=Math.sin(AN.t*17)*0.05*clamp(sp/30,0.3,1.3);
+      tp.aLz=-1.5-fl-W.wBank*0.25;tp.aRz=1.5+fl-W.wBank*0.25;tp.aLx=tp.aRx=0.12+Math.max(0,-W.wPitch)*0.3;tp.fL=tp.fR=0;
+      tp.lLz=-0.14;tp.lRz=0.14;tp.kL=tp.kR=0.05;tp.headX=-1.0;fz=Math.sin(AN.t*9)*0.02*clamp(sp/40,0,1);rate=8;}
+    else if(W.diving){tp.figX=2.75;tp.aLx=tp.aRx=0.25;tp.aLz=-0.12;tp.aRz=0.12;tp.fL=tp.fR=0;tp.lLz=-0.04;tp.lRz=0.04;tp.headX=-0.6;fz=Math.sin(AN.t*13)*0.04;rate=9;}
+    else if(W.trickT>0){const k=smooth(1-W.trickT/0.55),kind=W.trickKind;
+      if(kind===0){fx=k*Math.PI*2;tp.lLx=tp.lRx=-1.6;tp.kL=tp.kR=2.1;tp.aLx=tp.aRx=-1.0;tp.fL=tp.fR=-1.6;}
+      else if(kind===1){fy=k*Math.PI*2;tp.aLz=-1.5;tp.aRz=1.5;tp.lLz=-0.9;tp.lRz=0.9;tp.fL=tp.fR=0;}
+      else if(kind===2){fz=k*Math.PI*2;tp.aLz=-2.6;tp.aRz=2.6;tp.lLz=-0.7;tp.lRz=0.7;tp.fL=tp.fR=0;}
+      else{fx=-k*Math.PI*2;fy=k*Math.PI;tp.lLx=-1.3;tp.lRx=0.9;tp.kL=0.3;tp.aLx=-2.8;tp.aRx=0.6;}
+      rate=20;}
+    else if(W.relT>0){const k=smooth(1-W.relT/W.relDur),ty=W.relType;
+      if(ty==='flip'){fx=k*Math.PI*2;tp.lLx=tp.lRx=-1.5*bell(k,0.5,0.6);tp.kL=tp.kR=2.0*bell(k,0.5,0.6);tp.aLx=tp.aRx=-1.0;tp.fL=tp.fR=-1.4;tp.aLz=-0.4;tp.aRz=0.4;}
+      else if(ty==='cork'){fy=k*Math.PI*2*W.relDir;tp.figX=0.5;tp.aLx=-2.6;tp.aRx=0.4;tp.aRz=0.3;tp.lLx=-0.3;tp.lRx=0.4;tp.kL=0.5;tp.kR=0.2;}
+      else if(ty==='zip'){tp.figX=0.7;tp.aLx=tp.aRx=-2.6+1.6*k;tp.fL=tp.fR=-0.1-0.8*k;tp.lLx=0.5-1.4*k;tp.lRx=0.3-0.6*k;tp.kL=0.4+0.8*k;tp.kR=0.9;}
+      else{tp.lLx=-1.2*bell(k,0.4,0.6);tp.lRx=-0.6;tp.kL=1.6*bell(k,0.4,0.6);tp.kR=0.9;tp.aLz=-0.9;tp.aRz=0.9;tp.aLx=tp.aRx=-0.5;tp.figX=0.35;}
+      rate=18;}
+    else{const rise=smooth(vy/8),fall=smooth(-vy/10),fast=smooth((sp-16)/14),bk=Math.sin(AN.t*7);
+      tp.lLx=-1.2*rise-0.55*fall+bk*0.25*fall;tp.kL=1.6*rise+0.9*fall;tp.lRx=0.25*rise+0.35*fall-bk*0.25*fall;tp.kR=0.4*rise+0.6*fall;
+      tp.aLx=-2.2*rise-0.6*fall;tp.aRx=0.35*rise-0.6*fall;tp.aLz=-0.3-0.9*fall;tp.aRz=0.6*rise+1.1*fall;tp.fL=-0.3;tp.fR=-0.5;
+      tp.lLz=-0.25*fall;tp.lRz=0.25*fall;tp.figX=clamp(0.15*fall+0.55*fast,0,0.8);tp.figZ=bank;tp.headX=-tp.figX*0.6;rate=9;}}
+  const a=1-Math.exp(-rate*dt);for(const k of POSE_K)pose[k]+=(tp[k]-pose[k])*a;
+  AN.fx=fx;AN.fy=fy;AN.fz=fz;}
+const MSK=[];for(let i=0;i<6;i++)MSK.push(new Float32Array(16));
+function cpM(o,m){o.set(m);return o;}
+function bx(M,ox,oy,oz,sx,sy,sz,c){PM.set(M);mT(PM,ox,oy,-oz);mS(PM,sx,sy,sz);gl.uniformMatrix4fv(BX.u.uM,false,PM);gl.uniform3fv(BX.u.uCol,c);gl.drawArrays(gl.TRIANGLES,0,36);}
+function wpt(M,x,y,z,ex,ey,ez,o){o[0]=M[0]*x+M[4]*y+M[8]*z+M[12]+ex;o[1]=M[1]*x+M[5]*y+M[9]*z+M[13]+ey;o[2]=M[2]*x+M[6]*y+M[10]*z+M[14]+ez;return o;}
+function quad(a,b,c,th,col,ex,ey,ez){   // parallélogramme fin (membrane) : coin a, arêtes a→b et a→c
+  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=nrm(crs(u,v));
+  PM.set([u[0],u[1],u[2],0,v[0],v[1],v[2],0,n[0]*th,n[1]*th,n[2]*th,0,a[0]+(u[0]+v[0])/2-ex,a[1]+(u[1]+v[1])/2-ey,a[2]+(u[2]+v[2])/2-ez,1]);
+  gl.uniformMatrix4fv(BX.u.uM,false,PM);gl.uniform3fv(BX.u.uCol,col);gl.drawArrays(gl.TRIANGLES,0,36);}
+function drawSpider(ex,ey,ez){
+  const R=MSK[0],u=AN.u,f=AN.f,x=crs(u,f),s=W.s;
+  const wallRun=s==='wall'&&u[1]<0.5;
+  let ox=P.x,oy=P.y,oz=P.z;
+  if(s==='wall'){if(wallRun){oy+=0.9;ox-=W.nx*HW;oz-=W.nz*HW;}else{oy+=0.9;ox-=W.nx*0.1+AN.crawl[0]*0.95;oy-=AN.crawl[1]*0.95;oz-=W.nz*0.1+AN.crawl[2]*0.95;}}
+  R.set([x[0],x[1],x[2],0,u[0],u[1],u[2],0,f[0],f[1],f[2],0,ox-ex,oy-ey,oz-ez,1]);
+  const Fg=cpM(MSK[1],R);mT(Fg,0,0.75+0.75*pose.figH,0);eul(Fg,pose.figX+AN.fx,AN.fy,pose.figZ+AN.fz);
+  // jambes : haut bleu, bottes rouges
+  for(const [sx,lx,lz,k,key] of [[0.125,pose.lLx,-pose.lLz,pose.kL,'hL'],[-0.125,pose.lRx,-pose.lRz,pose.kR,'hR']]){
+    const L=cpM(MSK[2],Fg);mT(L,sx,0,0);eul(L,lx,0,lz);mRX(L,k*0.45);wpt(L,0,0,0,ex,ey,ez,JNT[key]);
+    bx(L,0,-0.2,0,0.25,0.36,0.25,COL.blue);bx(L,0,-0.56,0,0.25,0.38,0.25,COL.red);bx(L,0,-0.62,-0.128,0.18,0.02,0.01,COL.dark);}
+  const B=cpM(MSK[3],Fg);eul(B,pose.bodyX,pose.bodyY,pose.bodyZ);
+  // torse rouge, flancs bleus, araignée noire, ceinture
+  bx(B,0,0.375,0,0.5,0.75,0.25,COL.red);bx(B,-0.2,0.3,0,0.105,0.6,0.255,COL.blue);bx(B,0.2,0.3,0,0.105,0.6,0.255,COL.blue);
+  bx(B,0,0.04,0,0.505,0.07,0.255,COL.red2);bx(B,0,0.52,-0.128,0.07,0.16,0.01,COL.dark);
+  bx(B,0,0.56,-0.128,0.24,0.025,0.01,COL.dark);bx(B,0,0.48,-0.128,0.22,0.025,0.01,COL.dark);
+  // bras (pivot à l'épaule) : rouges, bande bleue, gants
+  for(const [sx,ax,ay,az,fo,key,sk] of [[0.375,pose.aLx,pose.aLy,-pose.aLz,pose.fL,'L','sL'],[-0.375,pose.aRx,pose.aRy,-pose.aRz,pose.fR,'R','sR']]){
+    const A=cpM(MSK[4],B);mT(A,sx,0.67,0);eul(A,ax,ay,az);mRX(A,fo*0.45);wpt(A,0,0,0,ex,ey,ez,JNT[sk]);wpt(A,0,-0.72,0,ex,ey,ez,HAND[key]);
+    bx(A,0,-0.3,0,0.25,0.6,0.25,COL.red);bx(A,sx<0?-0.07:0.07,-0.25,0,0.11,0.42,0.255,COL.blue);bx(A,0,-0.66,0,0.25,0.13,0.25,COL.red2);}
+  // tête cubique, grands yeux blancs cerclés de noir, lignes de toile
+  const Hd=cpM(MSK[5],B);mT(Hd,0,0.75,0);eul(Hd,pose.headX,0,0);
+  bx(Hd,0,0.25,0,0.5,0.5,0.5,COL.red);
+  for(const sx of [-0.11,0.11]){bx(Hd,sx,0.29,-0.252,0.17,0.12,0.01,COL.dark);bx(Hd,sx*1.04,0.29,-0.259,0.12,0.075,0.01,COL.white);}
+  bx(Hd,0,0.25,-0.251,0.018,0.5,0.008,COL.red2);bx(Hd,0,0.13,-0.251,0.5,0.018,0.008,COL.red2);
+  bx(Hd,0,0.4,-0.251,0.5,0.018,0.008,COL.red2);bx(Hd,0,0.5,0,0.018,0.006,0.5,COL.red2);
+  // membranes des ailes : épaule – main – hanche de chaque côté
+  if(W.wings)for(const [sk,hk,pk] of [['sL','L','hL'],['sR','R','hR']])quad(JNT[sk],HAND[hk],JNT[pk],0.02,COL.web,ex,ey,ez);}
+function spWebs(ex,ey,ez,th){
+  const s=W.s;
+  if(W.slingT>=0){const fx=camFx(),fz=camFz(),rx=-fz,rz=fx,pull=clamp(W.slingT,0,1)*1.5;
+    seg(HAND.L,[P.x+fx*(6+pull)-rx*3,P.y+3,P.z+fz*(6+pull)-rz*3],th,COL.web,ex,ey,ez);
+    seg(HAND.R,[P.x+fx*(6+pull)+rx*3,P.y+3,P.z+fz*(6+pull)-rz*3],th,COL.web,ex,ey,ez);}
+  else if(s==='swing'){const h=HAND[W.hand],dx=W.ax-h[0],dy=W.ay-h[1],dz=W.az-h[2],L=Math.hypot(dx,dy,dz)||1,k=Math.min(1,W.fl/L),e=[h[0]+dx*k,h[1]+dy*k,h[2]+dz*k];
+    seg(h,e,th,COL.web,ex,ey,ez);
+    if(k>=1){mI(PM);mT(PM,e[0]-ex,e[1]-ey,e[2]-ez);mS(PM,0.28,0.06,0.28);gl.uniformMatrix4fv(BX.u.uM,false,PM);gl.uniform3fv(BX.u.uCol,COL.web);gl.drawArrays(gl.TRIANGLES,0,36);}}
+  else if(s==='zip'&&W.zip){const t=[W.zip.tx,W.zip.ty+0.1,W.zip.tz];seg(HAND.L,t,th,COL.web,ex,ey,ez);seg(HAND.R,t,th,COL.web,ex,ey,ez);}
+  if(W.zf>0)seg(HAND.R,[W.zx,W.zy,W.zz],th*0.9,COL.web,ex,ey,ez);}
 // Personnage : silhouette Minecraft (tête cubique, corps, bras et jambes en pavés) en costume rouge et bleu d'homme-araignée
 function drawActors(ex,ey,ez,light,fog,fr,dt){
-  const webOn=W.st===1||W.zf>0;
-  if(!VIEW&&!webOn)return;
+  if(!VIEW&&!(CFG.spider&&(W.s==='swing'||W.s==='zip'||W.zf>0||W.slingT>=0)))return;
   gl.disable(gl.CULL_FACE);gl.useProgram(BX.p);gl.uniformMatrix4fv(BX.u.uVP,false,VPm);gl.uniform3fv(BX.u.uLight,light);gl.uniform3fv(BX.u.uFog,fog);gl.uniform2f(BX.u.uFogR,fr[0],fr[1]);gl.bindVertexArray(cubeVAO);
   if(VIEW){
-    const hs=Math.hypot(P.vx,P.vz),sneak=!P.fly&&!W.st&&P.ground&&(keys.ShiftLeft||keys.ShiftRight||tDown||padDown);
+    const hs=Math.hypot(P.vx,P.vz),sneak=!CFG.spider&&!P.fly&&P.ground&&(keys.ShiftLeft||keys.ShiftRight||tDown||padDown);
     if(P.ground)anim.ph+=hs*dt*2.3;
     const sw=P.ground?Math.sin(anim.ph)*0.8*Math.min(1,hs/4.3):0;let lL=sw,lR=-sw,aL=-sw*0.8,aR=sw*0.8,lean=0;
     if(!P.ground&&!P.fly&&!P.water){lL=0.55;lR=-0.25;aL=-0.5;aR=-0.5;lean=-0.12;}
-    if(W.air&&!W.st&&!P.ground){const k=Math.sin(time*7)*0.15;lL=0.95+k;lR=0.7-k;aL=-0.9;aR=-0.9;lean=-0.25;}
     if(P.fly){lL=lR=0.12;aL=aR=-0.3;lean=-0.3;}
     if(sneak)lean=-0.4;
     const sh=0.67,ly=0.75+sh*Math.cos(lean),lz=sh*Math.sin(lean),hz=0.7*Math.sin(lean),hy=0.75+0.7*Math.cos(lean);
-    if(W.st===1){const dxa=W.ax-P.x,dza=W.az-P.z,hd=Math.hypot(dxa,dza);aR=Math.PI/2+Math.atan2(W.ay-(P.y+ly),hd);aL=0.4;lL=0.85;lR=0.25;lean=-0.18;}
-    else if(W.zf>0)aR=Math.PI/2;
-    if(W.gl){lL=0.06;lR=-0.06;aL=aR=-0.12;lean=0;}
     mI(BM);mT(BM,P.x-ex,P.y-ey-(sneak?0.12:0),P.z-ez);mRY(BM,P.yaw);
-    // planeur : corps allongé dans le sens de la vitesse, tête en avant
-    if(W.gl){const th=Math.atan2(-P.vy,Math.max(0.1,Math.hypot(P.vx,P.vz)));mT(BM,0,0.9,0);mRX(BM,-Math.PI/2-clamp(th,-0.6,1.2));mT(BM,0,-0.9,0);}
     if(!CFG.spider){
       // joueur classique façon Minecraft : t-shirt cyan, pantalon bleu, cheveux bruns
       for(const [sx,a] of [[-0.125,lL],[0.125,lR]]){part(sx,0.75,0,a,0,-0.3,0,0.25,0.6,0.25,STV.pants);part(sx,0.75,0,a,0,-0.67,0,0.255,0.15,0.255,STV.shoe);}
@@ -1521,38 +1906,14 @@ function drawActors(ex,ey,ez,light,fog,fr,dt){
       part(0,hy,hz,hp,0,0.44,0,0.51,0.13,0.51,STV.hair);part(0,hy,hz,hp,0,0.3,0.06,0.51,0.38,0.39,STV.hair);
       for(const sx of [-0.12,0.12]){part(0,hy,hz,hp,sx*1.35,0.26,-0.252,0.07,0.065,0.01,STV.white);part(0,hy,hz,hp,sx*0.8,0.26,-0.253,0.065,0.065,0.01,STV.eye);}
       part(0,hy,hz,hp,0,0.13,-0.252,0.19,0.06,0.01,STV.mouth);
-    }else{
-    // jambes : haut bleu, bas rouge (bottes), comme le costume
-      for(const [sx,a] of [[-0.125,lL],[0.125,lR]]){part(sx,0.75,0,a,0,-0.2,0,0.25,0.36,0.25,COL.blue);part(sx,0.75,0,a,0,-0.56,0,0.25,0.38,0.25,COL.red);
-        part(sx,0.75,0,a,0,-0.62,-0.128,0.18,0.02,0.01,COL.dark);}
-      // torse rouge, flancs bleus, araignée noire sur la poitrine, ceinture
-      part(0,0.75,0,lean,0,0.375,0,0.5,0.75,0.25,COL.red);
-      part(0,0.75,0,lean,-0.2,0.3,0,0.105,0.6,0.255,COL.blue);part(0,0.75,0,lean,0.2,0.3,0,0.105,0.6,0.255,COL.blue);
-      part(0,0.75,0,lean,0,0.04,0,0.505,0.07,0.255,COL.red2);
-      part(0,0.75,0,lean,0,0.52,-0.128,0.07,0.16,0.01,COL.dark);
-      part(0,0.75,0,lean,0,0.56,-0.128,0.24,0.025,0.01,COL.dark);part(0,0.75,0,lean,0,0.48,-0.128,0.22,0.025,0.01,COL.dark);
-      // bras : rouges avec la bande bleue du costume, gants rouges
-      for(const [sx,a] of [[-0.375,aL],[0.375,aR]]){part(sx,ly,lz,a,0,-0.3,0,0.25,0.6,0.25,COL.red);part(sx,ly,lz,a,sx<0?-0.07:0.07,-0.25,0,0.11,0.42,0.255,COL.blue);part(sx,ly,lz,a,0,-0.66,0,0.25,0.13,0.25,COL.red2);}
-      // tête cubique rouge, grands yeux blancs cerclés de noir, lignes de toile
-      const hp=P.pitch*0.8;
-      part(0,hy,hz,hp,0,0.25,0,0.5,0.5,0.5,COL.red);
-      for(const sx of [-0.11,0.11]){part(0,hy,hz,hp,sx,0.29,-0.252,0.17,0.12,0.01,COL.dark);part(0,hy,hz,hp,sx*1.04,0.29,-0.259,0.12,0.075,0.01,COL.white);}
-      part(0,hy,hz,hp,0,0.25,-0.251,0.018,0.5,0.008,COL.red2);part(0,hy,hz,hp,0,0.13,-0.251,0.5,0.018,0.008,COL.red2);
-      part(0,hy,hz,hp,0,0.4,-0.251,0.5,0.018,0.008,COL.red2);part(0,hy,hz,hp,0,0.5,0,0.018,0.006,0.5,COL.red2);
-      // ailes de toile entre les bras et le corps
-      if(W.gl)for(const sx of [-0.62,0.62]){part(sx,1.05,0.02,0,0,0,0,0.5,0.72,0.025,COL.web);part(sx*1.38,1.05,0.02,0,0,0,0,0.04,0.72,0.03,COL.red2);}
-  }
+    }else{spPose(dt);drawSpider(ex,ey,ez);}
     }
-  const h=handPos();
-  if(W.st===1){const dx=W.ax-h[0],dy=W.ay-h[1],dz=W.az-h[2],L=Math.hypot(dx,dy,dz)||1,k=Math.min(1,W.fl/L),e=[h[0]+dx*k,h[1]+dy*k,h[2]+dz*k];
-    seg(h,e,VIEW?0.04:0.025,COL.web,ex,ey,ez);
-    if(k>=1){mI(PM);mT(PM,e[0]-ex,e[1]-ey,e[2]-ez);mS(PM,0.28,0.06,0.28);gl.uniformMatrix4fv(BX.u.uM,false,PM);gl.uniform3fv(BX.u.uCol,COL.web);gl.drawArrays(gl.TRIANGLES,0,36);}}
-  if(W.zf>0)seg(h,[W.zx,W.zy,W.zz],VIEW?0.035:0.02,COL.web,ex,ey,ez);
+  if(CFG.spider){if(!VIEW){spPose(dt);const h=handPos();HAND.L=h.slice();HAND.R=h;}spWebs(ex,ey,ez,VIEW?0.04:0.025);}
   gl.enable(gl.CULL_FACE);gl.useProgram(CH.p);
 }
 function render(dt){
-  resize();const W=cv.width,Hh=cv.height,asp=W/Hh;
-  const fb=msTarget(W,Hh);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  resize();const Wd=cv.width,Hh=cv.height,asp=Wd/Hh;
+  const fb=msTarget(Wd,Hh);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
   if(TQ&&!tq&&frameN%15===0){tq=gl.createQuery();gl.beginQuery(TQ.TIME_ELAPSED_EXT,tq);tqOn=true;}
   const px=P.x,py=P.y+(P.fly||!(keys.ShiftLeft||keys.ShiftRight)?1.62:1.45),pz=P.z;
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),sp=Math.sin(P.pitch),cp=Math.cos(P.pitch);
@@ -1560,7 +1921,7 @@ function render(dt){
   let ex=px,ey=py,ez=pz,camD=0;
   if(VIEW===1&&CFG.spider){
     // caméra Spider-Man (comme Tisseur) : au-dessus de l'épaule droite, elle recule quand on va vite
-    const sv=Math.hypot(P.vx,P.vy,P.vz),want=4.4+clamp((sv-12)/40,0,1)*3.2+(W.gl?0.8:0)+(W.st?0.4:0);camDS+=(want-camDS)*Math.min(1,dt*3);
+    const sv=Math.hypot(P.vx,P.vy,P.vz),want=4.4+clamp((sv-12)/40,0,1)*3.2+(W.wings?0.6:0)+(W.s==='swing'?0.4:0)+(W.s==='wall'?0.8:0);camDS+=(want-camDS)*Math.min(1,dt*3);
     const qx=px+r[0]*0.55,qy=py+0.32,qz=pz+r[2]*0.55;ray(qx,qy,qz,-f[0],-f[1],-f[2],camDS,RT);camD=Math.max(0.3,(RT.ok?RT.t:camDS)-0.3);
     ex=qx-f[0]*camD;ey=qy-f[1]*camD;ez=qz-f[2]*camD;}
   else if(VIEW){const s=VIEW===1?-1:1;ray(px,py,pz,f[0]*s,f[1]*s,f[2]*s,4.5,RT);camD=Math.max(0.3,(RT.ok?RT.t:4.5)-0.3);ex=px+f[0]*s*camD;ey=py+f[1]*s*camD;ez=pz+f[2]*s*camD;}
@@ -1573,6 +1934,11 @@ function render(dt){
   PR.fill(0);PR[0]=1/(tn*asp);PR[5]=1/tn;PR[10]=(far+0.05)/(0.05-far);PR[11]=-1;PR[14]=2*far*0.05/(0.05-far);
   V.fill(0);V[0]=r[0];V[4]=r[1];V[8]=r[2];V[1]=u[0];V[5]=u[1];V[9]=u[2];V[2]=-f[0];V[6]=-f[1];V[10]=-f[2];V[15]=1;
   mul(VPm,PR,V);planes(VPm);
+  {const e=$('ptgt'),q=CFG.spider&&W.pt&&state==='play'&&W.s!=='zip'?W.pt:null;let on=false;
+    if(q){const x=q[0]-ex,y=q[1]+0.1-ey,z=q[2]-ez,cw=VPm[3]*x+VPm[7]*y+VPm[11]*z+VPm[15];
+      if(cw>0.1){const cx=(VPm[0]*x+VPm[4]*y+VPm[8]*z+VPm[12])/cw,cy=(VPm[1]*x+VPm[5]*y+VPm[9]*z+VPm[13])/cw;
+        if(Math.abs(cx)<1&&Math.abs(cy)<1){on=true;e.style.left=((cx+1)/2*cv.clientWidth)+'px';e.style.top=((1-cy)/2*cv.clientHeight)+'px';}}}
+    if(e.hidden===on)e.hidden=!on;}
   // ciel & lumière
   const a=dayT*Math.PI*2,sun=[Math.cos(a),Math.sin(a),0];
   const day=sm((sun[1]+0.15)/0.45),glow=(1-sm(Math.abs(sun[1])/0.32))*(sun[1]>-0.25?1:0);
@@ -1583,7 +1949,7 @@ function render(dt){
   let fog=hor,fr=[CFG.rd*16*0.5,CFG.rd*16-6];
   if(under){fog=lerp([0.02,0.05,0.12],[0.09,0.27,0.5],day);fr=[1,26];}
   $('under').hidden=!under;
-  gl.viewport(0,0,W,Hh);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,Wd,Hh);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthMask(false);
   gl.useProgram(SKY.p);const su=SKY.u;
   gl.uniform3fv(su.uR,r);gl.uniform3fv(su.uU,u);gl.uniform3fv(su.uF,f);gl.uniform2f(su.uTan,tn*asp,tn);
@@ -1607,7 +1973,7 @@ function render(dt){
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(cu.uWater,1);
   for(let i=vis.length-1;i>=0;i--){const c=vis[i];if(!c.nW)continue;gl.bindVertexArray(c.w.vao);gl.uniform3f(cu.uOff,c.cx*16-ex,-ey,c.cz*16-ez);gl.drawElements(gl.TRIANGLES,c.nW,gl.UNSIGNED_INT,0);tris+=c.nW/3;}
   gl.depthMask(true);gl.bindVertexArray(null);
-  if(fb){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,W,Hh,0,0,W,Hh,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(fb){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,Wd,Hh,0,0,Wd,Hh,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     if(!blitOk){blitOk=true;if(gl.getError()!==gl.NO_ERROR){CFG.aa=false;syncUI();}}}
   if(tqOn){gl.endQuery(TQ.TIME_ELAPSED_EXT);tqOn=false;}
 }
