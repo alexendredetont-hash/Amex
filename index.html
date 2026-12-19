@@ -45,6 +45,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #airb{color:#bfe6ff;letter-spacing:1px;font-size:20px}
 #mine{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:conic-gradient(rgba(255,255,255,.9) calc(var(--p,0)*1turn),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
 #hurt{position:absolute;inset:0;background:rgba(200,0,0,.35);opacity:0;transition:opacity .35s}
+#tr{position:absolute;right:10px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#map{width:180px;height:180px;border-radius:12px;border:2px solid rgba(255,255,255,.55);image-rendering:pixelated;background:#000;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#spd{font:700 24px/1 Silkscreen,monospace;color:#fff;text-shadow:0 2px 0 #000;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px}
+#spd small{font-size:12px;opacity:.8}
+@media (max-width:700px){#map{width:128px;height:128px}}
 #webhint{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font:600 13px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .3s}
 #dead{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgba(90,0,0,.55);text-align:center;padding:20px}
 #dead h2{font:700 clamp(32px,8vw,54px)/1.1 Silkscreen,monospace;margin:0 0 10px;color:#fff;text-shadow:0 4px 0 #3a0000}
@@ -59,6 +64,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <div id="webhint"></div>
   <div id="sv" hidden><div id="hearts"></div><div id="airb" hidden></div></div>
   <div id="stats"></div>
+  <div id="tr"><canvas id="map" width="180" height="180" hidden></canvas><div id="spd" hidden></div></div>
   <div id="bname"></div>
   <div id="bar"></div>
 </div>
@@ -90,9 +96,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 </div>
 
 <style>
-#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;padding:24px clamp(16px,6vw,72px);background:linear-gradient(90deg,rgba(6,12,9,.9),rgba(6,12,9,.6) 50%,rgba(6,12,9,.05));overflow:auto;touch-action:pan-y}
-.card{width:min(440px,100%);margin-block:auto}
-h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#fff;text-shadow:0 4px 0 #2d5a1b,0 10px 30px rgba(0,0,0,.6)}
+#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px clamp(14px,3vw,40px);background:linear-gradient(90deg,rgba(6,12,9,.92),rgba(6,12,9,.72) 60%,rgba(6,12,9,.45));overflow:auto;touch-action:pan-y}
+.card{width:min(1260px,100%);margin-block:auto;display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:16px;align-items:start}
+.col>.opts:first-child{margin-top:0}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#helpBox{max-height:calc(100vh - 360px);overflow:auto}
+#help{margin:0!important;font-size:12.5px!important}
+@media (max-width:1000px){.card{grid-template-columns:1fr;width:min(460px,100%)}#helpBox{max-height:none}}
+.padf{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(134,212,79,.55)!important;border-radius:10px}
+h1{font:700 clamp(40px,7vw,62px)/1 Silkscreen,monospace;margin:0 0 10px;color:#fff;text-shadow:0 4px 0 #2d5a1b,0 10px 30px rgba(0,0,0,.6)}
 .sub{margin:0 0 18px;color:var(--mut);max-width:36ch}
 #lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:6px}
 #lbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
@@ -100,19 +112,19 @@ h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#
 #play{width:100%;min-height:58px;margin:14px 0 6px;font:700 22px Silkscreen,monospace;background:var(--acc);color:#0f1d0a;border:0;box-shadow:0 5px 0 var(--acc2)}
 #play:disabled{opacity:.55;cursor:wait}
 #play:active{transform:translateY(3px);box-shadow:0 2px 0 var(--acc2)}
-.opts{margin-top:18px;padding:16px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.opts{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
 .opts h2{font:700 14px Silkscreen,monospace;margin:0 0 10px;color:#fff}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .seg button{padding:0 4px;font-size:14px}
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #mtxt{margin:10px 0 0;font-size:13px;color:var(--mut)}
-#spider{width:100%;margin-top:8px;background:#c8161d;color:#fff;border-color:#ff6b6b}
+#spider{width:100%;margin-top:8px}
 #spider[aria-pressed=true]{background:#c8161d;color:#fff;border-color:#ff6b6b}
 .seg button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
-.row{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;margin-top:8px;padding:0 4px;font-size:14px;color:var(--mut)}
 .row b{color:#fff;font-variant-numeric:tabular-nums}
 .row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:30px;margin:0}
-.tog{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--mut);min-height:40px}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--mut);min-height:38px;padding:0 4px}
 .tog input{width:22px;height:22px;accent-color:var(--acc)}
 .acts{display:flex;gap:8px;margin-top:12px}
 .acts button{flex:1}
@@ -121,32 +133,48 @@ h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#
 </style>
 <div id="menu">
   <div class="card">
-    <h1>VOXELIA</h1>
-    <p class="sub">Un monde de blocs infini à explorer, miner et construire, directement dans ton navigateur.</p>
-    <div id="lbar"><i></i></div>
-    <span id="ltxt">Génération du monde…</span>
-    <button id="play" disabled>Chargement…</button>
-    <div class="opts">
-      <h2>Mode de jeu</h2>
-      <div class="seg two" id="modes"><button data-m="s">Survie</button><button data-m="c">Créatif</button></div>
-      <button id="spider" aria-pressed="false">Mode Spider-Man — New York</button>
-      <p id="mtxt"></p>
+    <div class="col">
+      <h1>VOXELIA</h1>
+      <p class="sub">Un monde de blocs infini à explorer, miner et construire, directement dans ton navigateur.</p>
+      <div id="lbar"><i></i></div>
+      <span id="ltxt">Génération du monde…</span>
+      <button id="play" disabled>Chargement…</button>
+      <div class="opts">
+        <h2>Mode de jeu</h2>
+        <div class="seg two" id="modes"><button data-m="s">Survie</button><button data-m="c">Créatif</button></div>
+        <button id="spider" aria-pressed="false">Mode Spider-Man (New York)</button>
+        <p id="mtxt"></p>
+      </div>
     </div>
-    <div class="opts">
-      <h2>Graphismes</h2>
-      <div class="seg" id="presets"><button data-p="max">Max FPS</button><button data-p="perf">Rapide</button><button data-p="bal">Équilibré</button><button data-p="ultra">Ultra</button></div>
-      <label class="row">Distance de vue <b id="vRd"></b><input type="range" id="sRd" min="3" max="24" step="1"></label>
-      <label class="row">Résolution <b id="vRes"></b><input type="range" id="sRes" min="25" max="100" step="5"></label>
-      <label class="row">Champ de vision <b id="vFov"></b><input type="range" id="sFov" min="50" max="110" step="1"></label>
-      <label class="row">Sensibilité <b id="vSens"></b><input type="range" id="sSens" min="0.2" max="3" step="0.1"></label>
-      <label class="tog">Feuillage détaillé <input type="checkbox" id="cFancy"></label>
-      <label class="tog">Anticrénelage (MSAA) <input type="checkbox" id="cAa"></label>
-      <label class="tog">Nuages <input type="checkbox" id="cClouds"></label>
-      <label class="tog">Résolution automatique <input type="checkbox" id="cDyn"></label>
-      <label class="tog">Cycle jour / nuit <input type="checkbox" id="cCycle"></label>
-      <div class="acts"><button id="newWorld">Nouveau monde</button></div>
+    <div class="col">
+      <div class="opts">
+        <h2>Graphismes</h2>
+        <div class="seg" id="presets"><button data-p="max">Max FPS</button><button data-p="perf">Rapide</button><button data-p="bal">Équilibré</button><button data-p="ultra">Ultra</button></div>
+        <label class="row">Distance de vue <b id="vRd"></b><input type="range" id="sRd" min="3" max="24" step="1"></label>
+        <label class="row">Résolution <b id="vRes"></b><input type="range" id="sRes" min="25" max="100" step="5"></label>
+        <label class="row">Champ de vision <b id="vFov"></b><input type="range" id="sFov" min="50" max="110" step="1"></label>
+        <label class="row">Sensibilité <b id="vSens"></b><input type="range" id="sSens" min="0.2" max="3" step="0.1"></label>
+        <div class="tgrid">
+          <label class="tog">Feuillage détaillé <input type="checkbox" id="cFancy"></label>
+          <label class="tog">Anticrénelage <input type="checkbox" id="cAa"></label>
+          <label class="tog">Nuages <input type="checkbox" id="cClouds"></label>
+          <label class="tog">Résolution auto <input type="checkbox" id="cDyn"></label>
+        </div>
+      </div>
     </div>
-    <p id="help"></p>
+    <div class="col">
+      <div class="opts">
+        <h2>Affichage</h2>
+        <div class="tgrid">
+          <label class="tog">Cycle jour / nuit <input type="checkbox" id="cCycle"></label>
+          <label class="tog">Carte <input type="checkbox" id="cMap"></label>
+          <label class="tog">FPS et position <input type="checkbox" id="cStats"></label>
+          <label class="tog">Vitesse <input type="checkbox" id="cSpeed"></label>
+        </div>
+        <div class="acts"><button id="newWorld">Nouveau monde</button></div>
+      </div>
+      <div class="opts" id="helpBox"><h2>Commandes</h2><p id="help"></p></div>
+    </div>
   </div>
 </div>
 
@@ -179,12 +207,14 @@ h1{font:700 clamp(44px,10vw,68px)/1 Silkscreen,monospace;margin:0 0 10px;color:#
 <!-- Code partagé entre le thread principal et les workers : bruit, génération, maillage glouton -->
 <script id="wsrc" type="text/plain">
 "use strict";
-var H=128,SEA=46;
+var H=240,SEA=46;
 var AIR=0,GRASS=1,DIRT=2,STONE=3,COBBLE=4,SAND=5,LOG=6,LEAVES=7,PLANKS=8,GLASS=9,WATER=10,SNOW=11,BEDROCK=12,BRICK=13,GRAVEL=14,COAL=15,IRON=16,GOLD=17,DIAMOND=18,CACTUS=19,SANDSTONE=20,SPRUCE=21,SPRUCE_LEAVES=22;
-var NB=23,L_WATER=11;
-var NAMES=["Air","Herbe","Terre","Pierre","Pierre taillée","Sable","Bûche de chêne","Feuilles de chêne","Planches","Verre","Eau","Neige","Socle","Briques","Gravier","Minerai de charbon","Minerai de fer","Minerai d'or","Minerai de diamant","Cactus","Grès","Bûche de sapin","Aiguilles de sapin"];
+// blocs de la ville (mode Spider-Man), utilisables partout
+var ASPHALT=23,SIDEWALK=24,CONCRETE=25,LIMESTONE=26,BROWNSTONE=27,WINDOW=28,WINDOW_LIT=29,CURTAIN=30,STEEL=31,LINEY=32,LINEW=33,ROOF=34,DECO=35,SHOPGLASS=36,AWNING_R=37,AWNING_G=38,AWNING_B=39,SCREEN1=40,SCREEN2=41,SCREEN3=42,DARKGLASS=43,TANK=44,COPPER=45,GLOW=46;
+var NB=47,L_WATER=11;
+var NAMES=["Air","Herbe","Terre","Pierre","Pierre taillée","Sable","Bûche de chêne","Feuilles de chêne","Planches","Verre","Eau","Neige","Socle","Briques","Gravier","Minerai de charbon","Minerai de fer","Minerai d'or","Minerai de diamant","Cactus","Grès","Bûche de sapin","Aiguilles de sapin","Asphalte","Trottoir","Béton","Pierre calcaire","Grès brun","Fenêtre","Fenêtre éclairée","Mur-rideau","Acier","Ligne jaune","Marquage blanc","Toit","Pierre Art déco","Vitrine","Auvent rouge","Auvent vert","Auvent bleu","Écran géant","Écran géant bleu","Écran géant rose","Verre fumé","Cuve en bois","Cuivre vert-de-gris","Lampe"];
 // couches de texture [dessus, dessous, côté]
-var BT=new Uint8Array([0,0,0, 0,2,1, 2,2,2, 3,3,3, 4,4,4, 5,5,5, 7,7,6, 8,8,8, 9,9,9, 10,10,10, 11,11,11, 12,2,13, 14,14,14, 15,15,15, 16,16,16, 17,17,17, 18,18,18, 19,19,19, 20,20,20, 22,22,21, 24,24,23, 7,7,25, 26,26,26]);
+var BT=new Uint8Array([0,0,0, 0,2,1, 2,2,2, 3,3,3, 4,4,4, 5,5,5, 7,7,6, 8,8,8, 9,9,9, 10,10,10, 11,11,11, 12,2,13, 14,14,14, 15,15,15, 16,16,16, 17,17,17, 18,18,18, 19,19,19, 20,20,20, 22,22,21, 24,24,23, 7,7,25, 26,26,26, 27,27,27, 28,28,28, 29,29,29, 30,30,30, 31,31,31, 32,32,32, 33,33,33, 34,34,34, 35,35,35, 36,27,27, 37,27,27, 38,29,29, 39,39,39, 40,40,40, 41,41,41, 42,42,42, 43,43,43, 44,44,44, 45,45,45, 46,46,46, 47,47,47, 49,49,48, 50,50,50, 51,51,51]);
 var OPQ=new Uint8Array(256),SOLID=new Uint8Array(256),AOB=new Uint8Array(256),LEAFY=new Uint8Array(256);
 (function(){for(var i=1;i<NB;i++){SOLID[i]=1;OPQ[i]=1;}OPQ[LEAVES]=OPQ[GLASS]=OPQ[WATER]=OPQ[SPRUCE_LEAVES]=0;SOLID[WATER]=0;for(i=1;i<NB;i++)AOB[i]=OPQ[i];AOB[LEAVES]=AOB[SPRUCE_LEAVES]=1;LEAFY[LEAVES]=LEAFY[SPRUCE_LEAVES]=1;})();
 
@@ -212,6 +242,7 @@ function hash3(x,y,z){var h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+M
 function fbm(x,z,o){var a=1,f=1,s=0,n=0;for(var i=0;i<o;i++){s+=a*n2(x*f,z*f);n+=a;a*=0.5;f*=2.03;}return s/n;}
 function smooth(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
 function terrainH(x,z){
+  if(TALL){TB=0;TW=0;TP=0;return cityTop(x,z);}
   var c=fbm(x*0.0018,z*0.0018,4);
   var hl=fbm(x*0.009+31.7,z*0.009-12.3,4);
   var m=fbm(x*0.0035-91.1,z*0.0035+44.4,3);
@@ -240,6 +271,7 @@ function cave(x,y,z){
   return false;
 }
 function genChunk(cx,cz){
+  if(TALL)return genCity(cx,cz);
   var d=new Uint8Array(16*16*H),x0=cx*16,z0=cz*16,maxY=0,x,z,y;
   function put(lx,py,lz,id,onlyAir){if(lx<0||lx>15||lz<0||lz>15||py<0||py>=H)return;var k=lx|(lz<<4)|(py<<8);if(onlyAir&&d[k]!==AIR)return;d[k]=id;if(py>maxY)maxY=py;}
   for(z=0;z<16;z++)for(x=0;x<16;x++){
@@ -317,6 +349,295 @@ function genChunk(cx,cz){
   return {d:d,maxY:maxY};
 }
 
+// ================= Mode Spider-Man : New York en vrais blocs =================
+// Manhattan à l'échelle (1 bloc = 1 m) : avenues nord-sud tous les 150 blocs, rues tous les 64,
+// Broadway en diagonale, Central Park, quartiers (Financial District, Village, Midtown, Upper Side,
+// Harlem), monuments, pont suspendu, Statue de la Liberté ; autour : fleuves puis quartiers bas.
+// Tout est généré colonne par colonne (déterministe), donc chaque bloc se casse et se pose.
+var GY=16;                                   // niveau de la rue : on marche à y = GY
+var AV=150,AVR=16,STP=64,STR=10,SWK=4;       // avenues, rues, largeur des trottoirs
+var LWS=AV-AVR,LDS=STP-STR,LW=LWS-2*SWK,LD=LDS-2*SWK;   // îlot 134×54, parcelle 126×46
+var MN_N=-2000,MN_S=1100,PX0=-142,PX1=142,PZ0=-1147,PZ1=-389;
+var LIBX=-720,LIBZ=1450,BRZ=704;
+function md(a,b){return ((a%b)+b)%b;}
+function shW(z){return -880+Math.sin(z*0.0013)*40;}
+function shE(z){return 730+Math.sin(z*0.0016+2)*30;}
+function mhW(z){var x=-460+Math.sin(z*0.0021)*18;if(z>500){var t=(z-500)/600;x+=260*Math.pow(t,1.6);}return x;}
+function mhE(z){var x=470+Math.sin(z*0.0017+1)*16;if(z>500){var t=(z-500)/600;x-=400*Math.pow(t,1.25);}return x;}
+// 0 eau, 1 Manhattan, 2 autres quartiers, 3 Central Park, 4 Battery Park, 5 île de la Liberté
+function REG(x,z){
+  if(z>=MN_N&&z<=MN_S){var w=mhW(z),e=mhE(z);
+    if(x>=w&&x<=e){var c=(w+e)/2,hw=(e-w)/2,q=(x-c)/hw;if(z<=MN_S-q*q*70){
+      if(x>=PX0&&x<PX1&&z>=PZ0&&z<PZ1)return 3;if(z>1030)return 4;return 1;}}}
+  var dl=Math.hypot(x-LIBX,z-LIBZ);if(dl<40)return 5;
+  if(z>=MN_N-130&&z<=1750){if(z<=1100?(x>shW(z)&&x<shE(z)):(x>-1150&&x<780))return 0;}
+  return 2;}
+function bwayX(z){return -150+0.133*z;}
+function rng(seed){var s=(seed>>>0)||1;return function(){s^=s<<13;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+// ---- styles de façade ----
+var S_BRICK=0,S_BROWN=1,S_LIME=2,S_DECO=3,S_GLASS=4,S_OFFICE=5,S_DARK=6,S_CROWN=7,S_IRON=8;
+var WALLS=[BRICK,BROWNSTONE,LIMESTONE,DECO,STEEL,CONCRETE,STEEL,STEEL,DECO];
+var CORN=[LIMESTONE,BROWNSTONE,DECO,DECO,STEEL,CONCRETE,STEEL,STEEL,LIMESTONE];
+function P_(hmin,hmax,pw,wmin,wmax,full,setb,styles,tank,shop,trees){return {hmin:hmin,hmax:hmax,pw:pw,wmin:wmin,wmax:wmax,full:full,setb:setb,styles:styles,tank:tank,shop:shop,trees:trees};}
+var PR_FIDI=P_(40,190,1.6,22,60,0.75,0.55,[S_GLASS,S_GLASS,S_DARK,S_OFFICE,S_DECO,S_LIME],0.15,0.5,false);
+var PR_VILL=P_(12,36,1.5,8,18,0.15,0,[S_BRICK,S_BRICK,S_BRICK,S_BROWN,S_IRON,S_LIME],0.5,0.85,true);
+var PR_MID=P_(50,200,1.4,20,56,0.8,0.6,[S_GLASS,S_DECO,S_DECO,S_OFFICE,S_LIME,S_DARK,S_GLASS],0.1,0.75,false);
+var PR_UP=P_(24,56,1.2,12,26,0.4,0.1,[S_LIME,S_LIME,S_BRICK,S_BROWN,S_DECO],0.55,0.45,true);
+var PR_PARK=P_(44,90,1,18,34,0.7,0.35,[S_LIME,S_LIME,S_DECO,S_DECO,S_BRICK],0.4,0.3,true);
+var PR_HARL=P_(12,24,1.3,6,10,0.05,0,[S_BROWN,S_BROWN,S_BRICK,S_LIME],0.25,0.35,true);
+var PR_BORO=P_(10,22,1.5,6,12,0.1,0,[S_BROWN,S_BRICK,S_BRICK,S_LIME,S_BROWN],0.35,0.45,true);
+var PR_BOROTALL=P_(30,60,1,16,30,0.6,0.2,[S_BRICK,S_LIME,S_OFFICE],0.5,0.5,true);
+function prof(x,z,reg,i,j){
+  if(reg===2)return hash3(i,555,j)<0.07?PR_BOROTALL:PR_BORO;
+  if(z>740)return PR_FIDI;if(z>430)return PR_VILL;if(z>-380)return PR_MID;
+  if(z>-1150)return (x>-310&&x<-140)||(x>140&&x<310)?PR_PARK:PR_UP;return PR_HARL;}
+var LOTC=new Map();
+function lot(i,j,reg){
+  var key=i*100003+j;var L=LOTC.get(key);if(L)return L;
+  if(LOTC.size>600)LOTC.clear();
+  var R=rng(Math.imul(i,73856093)^Math.imul(j,19349663)^SEED^0x5bd1e995);
+  var x0=i*AV-AVR/2+AVR+SWK,z0=j*STP-STR/2+STR+SWK;   // coin de la parcelle (coordonnées monde)
+  L={b:[],x0:x0,z0:z0,ts:reg===1&&Math.hypot(x0+LW/2+150,z0+LD/2)<130};
+  var lm=reg===1?landmark(i,j,L):null;
+  if(!lm){
+    var pf=prof(x0+LW/2,z0+LD/2,reg,i,j),cx=x0+LW/2,cz=z0+LD/2,hm=1;
+    if(pf===PR_MID)hm=1-Math.min(1,Math.hypot(cx-20,cz-80)/650)*0.55;
+    if(pf===PR_FIDI)hm=1-Math.min(1,Math.hypot(cx+60,cz-860)/420)*0.5;
+    var xs=0;
+    while(xs<LW){var w=Math.round(pf.wmin+R()*(pf.wmax-pf.wmin));if(LW-xs-w<pf.wmin)w=LW-xs;
+      if(R()<pf.full)L.b.push(mkB(R,pf,hm,xs,0,xs+w,LD,L));
+      else{var dz=Math.round(LD/2+(R()-0.5)*8);L.b.push(mkB(R,pf,hm,xs,0,xs+w,dz,L));
+        var w2=Math.round(pf.wmin+R()*(pf.wmax-pf.wmin)),xx=xs;
+        // l'arrière de l'îlot a son propre découpage
+        L.b.push(mkB(R,pf,hm,xs,dz,xs+w,LD,L));}
+      xs+=w;}}
+  LOTC.set(key,L);return L;}
+function tier(x0,z0,x1,z1,y0,y1,st,par){return {x0:x0,z0:z0,x1:x1,z1:z1,y0:y0,y1:y1,st:st,par:par};}
+function mkB(R,pf,hm,x0,z0,x1,z1,L){
+  var t=Math.pow(R(),pf.pw),h=pf.hmin+(pf.hmax-pf.hmin)*t*hm;h=Math.max(pf.hmin*0.8,h);
+  var fl=Math.max(3,Math.round(h/4)),top=Math.min(H-40,GY+fl*4);
+  var st=pf.styles[(R()*pf.styles.length)|0];
+  var w=x1-x0,d=z1-z0;if(w<14&&(st===S_GLASS||st===S_DARK))st=S_OFFICE;
+  var b={x0:x0,z0:z0,x1:x1,z1:z1,t:[],f:[],shop:R()<pf.shop,awn:[AWNING_R,AWNING_G,AWNING_B][(R()*3)|0],id:(R()*1e6)|0,ts:L.ts};
+  if(top-GY>70&&R()<pf.setb&&w>=18&&d>=18){
+    var n=2+(R()<0.5?1:0),y=GY,ax=x0,az=z0,bx=x1,bz=z1;
+    for(var k=0;k<n;k++){var ht=k===n-1?top:Math.round((GY+(top-GY)*(k+1)/(n+0.4+R()*0.6))/4)*4;
+      b.t.push(tier(ax,az,bx,bz,y,ht,k===0&&st===S_GLASS?S_OFFICE:st,true));y=ht;
+      var ins=2+((R()*4)|0);if(bx-ax-2*ins<8||bz-az-2*ins<8)break;ax+=ins;az+=ins;bx-=ins;bz-=ins;}
+  }else b.t.push(tier(x0,z0,x1,z1,GY,top,st,st!==S_GLASS&&st!==S_DARK));
+  var T=b.t[b.t.length-1],ty=T.y1+(T.par?1:0),tw=T.x1-T.x0,td=T.z1-T.z0;
+  if(top-GY<80&&R()<pf.tank&&tw>=9&&td>=9){
+    var wx=T.x0+2+((R()*(tw-7))|0),wz=T.z0+2+((R()*(td-7))|0);
+    b.f.push({x0:wx,z0:wz,x1:wx+1,z1:wz+1,y0:ty,y1:ty+3,id:STEEL},{x0:wx+3,z0:wz,x1:wx+4,z1:wz+1,y0:ty,y1:ty+3,id:STEEL},
+      {x0:wx,z0:wz+3,x1:wx+1,z1:wz+4,y0:ty,y1:ty+3,id:STEEL},{x0:wx+3,z0:wz+3,x1:wx+4,z1:wz+4,y0:ty,y1:ty+3,id:STEEL},
+      {x0:wx,z0:wz,x1:wx+4,z1:wz+4,y0:ty+3,y1:ty+8,id:TANK,cut:1},{x0:wx+1,z0:wz+1,x1:wx+3,z1:wz+3,y0:ty+8,y1:ty+9,id:TANK});}
+  else if(top-GY>100&&R()<0.5){var cx=(T.x0+T.x1)>>1,cz=(T.z0+T.z1)>>1;
+    b.f.push({x0:cx-1,z0:cz-1,x1:cx+2,z1:cz+2,y0:ty,y1:ty+4,id:STEEL},{x0:cx,z0:cz,x1:cx+1,z1:cz+1,y0:ty+4,y1:Math.min(H-2,ty+14+((R()*14)|0)),id:STEEL});}
+  if(tw>=8&&td>=8&&R()<0.6){var ax2=T.x0+1+((R()*(tw-5))|0),az2=T.z0+1+((R()*(td-4))|0);
+    b.f.push({x0:ax2,z0:az2,x1:ax2+3,z1:az2+2,y0:ty,y1:ty+2,id:STEEL});}
+  return b;}
+// ---- monuments ----
+function landmark(i,j,L){
+  var b,cx,cz;
+  if(i===0&&j===5){ // gratte-ciel Art déco à gradins, avec son mât
+    b={x0:14,z0:0,x1:112,z1:46,t:[],f:[],shop:true,awn:AWNING_R,id:1,lm:1};
+    b.t.push(tier(14,0,112,46,GY,GY+24,S_LIME,true),tier(30,4,96,42,GY+24,GY+152,S_DECO,true),tier(38,9,88,37,GY+152,GY+176,S_DECO,true),
+      tier(46,13,80,33,GY+176,GY+192,S_DECO,true),tier(55,16,71,30,GY+192,GY+200,S_DECO,true));
+    b.f.push({x0:60,z0:20,x1:66,z1:26,y0:GY+201,y1:GY+208,id:DECO},{x0:62,z0:22,x1:64,z1:24,y0:GY+208,y1:GY+214,id:STEEL},{x0:62,z0:22,x1:63,z1:23,y0:GY+214,y1:H-3,id:STEEL});
+  }else if(i===1&&j===1){ // tour Art déco à couronne d'acier en arcs
+    b={x0:38,z0:0,x1:88,z1:46,t:[],f:[],shop:true,awn:AWNING_B,id:2,lm:1};
+    b.t.push(tier(38,0,88,46,GY,GY+30,S_LIME,true),tier(42,2,84,44,GY+30,GY+60,S_DECO,true),tier(46,6,80,40,GY+60,GY+140,S_DECO,true));
+    var y=GY+140;for(var k=0;k<6;k++){b.t.push(tier(48+k*2,8+k*2,78-k*2,38-k*2,y,y+6,S_CROWN,false));y+=6;}
+    b.f.push({x0:62,z0:22,x1:64,z1:24,y0:y,y1:y+8,id:STEEL},{x0:62,z0:22,x1:63,z1:23,y0:y+8,y1:Math.min(H-3,y+30),id:STEEL});
+  }else if(i===0&&j===-3){ // tour-lame en pierre au-dessus d'une place
+    b={x0:30,z0:8,x1:96,z1:38,t:[],f:[],shop:true,awn:AWNING_G,id:3,lm:1};
+    b.t.push(tier(30,8,96,38,GY,GY+36,S_LIME,true),tier(34,10,92,36,GY+36,GY+150,S_DECO,true),tier(40,12,86,34,GY+150,GY+172,S_DECO,true));
+  }else if(i===-1&&j===13){ // tour de verre effilée et sa grande antenne
+    b={x0:41,z0:1,x1:85,z1:45,t:[],f:[],shop:false,awn:AWNING_B,id:4,lm:1};
+    b.t.push(tier(41,1,85,45,GY,GY+20,S_OFFICE,true));
+    for(var y2=GY+20,k2=0;y2<GY+190;y2+=8,k2++){var ins=Math.min(14,(k2*0.65)|0);b.t.push(tier(41+ins,1+ins,85-ins,45-ins,y2,Math.min(GY+190,y2+8),S_GLASS,false));}
+    b.f.push({x0:60,z0:20,x1:66,z1:26,y0:GY+190,y1:GY+194,id:STEEL},{x0:62,z0:22,x1:64,z1:24,y0:GY+194,y1:H-3,id:STEEL});
+  }else return null;
+  b.ts=false;L.b.push(b);return b;}
+// ---- arbres en colonnes (déterministes) ----
+function parkTree(x,z,cell){ // un arbre par case de `cell` blocs, position et taille tirées au sort
+  var cx=Math.floor(x/cell),cz=Math.floor(z/cell),best=null;
+  for(var dz=-1;dz<=1;dz++)for(var dx=-1;dx<=1;dx++){var qx=cx+dx,qz=cz+dz;if(hash3(qx,301,qz)>0.62)continue;
+    var tx=qx*cell+1+((hash3(qx,302,qz)*(cell-2))|0),tz=qz*cell+1+((hash3(qx,303,qz)*(cell-2))|0);
+    var ax=Math.abs(x-tx),az=Math.abs(z-tz);if(ax>2||az>2)continue;
+    if(best===null||ax+az<best.d)best={tx:tx,tz:tz,d:ax+az,ax:ax,az:az,th:5+((hash3(qx,304,qz)*3)|0)};}
+  return best;}
+// ---- une colonne de la ville ----
+function fill(col,y0,y1,id){for(var y=y0;y<y1;y++)col[y]=id;}
+function cityCol(x,z,col){
+  col.fill(0);col[0]=BEDROCK;
+  var reg=REG(x,z),top=GY-1,y;
+  if(reg===0){ // eau : fond de sable et de gravier
+    var bed=3+((hash3(x>>2,5,z>>2)*3)|0);fill(col,1,bed,STONE);col[bed]=hash3(x,6,z)<0.5?SAND:GRAVEL;fill(col,bed+1,GY-3,WATER);
+    bridgeCol(x,z,col,reg);return Math.max(GY-4,bridgeTop);}
+  fill(col,1,GY-4,STONE);fill(col,GY-4,GY-1,DIRT);col[GY-1]=GRASS;
+  // quai le long de l'eau : promenade avec garde-corps
+  var shore=0;if(reg!==3){for(var k=0;k<4;k++){var sx=x+[7,-7,0,0][k],sz=z+[0,0,7,-7][k];if(REG(sx,sz)===0){shore=1;break;}}}
+  if(shore){col[GY-1]=SIDEWALK;var rail=0;for(var k2=0;k2<4;k2++)if(REG(x+[1,-1,0,0][k2],z+[0,0,1,-1][k2])===0)rail=1;
+    if(rail){fill(col,1,GY-1,CONCRETE);col[GY]=STEEL;top=GY;}
+    else if(md(x+z,23)===0){fill(col,GY,GY+4,STEEL);col[GY+4]=GLOW;top=GY+4;}
+    bridgeCol(x,z,col,reg);return Math.max(top,bridgeTop);}
+  if(reg===5){top=liberty(x,z,col);bridgeTop=0;return top;}
+  if(reg===3||reg===4){top=park(x,z,col,reg);bridgeCol(x,z,col,reg);return Math.max(top,bridgeTop);}
+  // grille des rues
+  var Lx=md(x+AVR/2,AV),Lz=md(z+STR/2,STP),roadA=Lx<AVR,roadS=Lz<STR;
+  var bw=reg===1&&z>-1200&&z<1040?x-bwayX(z):99;
+  if(!roadA&&!roadS&&Math.abs(bw)>=7.5&&Math.abs(bw)<11.5){col[GY-1]=SIDEWALK;
+    if(md(z,22)===0&&Math.abs(bw)>=10.5){fill(col,GY,GY+5,STEEL);col[GY+5]=GLOW;bridgeTop=0;return GY+5;}bridgeTop=0;return GY-1;}
+  if(roadA||roadS||Math.abs(bw)<7.5){
+    col[GY-1]=ASPHALT;
+    if(Math.abs(bw)<7.5&&!roadA&&!roadS){if(Math.abs(bw)<0.6)col[GY-1]=LINEY;}
+    else if(roadA&&!roadS){if(Lx===8)col[GY-1]=LINEY;
+      if((Lz<STR+4||Lz>=STP-4)&&(Lx&1)===0&&Lx>1&&Lx<AVR-2)col[GY-1]=LINEW;}
+    else if(roadS&&!roadA){if((Lz===4||Lz===5)&&md(x,10)<5)col[GY-1]=LINEW;
+      if((Lx<AVR+4||Lx>=AV-4)&&(Lz&1)===0&&Lz>0&&Lz<STR-1)col[GY-1]=LINEW;}
+    bridgeCol(x,z,col,reg);return Math.max(GY-1,bridgeTop);}
+  var bx=Lx-AVR,bz=Lz-STR,i=Math.floor((x+AVR/2)/AV),j=Math.floor((z+STR/2)/STP);
+  var dr=Math.min(bx,LWS-1-bx,bz,LDS-1-bz);
+  if(dr<SWK){ // trottoir : lampadaires et arbres d'alignement
+    col[GY-1]=SIDEWALK;top=GY-1;
+    var along,len;if(dr===bx||dr===LWS-1-bx){along=bz;len=LDS;}else{along=bx;len=LWS;}
+    if(along>6&&along<len-7){
+      if(dr===0&&md(along,26)===13){fill(col,GY,GY+5,STEEL);col[GY+5]=GLOW;top=GY+5;}
+      var pf=prof(x,z,reg,i,j);
+      if(pf.trees){var a0=Math.round((along-7)/14)*14+7;
+        if(a0>6&&a0<len-7&&Math.abs(along-a0)<=1&&dr<=2){
+          if(along===a0&&dr===1){fill(col,GY,GY+3,LOG);top=GY+4;col[GY+3]=LEAVES;col[GY+4]=LEAVES;col[GY+5]=LEAVES;top=GY+5;}
+          else if(md(Math.abs(along-a0)+dr,2)<2){col[GY+3]=LEAVES;col[GY+4]=LEAVES;top=Math.max(top,GY+4);}}}}
+    bridgeCol(x,z,col,reg);return Math.max(top,bridgeTop);}
+  col[GY-1]=CONCRETE;
+  var L=lot(i,j,reg),lx=bx-SWK,lz=bz-SWK,b=null;
+  for(var n=0;n<L.b.length;n++){var c=L.b[n];if(lx>=c.x0&&lx<c.x1&&lz>=c.z0&&lz<c.z1){b=c;break;}}
+  if(b){top=building(b,lx,lz,col);}
+  else{col[GY-1]=SIDEWALK;
+    if(L.b.length&&L.b[0].lm){ // place devant le monument : dalles, arbres en bac
+      if(md(lx,12)===6&&md(lz,10)===5){col[GY]=STONE;fill(col,GY+1,GY+3,LOG);col[GY+3]=LEAVES;col[GY+4]=LEAVES;top=GY+4;}}}
+  bridgeCol(x,z,col,reg);return Math.max(top,bridgeTop);}
+function building(b,lx,lz,col){
+  var top=GY-1;
+  for(var k=0;k<b.t.length;k++){var T=b.t[k];if(lx<T.x0||lx>=T.x1||lz<T.z0||lz>=T.z1)break;
+    var ex=lx===T.x0||lx===T.x1-1,ez=lz===T.z0||lz===T.z1-1,edge=ex||ez,corner=ex&&ez;
+    var u=ez&&!ex?lx-T.x0:lz-T.z0;
+    if(edge){for(var y=T.y0;y<T.y1;y++)col[y]=fac(b,T,u,y,corner);
+      if(T.par){col[T.y1]=T.st===S_GLASS||T.st===S_DARK?STEEL:CORN[T.st];}}
+    else{fill(col,T.y0,T.y1-1,CONCRETE);col[T.y1-1]=ROOF;}
+    top=Math.max(top,T.y1-1+(edge&&T.par?1:0));}
+  for(var f=0;f<b.f.length;f++){var F=b.f[f];if(lx<F.x0||lx>=F.x1||lz<F.z0||lz>=F.z1)continue;
+    if(F.cut&&(lx===F.x0||lx===F.x1-1)&&(lz===F.z0||lz===F.z1-1))continue;
+    fill(col,F.y0,F.y1,F.id);top=Math.max(top,F.y1-1);}
+  return top;}
+function fac(b,T,u,y,corner){
+  var st=T.st,fy=y-GY,W0=WALLS[st];
+  if(fy<4&&T.y0===GY){ // rez-de-chaussée : vitrines, auvents
+    if(corner||md(u,7)===0)return st===S_GLASS||st===S_DARK?STEEL:CORN[st];
+    if(fy===3)return b.shop?b.awn:CORN[st];
+    return SHOPGLASS;}
+  if(b.ts&&fy>=6&&fy<38&&!corner){ // Times Square : grands écrans, avec une ligne de « texte »
+    var pu=Math.floor(u/10),pv=(fy-6)>>3,sq=hash3(b.id+pu,pv,77);
+    if(sq<0.55){var c0=((sq*30)|0)%3,lu=u-pu*10,lv=(fy-6)&7;
+      if(lu===0||lv===7)return STEEL;
+      if((lv===3||lv===4)&&lu>=2&&lu<=8&&hash3(u,fy,b.id)<0.7)return SCREEN1+(c0+1)%3;return SCREEN1+c0;}}
+  if(corner)return CORN[st];
+  var lit=hash3(b.id*7+u,fy>>2,91);
+  if(y===T.y1-1&&T.par&&st<=S_LIME)return CORN[st];     // corniche
+  switch(st){
+    case S_BRICK:case S_BROWN:case S_LIME:
+      return (md(u,3)!==0&&(md(fy,4)===1||md(fy,4)===2))?(lit<0.13?WINDOW_LIT:WINDOW):W0;
+    case S_IRON: return (md(u,2)===1&&md(fy,4)!==0)?(lit<0.12?WINDOW_LIT:WINDOW):W0;
+    case S_DECO: return md(u,3)!==0?(lit<0.04?WINDOW_LIT:WINDOW):W0;
+    case S_GLASS: return md(fy,24)===0?STEEL:CURTAIN;
+    case S_OFFICE: return md(fy,4)===0?CONCRETE:WINDOW;
+    case S_DARK: return md(fy,32)===0?STEEL:DARKGLASS;
+    case S_CROWN: return md(u+fy,5)===0?WINDOW_LIT:STEEL;}
+  return W0;}
+// ---- parcs ----
+function park(x,z,col,reg){
+  var h=GY-1,top;
+  if(reg===3){
+    var dr=Math.min(x-PX0,PX1-1-x,z-PZ0,PZ1-1-z);
+    if(dr<SWK){col[GY-1]=SIDEWALK;if(dr===0&&md(x+z,26)===13){fill(col,GY,GY+5,STEEL);col[GY+5]=GLOW;return GY+5;}return GY-1;}
+    if(dr===SWK){var al=(x-PX0===SWK||PX1-1-x===SWK)?z:x;col[GY-1]=GRASS;if(md(al,48)>4){col[GY]=COBBLE;return GY;}col[GY-1]=GRAVEL;return GY-1;}
+    // réservoir et lac
+    var r1=Math.pow(x/108,2)+Math.pow((z+820)/150,2),r2=Math.pow((x-50)/58,2)+Math.pow((z+480)/32,2);
+    if(r1<1||r2<1){var dep=r1<1?5:3;fill(col,GY-1-dep,GY-1,WATER);col[GY-2-dep]=SAND;return GY-2;}
+    if(r1<1.06||r2<1.12){col[GY-1]=GRAVEL;if(r1<1.06&&r1>1.035){col[GY]=STEEL;return GY;}return GY-1;}
+    var hill=fbm(x*0.018+11,z*0.018-7,2)*9-1.5;if(hill>0)h=GY-1+Math.floor(hill);
+    fill(col,GY-1,h,DIRT);col[h]=GRASS;
+    var rock=n2(x*0.045+3,z*0.045+9);if(rock>0.5){var rh=Math.floor((rock-0.5)*14);fill(col,h-1,h+rh+1,STONE);h+=rh;col[h]=hash3(x,8,z)<0.3?COBBLE:STONE;}
+    var ring=dr>=SWK+6&&dr<=SWK+9,pth=Math.abs(n2(x*0.011+5,z*0.011-3))<0.028;
+    if((ring||pth)&&rock<=0.5){col[h]=GRAVEL;return h;}
+  }else{fill(col,GY-1,GY,GRASS);if(md(Math.floor((x+z)/3),9)===0)col[GY-1]=GRAVEL;}
+  top=h;
+  var t=parkTree(x,z,reg===3?9:11);
+  if(t){var base=GY-1,th=t.th;if(reg===3){var hh=fbm(t.tx*0.018+11,t.tz*0.018-7,2)*9-1.5;base=GY-1+Math.max(0,Math.floor(hh));
+      var rk=n2(t.tx*0.045+3,t.tz*0.045+9),pt=Math.abs(n2(t.tx*0.011+5,t.tz*0.011-3))<0.03;if(rk>0.45||pt)t=null;
+      var tr1=Math.pow(t?t.tx/108:9,2)+Math.pow(t?(t.tz+820)/150:9,2),tr2=Math.pow(t?(t.tx-50)/58:9,2)+Math.pow(t?(t.tz+480)/32:9,2);if(tr1<1.15||tr2<1.25)t=null;}
+    if(t){var tb=base+1,tt=tb+th;
+      if(t.d===0)fill(col,tb,tt,LOG);
+      for(var y=tt-3;y<=tt+1;y++){var rad=y>=tt?1:2;if(t.ax>rad||t.az>rad)continue;if(t.ax===rad&&t.az===rad&&(y===tt+1||hash3(x,y,z)<0.5))continue;
+        if(!col[y])col[y]=LEAVES;}
+      top=Math.max(top,tt+1);}}
+  return top;}
+// ---- Statue de la Liberté ----
+function liberty(x,z,col){
+  var dx=x-LIBX,dz=z-LIBZ,d=Math.hypot(dx,dz),m=Math.max(Math.abs(dx),Math.abs(dz)),top=GY-1;
+  fill(col,1,GY-1,STONE);col[GY-1]=d>36?SIDEWALK:GRASS;
+  if(d>38.5){col[GY]=STEEL;return GY;}
+  if(m>=15&&m<=17&&!(Math.min(Math.abs(dx),Math.abs(dz))<2)){fill(col,GY,GY+4,LIMESTONE);top=GY+3;}
+  if(m<=13){col[GY-1]=SIDEWALK;}
+  var pw=m<=8?(m<=6?(m<=5?3:2):1):0,y0=GY+30;
+  if(pw){fill(col,GY,GY+8,STONE);top=GY+7;if(pw>=2){fill(col,GY+8,GY+26,LIMESTONE);top=GY+25;}if(pw>=3){fill(col,GY+26,y0,LIMESTONE);top=y0-1;}
+    if(m===6&&md(dx+dz,3)===0&&top>=GY+25){col[GY+26]=0;}}
+  // statue en cuivre
+  for(var y=y0;y<y0+44;y++){var h=y-y0,on=false;
+    if(h<24){var r=4.6-h*0.07;on=Math.hypot(dx,dz*1.2)<r;}
+    else if(h<27){on=Math.hypot(dx/4.6,dz/3)<1;}
+    else if(h<33){on=Math.hypot(dx,y-(y0+29.5),dz)<2.6;}
+    if(h===32&&!on){var a=Math.atan2(dz,dx),rr=Math.hypot(dx,dz);if(rr<5.5&&Math.abs(md(a*7/Math.PI/2*1+100,1)-0.5)<0.12)on=true;}
+    if(h>=22&&h<39&&dx>=3&&dx<=4&&dz>=0&&dz<=1)on=true;            // bras levé
+    if(h>=12&&h<20&&dx>=-6&&dx<=-5&&dz>=-1&&dz<=1)on=true;         // tablette
+    if(on){col[y]=COPPER;top=Math.max(top,y);}
+    if(h>=39&&h<41&&dx>=2&&dx<=5&&dz>=-1&&dz<=2){col[y]=COPPER;top=Math.max(top,y);}
+    if(h>=41&&h<43&&dx>=3&&dx<=4&&dz>=0&&dz<=1){col[y]=GLOW;top=Math.max(top,y);}}
+  return top;}
+// ---- pont suspendu ----
+var bridgeTop=0;
+function bridgeCol(x,z,col,reg){
+  bridgeTop=0;var dz=Math.abs(z-BRZ);if(dz>9)return;
+  var xa=mhE(BRZ),xb=shE(BRZ),r0=xa-120,r1=xb+120;if(x<r0||x>r1)return;
+  var yd=GY+18,yt=yd+44,t1=xa+50,t2=xb-50;
+  var y;if(x<xa)y=GY+Math.round((x-r0)/(xa-r0)*18);else if(x>xb)y=GY+Math.round((r1-x)/(r1-xb)*18);else y=yd;
+  if(dz<=7&&y>GY){
+    if(x<xa||x>xb){fill(col,GY,y-1,LIMESTONE);col[y-1]=dz===7?LIMESTONE:ASPHALT;if(dz===7)col[y]=STEEL;}
+    else{col[y-2]=STEEL;col[y-1]=dz===7?STEEL:(dz===0?LINEY:ASPHALT);if(dz===7)col[y]=STEEL;}
+    bridgeTop=Math.max(bridgeTop,y-1+(dz===7?1:0));}
+  // tours de pierre à deux arches
+  for(var k=0;k<2;k++){var tx=k?t2:t1;if(Math.abs(x-tx)<=4&&dz<=9){
+    for(var yy=2;yy<yt;yy++){var arch=dz>=2&&dz<=6&&yy>=yd&&yy<yd+16+Math.round(Math.sqrt(Math.max(0,4-Math.pow(dz-4,2)))*2);
+      if(!arch)col[yy]=yy>=yt-3?DECO:LIMESTONE;}
+    bridgeTop=Math.max(bridgeTop,yt-1);}}
+  // câbles porteurs et suspentes
+  if(dz===7||dz===6&&false){
+    var cy=function(xx){if(xx<t1){var q=(xx-(r0+20))/(t1-(r0+20));return q<0?-1:yd+2+(yt-3-yd-2)*q*q;}
+      if(xx>t2){var q2=((r1-20)-xx)/((r1-20)-t2);return q2<0?-1:yd+2+(yt-3-yd-2)*q2*q2;}
+      var m=(t1+t2)/2,s=(xx-m)/((t2-t1)/2);return yd+4+(yt-3-yd-4)*s*s;};
+    var c0=cy(x),c1=cy(x+1),cm=cy(x-1);
+    if(c0>0){var lo=Math.round(Math.min(c0,c1>0?c1:c0,cm>0?cm:c0)),hi=Math.round(c0);
+      for(var y3=Math.min(lo,hi);y3<=hi;y3++)col[y3]=STEEL;bridgeTop=Math.max(bridgeTop,hi);
+      if(md(x,6)===0&&x>xa&&x<xb)for(var y4=yd;y4<hi;y4++)col[y4]=STEEL;}}}
+function cityTop(x,z){if(!CC)CC=new Uint8Array(H);return cityCol(x,z,CC);}
+var CC=null;
+function genCity(cx,cz){
+  var d=new Uint8Array(16*16*H),x0=cx*16,z0=cz*16,maxY=0,col=new Uint8Array(H);
+  for(var z=0;z<16;z++)for(var x=0;x<16;x++){var top=cityCol(x0+x,z0+z,col),base=x|(z<<4);if(top>maxY)maxY=top;
+    for(var y=0;y<=top&&y<H;y++)if(col[y])d[base|(y<<8)]=col[y];}
+  return {d:d,maxY:Math.min(H-1,maxY)};}
+
 // ---- Maillage glouton avec occlusion ambiante ----
 var S=18,SS=324,AXS=[1,SS,S],NOMERGE=1<<17,LOWF=1<<16;
 var MASK=new Int32Array(16*(H+2));
@@ -385,7 +706,7 @@ onmessage=function(e){var m=e.data;
 'use strict';
 const $=id=>document.getElementById(id);
 const SRC=$('wsrc').textContent,TAIL=$('wtail').textContent;
-const SH=new Function(SRC+'\nreturn {setStyle:setStyle,initSeed:initSeed,genChunk:genChunk,mesh:mesh,terrainH:terrainH,biome:function(){return [TB,TW]},H:H,SEA:SEA,SOLID:SOLID,NAMES:NAMES,BT:BT,WATER:WATER,BEDROCK:BEDROCK};')();
+const SH=new Function(SRC+'\nreturn {NB:NB,setStyle:setStyle,initSeed:initSeed,genChunk:genChunk,mesh:mesh,terrainH:terrainH,biome:function(){return [TB,TW]},H:H,SEA:SEA,SOLID:SOLID,NAMES:NAMES,BT:BT,WATER:WATER,BEDROCK:BEDROCK};')();
 const {H,SEA,SOLID,NAMES,BT,WATER,BEDROCK}=SH;
 const MOB=matchMedia('(pointer:coarse)').matches;
 const cv=$('c');
@@ -394,17 +715,17 @@ if(!gl){$('ltxt').textContent="WebGL2 n'est pas disponible sur cet appareil ou c
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const PRE={max:{rd:MOB?3:4,res:MOB?35:45,fancy:false,aa:false,clouds:false,dyn:true},perf:{rd:MOB?4:6,res:MOB?60:75,fancy:false,aa:false,clouds:true,dyn:true},bal:{rd:MOB?6:10,res:MOB?80:100,fancy:true,aa:true,clouds:true,dyn:false},ultra:{rd:MOB?9:16,res:100,fancy:true,aa:true,clouds:true,dyn:false}};
-const CFG=Object.assign({preset:'bal',fov:72,sens:1,cycle:true},PRE.bal,store.get('voxelia-cfg')||{});
+const CFG=Object.assign({preset:'bal',fov:72,sens:1,cycle:true,map:false,stats:true,speed:false},PRE.bal,store.get('voxelia-cfg')||{});
 let dyn=1,refInt=1/30,dtHist=[],lowT=0,highT=0,cpuMs=0;
 // Deux mondes séparés : le monde normal et le monde Spider-Man (relief vertical, pitons rocheux)
-// le mode Spider-Man est maintenant un jeu à part (New York en blocs, toutes les mécaniques de Tisseur) : spider/index.html
-CFG.spider=false;
-const WKEY=()=>CFG.spider?'voxelia-world-spider':'voxelia-world';
+// Deux mondes séparés : le monde normal et le New York en blocs du mode Spider-Man
+if(typeof CFG.spider!=='boolean')CFG.spider=false;
+const WKEY=()=>CFG.spider?'voxelia-world-nyc':'voxelia-world';
 function loadSave(){let s=store.get(WKEY());
   if(!s||typeof s.seed!=='number'||typeof s.edits!=='object')s={seed:(Math.random()*2147483647)|0,edits:{}};
   // mode de jeu, inventaire de survie et santé (anciens mondes : créatif, comme avant)
   if(s.mode!=='s'&&s.mode!=='c')s.mode=s.p?'c':'s';
-  if(!Array.isArray(s.hotC)||s.hotC.length!==9)s.hotC=Array.isArray(s.hot)&&s.hot.length===9?s.hot:[1,2,3,4,8,6,9,13,5];
+  if(!Array.isArray(s.hotC)||s.hotC.length!==9)s.hotC=Array.isArray(s.hot)&&s.hot.length===9?s.hot:(CFG.spider?[24,25,26,28,30,31,35,13,46]:[1,2,3,4,8,6,9,13,5]);
   if(!Array.isArray(s.hotS)||s.hotS.length!==9)s.hotS=[0,0,0,0,0,0,0,0,0];
   if(!s.inv||typeof s.inv!=='object')s.inv={};
   if(typeof s.hp!=='number'||s.hp<=0)s.hp=20;
@@ -414,7 +735,7 @@ SH.setStyle(CFG.spider);
 SH.initSeed(save.seed);
 
 // ---------- Textures procédurales (pixel art 16×16) ----------
-const NL=28,TN=16;
+const NL=52,TN=16;
 const tex=new Uint8ClampedArray(TN*TN*4*NL);
 let rs=20241;const R=()=>{rs=(Math.imul(rs,1664525)+1013904223)>>>0;return rs/4294967296};
 const vary=(c,v)=>{const k=1+(R()*2-1)*v;return [c[0]*k,c[1]*k,c[2]*k]};
@@ -462,7 +783,33 @@ fill(23,(x,y)=>y<3?vary([230,216,172],0.03):(y===3||y===12)?vary([196,180,130],0
 fill(24,()=>vary([224,210,164],0.04));
 fill(25,x=>{const k=((x*5+1)%4<1)?0.78:1;return vary([70*k,50*k,30*k],0.08)});
 fill(26,()=>{const c=vary([44,94,58],0.16);return R()<0.18?[c[0],c[1],c[2],0]:c});
-fill(27,()=>vary([255,0,255],0));
+// ---- blocs de la ville ----
+fill(27,()=>{const v=R();return v<0.1?vary([88,88,92],0.08):v<0.16?vary([44,44,48],0.06):vary([60,60,64],0.06)});
+fill(28,(x,y)=>(x===0||y===0)?vary([140,138,132],0.02):vary([178,174,166],0.035));
+fill(29,(x,y)=>((x===4||x===12)&&(y===4||y===12))?[118,118,118]:vary([150,150,148],0.04));
+fill(30,(x,y)=>{const j=y===7||y===15||(y<7?x===8:x===0);return j?vary([176,166,142],0.02):vary([216,206,180],0.035)});
+fill(31,(x,y)=>{const j=y===7||y===15||(y<7?x===8:x===0);return j?vary([78,50,38],0.03):vary([114,76,58],0.06)});
+const winTex=(l,lit)=>fill(l,(x,y)=>{if(x===0||x===15||y===0||y===15)return vary([176,180,186],0.02);if(x===1||y===1)return [120,124,130];
+  if(y===8)return [150,154,160];
+  if(lit){const g=y/15;return vary([250-g*20,214-g*40,130-g*50],0.03);}
+  const g=y/15,st=(x+y)%9===0||(x+y)%9===1;return st&&y<8?[120,148,176]:vary([44+g*26,60+g*28,88+g*30],0.04);});
+winTex(32,false);winTex(33,true);
+fill(34,(x,y)=>{if(x===0||y===0)return vary([150,160,170],0.02);const g=y/15,r=(x-y+16)%16<3;return r?vary([120,170,210],0.03):vary([60+g*24,108+g*24,160+g*20],0.03)});
+fill(35,(x,y)=>((x===2||x===13)&&(y===2||y===13))?[140,146,152]:vary([92-y%2*6,97-y%2*6,104-y%2*6],0.04));
+fill(36,(x,y)=>(x===5||x===6||x===9||x===10)?vary([232,196,48],0.05):vary([60,60,64],0.06));
+fill(37,()=>vary([236,236,230],0.03));
+fill(38,()=>{const v=R();return v<0.25?vary([64,64,68],0.1):v<0.45?vary([108,104,100],0.08):vary([84,84,88],0.06)});
+fill(39,(x,y)=>(x===3||x===12)?vary([186,178,160],0.02):(x===4||x===11)?vary([238,232,216],0.02):vary([226,218,200],0.03));
+fill(40,(x,y)=>{if(y>=13)return vary([70,74,78],0.04);if(x===0||y===0)return [90,94,98];const r=(x+y)%11===0;return r?[150,190,200]:vary([40+y*2,72+y*2,86+y*2],0.04)});
+const awn=(l,c)=>fill(l,(x,y)=>{const w=(x>>1)&1;if(y>=14)return (x+1)%4<2?vary(c,0.04):[30,30,30];return w?vary([240,236,226],0.03):vary(c,0.05)});
+awn(41,[178,34,34]);awn(42,[34,120,64]);awn(43,[34,62,150]);
+const scr=(l,c)=>fill(l,(x,y)=>{if(x%4===3||y%4===3)return [c[0]*0.62,c[1]*0.62,c[2]*0.62];const k=1-y*0.012;return vary([c[0]*k,c[1]*k,c[2]*k],0.03);});
+scr(44,[250,40,120]);scr(45,[40,150,250]);scr(46,[255,200,40]);
+fill(47,(x,y)=>{if(x===0||y===0)return [70,76,84];return (x-y+16)%16<2?vary([80,92,104],0.04):vary([28,34,42],0.05)});
+fill(48,(x,y)=>{if(y===3||y===12)return vary([58,58,60],0.05);return x%4===0?vary([84,58,36],0.05):vary([128,90,58],0.07)});
+fill(49,(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d>7?vary([84,58,36],0.05):(Math.floor(d)%3===0)?vary([108,76,46],0.05):vary([134,96,60],0.06)});
+fill(50,()=>R()<0.2?vary([62,132,112],0.08):vary([96,172,144],0.07));
+fill(51,(x,y)=>(x===0||x===15||y===0||y===15)?[90,90,92]:(x<3||x>12||y<3||y>12)?vary([255,226,150],0.02):vary([255,246,214],0.02));
 
 const TEX=gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D_ARRAY,TEX);
@@ -478,7 +825,7 @@ gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.REPEAT);
 const layerCv=[];
 for(let l=0;l<NL;l++){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.putImageData(new ImageData(tex.slice(l*1024,(l+1)*1024),16,16),0,0);layerCv.push(c);}
 const ICON=[];
-for(let id=1;id<23;id++){const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+for(let id=1;id<SH.NB;id++){const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const t=layerCv[BT[id*3]],s=layerCv[BT[id*3+2]],k=1.375;
   const face=(img,m,sh)=>{x.setTransform(...m);x.drawImage(img,0,0);if(sh){x.fillStyle=`rgba(0,0,0,${sh})`;x.fillRect(0,0,16,16);}};
   face(s,[1.25,0.7219,0,1.444,4,12.55],0.28);face(s,[1.25,-0.7219,0,1.444,24,24.1],0.12);face(t,[1.25,0.7219,-1.25,0.7219,24,1],0);
@@ -512,7 +859,9 @@ void main(){
   // découpe (verre, feuilles) : les mipmaps diluent l'alpha, on le compense selon la distance pour que rien ne disparaisse au loin
   {vec2 gx=dFdx(uv)*16.0,gy=dFdy(uv)*16.0;c.a*=1.0+max(0.0,0.5*log2(max(dot(gx,gx),dot(gy,gy))))*0.6;}
   float a=1.0;vec3 col;
-  if(uWater<0.5){if(c.a<0.5)discard;col=c.rgb*vLight*uLight;}
+  if(uWater<0.5){if(c.a<0.5)discard;col=c.rgb*vLight*uLight;
+    // fenêtres éclairées, écrans et lampes brillent aussi la nuit
+    if(vL==33.0||(vL>=44.0&&vL<=46.0)||vL==51.0)col=max(col,c.rgb*(0.55+0.4*vLight));}
   else{vec3 vd=normalize(vRel);float fr=pow(1.0-abs(vd.y),3.0);col=c.rgb*vLight*uLight;col=mix(col,uFog,fr*0.45);a=mix(0.66,0.94,fr);
     vec3 r=reflect(vd,vec3(0,1,0));col+=pow(max(dot(r,uSun),0.0),180.0)*vec3(1.0,0.93,0.78)*uLight.g*1.4;}
   float d=length(vRel.xz);col=mix(col,uFog,smoothstep(uFogR.x,uFogR.y,max(d,length(vRel)*0.92)));
@@ -597,10 +946,10 @@ const uploads=[];
 function getB(x,y,z){if(y<0)return BEDROCK;if(y>=H)return 0;const c=chunks.get(K(x>>4,z>>4));if(!c||!c.data)return 0;return c.data[(x&15)|((z&15)<<4)|(y<<8)];}
 function hasData(cx,cz){const c=chunks.get(K(cx,cz));return !!(c&&c.data);}
 function nbReady(c){for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(!hasData(c.cx+dx,c.cz+dz))return false;return true;}
-function padded(c){const P=new Uint8Array(324*(H+2));P.fill(3,0,324);
+function padded(c){const P=new Uint8Array(324*(H+2));P.fill(3,0,324);const yM=Math.min(H,c.maxY+3);
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const n=chunks.get(K(c.cx+dx,c.cz+dz)).data;
     const xs=dx<0?15:0,xe=dx<0?16:(dx>0?1:16),zs=dz<0?15:0,ze=dz<0?16:(dz>0?1:16),ox=dx<0?-16:(dx>0?16:0),oz=dz<0?-16:(dz>0?16:0);
-    for(let y=0;y<H;y++){const yb=y<<8,pb=(y+1)*324;
+    for(let y=0;y<yM;y++){const yb=y<<8,pb=(y+1)*324;
       for(let z=zs;z<ze;z++){const src=yb|(z<<4),dst=pb+(z+oz+1)*18+1+ox;
         if(dx===0)P.set(n.subarray(src,src+16),dst);else P[dst+xs]=n[src+xs];}}}
   return P;}
@@ -611,7 +960,10 @@ function upload(c,o,w){
   c.nW=(w.length>>5)*6;}
 function dispose(c){for(const m of [c.o,c.w])if(m){gl.deleteBuffer(m.vbo);gl.deleteVertexArray(m.vao);}c.o=c.w=null;c.data=null;}
 function applyEdits(c){const e=save.edits[c.cx+','+c.cz];if(!e)return;for(const k in e){const i=+k,id=e[k];c.data[i]=id;if(id&&(i>>8)>c.maxY)c.maxY=i>>8;}}
-function onGen(c,data,maxY){c.data=data;c.maxY=maxY;c.gen=false;applyEdits(c);}
+function onGen(c,data,maxY){c.data=data;c.maxY=maxY;c.gen=false;applyEdits(c);c.top=null;}
+// carte : bloc le plus haut de chaque colonne (calculé à la demande, mis à jour quand on casse ou pose)
+function colTop(c,lx,lz){const d=c.data;for(let y=Math.min(H-1,c.maxY);y>0;y--){const b=d[lx|(lz<<4)|(y<<8)];if(b)return [b,y];}return [0,0];}
+function topOf(c){if(c.top)return c.top;const t=new Uint8Array(512);for(let z=0;z<16;z++)for(let x=0;x<16;x++){const r=colTop(c,x,z),i=(x|(z<<4))*2;t[i]=r[0];t[i+1]=r[1];}c.top=t;return t;}
 
 let workers=[];
 try{const url=URL.createObjectURL(new Blob([SRC+'\n'+TAIL],{type:'text/javascript'}));
@@ -648,13 +1000,15 @@ let saveT=0;
 function persist(){save.p=[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3),+P.pitch.toFixed(3)];store.set(WKEY(),save);}
 function setBlock(x,y,z,id){if(y<0||y>=H)return;const cx=x>>4,cz=z>>4,c=chunks.get(K(cx,cz));if(!c||!c.data)return;
   const lx=x&15,lz=z&15,i=lx|(lz<<4)|(y<<8);c.data[i]=id;if(id&&y>c.maxY)c.maxY=y;
+  if(c.top){const r=colTop(c,lx,lz),k=(lx|(lz<<4))*2;c.top[k]=r[0];c.top[k+1]=r[1];}
   const ck=cx+','+cz;(save.edits[ck]||(save.edits[ck]={}))[i]=id;saveT=1.5;
   for(let dz=(lz===0?-1:0);dz<=(lz===15?1:0);dz++)for(let dx=(lx===0?-1:0);dx<=(lx===15?1:0);dx++){const n=chunks.get(K(cx+dx,cz+dz));if(n&&n.data){n.ver++;meshSync(n);}}}
 
 // ---------- Joueur ----------
 const P={x:0.5,y:90,z:0.5,vx:0,vy:0,vz:0,yaw:0,pitch:-0.15,ground:false,fly:false,water:false,ready:false};
 const HW=0.3,PH=1.8;
-function findSpawn(){for(let pass=0;pass<2;pass++)for(let r=0;r<(pass?600:900);r+=6)for(let a=0;a<12;a++){const x=Math.round(Math.cos(a*Math.PI/6)*r),z=Math.round(Math.sin(a*Math.PI/6)*r),h=SH.terrainH(x,z),bm=SH.biome();if(h>SEA+2&&h<SEA+20&&(pass||(bm[0]===1&&bm[1]>0.3))){
+function findSpawn(){if(CFG.spider)return [-149.5,60.5,0];   // New York : sur la 7e avenue, face au nord, à Times Square
+  for(let pass=0;pass<2;pass++)for(let r=0;r<(pass?600:900);r+=6)for(let a=0;a<12;a++){const x=Math.round(Math.cos(a*Math.PI/6)*r),z=Math.round(Math.sin(a*Math.PI/6)*r),h=SH.terrainH(x,z),bm=SH.biome();if(h>SEA+2&&h<SEA+20&&(pass||(bm[0]===1&&bm[1]>0.3))){
   let best=0,bs=1e9;for(let k=0;k<16;k++){const dx=Math.cos(k*Math.PI/8),dz=Math.sin(k*Math.PI/8);let m=-1e9;for(let s=2;s<=14;s+=2)m=Math.max(m,SH.terrainH(Math.round(x+dx*s),Math.round(z+dz*s))-h);if(m<bs){bs=m;best=Math.atan2(-dx,-dz);}}
   return [x+0.5,z+0.5,best];}}return [0.5,0.5,0];}
 let needY=true;
@@ -676,7 +1030,7 @@ const rotY=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,z*c-x*s];
 // virtuel dans l'axe de la course. Assistance de vitesse le long de l'arc, toile élastique, lâcher automatique
 // en fin d'arc et nouvelle toile tant que la touche TOILE reste maintenue.
 const W={st:0,px:0,py:0,pz:0,ax:0,ay:0,az:0,dx:0,dz:-1,len:0,min:0,side:1,cd:0,t:0,turn:0,kick:0,chain:0,lastPh:-1,
-  air:false,airT:0,zipCD:0,chainSw:false,pj:false,pw:false,scanT:0,fl:0,zf:0,zx:0,zy:0,zz:0,noA:0};
+  air:false,airT:0,zipCD:0,chainSw:false,pj:false,pw:false,scanT:0,fl:0,zf:0,zx:0,zy:0,zz:0,noA:0,gl:false,ga:0};
 let SW_G=34,SW_ASSIST=11,SW_CAP=32;
 function groundBelow(){const x=Math.floor(P.x),z=Math.floor(P.z);let y=Math.floor(P.y);for(let i=0;i<64&&y>=0;i++,y--)if(solidAt(x,y,z))return y+1;return P.y-64;}
 let inW=[0,0],inL=0;
@@ -709,7 +1063,7 @@ function startSwing(a){
   if(dh>dhMax){ah*=dhMax/dh;lat*=dhMax/dh;}
   W.px=P.x+D[0]*ah+Rx*lat;W.py=a[1];W.pz=P.z+D[1]*ah+Rz*lat;
   W.len=Math.hypot(W.px-P.x,W.py-cy,W.pz-P.z);W.min=W.len*0.65;
-  W.st=1;W.ax=a[0];W.ay=a[1];W.az=a[2];W.dx=D[0];W.dz=D[1];W.t=0;W.turn=0;W.side=-W.side;W.fl=0;W.air=false;W.noA=0;
+  W.st=1;W.gl=false;W.ax=a[0];W.ay=a[1];W.az=a[2];W.dx=D[0];W.dz=D[1];W.t=0;W.turn=0;W.side=-W.side;W.fl=0;W.air=false;W.noA=0;
   const rx=(P.x-W.px)/W.len,ry=(cy-W.py)/W.len,rz=(P.z-W.pz)/W.len,dd=D[0]*rx+D[1]*rz;
   let tx=D[0]-rx*dd,ty=-ry*dd,tz=D[1]-rz*dd;const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
   // l'élan est conservé : la vitesse de chute est rendue le long de l'arc, progressivement
@@ -777,6 +1131,23 @@ function webAir(dt,jumpP,dive){
   // tire-toile : saut en l'air = élan vers l'avant
   if(jumpP&&W.zipCD<=0){const D=swingDir(),fw=Math.max(hs,16)+6;P.vx=D[0]*fw;P.vz=D[1]*fw;P.vy=Math.max(P.vy,0)+5;W.zipCD=0.6;W.airT=0;
     const h=handPos();W.zx=h[0]+D[0]*24;W.zy=h[1]+6;W.zz=h[2]+D[1]*24;W.zf=0.15;rumbleW(0.1,0.4,60);}}
+// ---------- Planeur (comme les élytres de Minecraft) ----------
+// Même calcul que les élytres, au rythme de 20 pas par seconde : regarder vers le bas fait prendre de la
+// vitesse, relever le nez la transforme en altitude, la vitesse horizontale suit la direction du regard.
+function glide(dt){
+  W.ga+=dt;
+  while(W.ga>=0.05){W.ga-=0.05;
+    const cp=Math.cos(P.pitch),lx=-Math.sin(P.yaw)*cp,ly=Math.sin(P.pitch),lz=-Math.cos(P.yaw)*cp,pit=-P.pitch;
+    let vx=P.vx/20,vy=P.vy/20,vz=P.vz/20;const d=Math.hypot(lx,lz),e=Math.hypot(vx,vz),f=Math.cos(pit)**2;
+    vy+=0.08*(-1+f*0.75);
+    if(vy<0&&d>0){const i=vy*-0.1*f;vx+=lx*i/d;vy+=i;vz+=lz*i/d;}
+    if(pit<0&&d>0){const j=e*-Math.sin(pit)*0.04;vx-=lx*j/d;vy+=j*3.2;vz-=lz*j/d;}
+    if(d>0){vx+=(lx/d*e-vx)*0.1;vz+=(lz/d*e-vz)*0.1;}
+    P.vx=vx*0.99*20;P.vy=vy*0.98*20;P.vz=vz*0.99*20;}
+  // le stick (ou Q/D) fait virer en douceur
+  if(inL>0.1){const sx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx+gx;P.yaw-=clamp(sx,-1,1)*1.4*dt;}}
+function glideToggle(){if(!CFG.spider||P.ground||P.fly||P.water||W.st)return false;W.gl=!W.gl;W.air=false;W.ga=0;
+  if(W.gl){toast('Planeur');rumbleW(0.1,0.3,60);}return true;}
 let webMsgT=0;
 function webHint(t){const e=$('webhint');if(t){e.textContent=t;e.style.opacity=1;webMsgT=1.4;}}
 function physics(dt){
@@ -798,10 +1169,14 @@ function physics(dt){
   const eyeB=getB(Math.floor(P.x),Math.floor(P.y+1.5),Math.floor(P.z));
   P.water=getB(Math.floor(P.x),Math.floor(P.y+0.4),Math.floor(P.z))===WATER||eyeB===WATER;
   if(P.fly||P.water){if(W.st)endSwing(false);W.air=false;}
+  if(P.fly||P.water||P.ground)W.gl=false;
+  let jumpW=jumpP;
+  if(spider&&jumpP&&!P.ground&&!P.fly&&!P.water&&!W.st&&!(W.air&&W.zipCD<=0)){glideToggle();jumpW=false;}
   const swinging=W.st===1;
   if(swinging)swingMove(dt,jumpP,web);
   if(W.st===1){/* le balancement gère tout */}
-  else if(W.air&&!P.ground&&!P.fly&&!P.water)webAir(dt,jumpP,down);
+  else if(W.gl)glide(dt);
+  else if(W.air&&!P.ground&&!P.fly&&!P.water)webAir(dt,jumpW,down);
   else{
     const sp=P.fly?(sprint?24:11):P.water?3.2:(down?1.6:(sprint?5.8:4.3));
     const hs=Math.hypot(P.vx,P.vz);
@@ -830,9 +1205,9 @@ function physics(dt){
     if(moveAxis(1,P.vy*h)){if(P.vy<0)P.ground=true;P.vy=0;}
     if(moveAxis(0,P.vx*h)){P.vx=0;bump=true;}
     if(moveAxis(2,P.vz*h)){P.vz=0;bump=true;}}
-  if(P.ground){if(W.st)endSwing(false);W.air=false;W.chain=0;W.chainSw=false;W.airT=0;}
+  if(P.ground){if(W.st)endSwing(false);W.air=false;W.gl=false;W.chain=0;W.chainSw=false;W.airT=0;}
   // en l'air contre un mur en avançant : on grimpe comme une araignée
-  if(spider&&bump&&!P.ground&&!P.fly&&!P.water&&!W.st&&f>0.3&&!solidAt(Math.floor(P.x),Math.floor(P.y+PH+0.2),Math.floor(P.z))){P.vy=Math.max(P.vy,web?9:5);W.air=false;}
+  if(spider&&bump&&!P.fly&&!P.water&&!W.st&&f>0.3&&!solidAt(Math.floor(P.x),Math.floor(P.y+PH+0.2),Math.floor(P.z))){P.vy=Math.max(P.vy,web?9:(sprint?7:5.5));W.air=false;W.gl=false;}
   if(bump&&!P.fly&&(f||s)){if(P.water)P.vy=6.5;else if(MOB&&P.ground)P.vy=8.4;}
   // dégâts de chute (survie) : l'araignée encaisse plus qu'un humain
   {const T=spider?21:14;if(surv&&P.ground&&!wasGround&&!P.water&&vImp<-T)hurt(Math.ceil((-vImp-T)/2));}
@@ -861,8 +1236,8 @@ function handPos(){const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
 function webTick(dt){W.fl+=240*dt;if(W.zf>0)W.zf-=dt;if(webMsgT>0){webMsgT-=dt;if(webMsgT<=0)$('webhint').style.opacity=0;}}
 function rumbleW(d,s,ms){let ps=[];try{ps=navigator.getGamepads?navigator.getGamepads()||[]:[];}catch(e){}for(const g of ps)if(g&&g.connected&&g.vibrationActuator){try{g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:d,weakMagnitude:s});}catch(e){}break;}}
 // ---------- Survie : santé, récolte, fabrication ----------
-const HARD=[0,0.6,0.5,1.6,1.8,0.5,1.4,0.2,1.2,0.3,0,0.3,-1,2,0.6,2.2,2.6,2.8,3.4,0.4,1.2,1.4,0.2];
-const DROP=[0,2,2,4,4,5,6,7,8,0,0,11,0,13,14,15,16,17,18,19,20,21,22];
+const HARD=[0,0.6,0.5,1.6,1.8,0.5,1.4,0.2,1.2,0.3,0,0.3,-1,2,0.6,2.2,2.6,2.8,3.4,0.4,1.2,1.4,0.2,1.5,1.5,2,1.8,1.8,0.3,0.3,0.4,3,1.5,1.5,1.2,1.8,0.4,0.3,0.3,0.3,0.5,0.5,0.5,0.4,1.2,2.5,0.3];
+const DROP=[0,2,2,4,4,5,6,7,8,0,0,11,0,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46];
 const RECIPES=[{out:8,n:4,need:{6:1},t:'1 bûche de chêne'},{out:8,n:4,need:{21:1},t:'1 bûche de sapin'},{out:3,n:1,need:{4:1},t:'1 pierre taillée (cuisson)'},
   {out:9,n:1,need:{5:1},t:'1 sable (cuisson)'},{out:20,n:1,need:{5:4},t:'4 sable'},{out:13,n:4,need:{2:2,5:2},t:'2 terre + 2 sable'}];
 const SV={t:9,r:0,air:10,d:0,hp:-1,ai:-1};
@@ -907,7 +1282,7 @@ function pick(){if(!HIT.ok)return;const b=getB(HIT.x,HIT.y,HIT.z);const i=hot.in
   if(save.mode==='s'&&!(save.inv[b]>0))return;hot[sel]=b;drawBar();}
 
 // ---------- Interface ----------
-const PLACE=[1,2,3,4,5,14,20,8,6,21,7,22,9,13,11,19,10,15,16,17,18,12];
+const PLACE=[1,2,3,4,5,14,20,8,6,21,7,22,9,13,11,19,10,15,16,17,18,12,23,24,25,26,27,35,28,29,30,43,31,36,37,38,39,40,41,42,44,45,46,34,32,33];
 let hot=save.mode==='s'?save.hotS:save.hotC,sel=0,nameT=0;
 function drawBar(){const sv=save.mode==='s';
   $('bar').innerHTML=hot.map((id,i)=>{const n=sv&&id?(save.inv[id]||0):0;return `<div class="slot${i===sel?' on':''}${sv&&id&&!n?' dim':''}" data-i="${i}">${id?`<img src="${ICON[id]}" alt="">`:''}${n?`<em>${n}</em>`:''}</div>`;}).join('');
@@ -931,7 +1306,7 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&
 function setMode(m){save.mode=m;hot=m==='s'?save.hotS:save.hotC;if(m==='s')P.fly=false;W.st=0;W.air=false;syncMode();drawBar();persist();}
 function syncMode(){const sv=save.mode==='s';for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===save.mode);
   $('mtxt').textContent=sv?'Survie : casse les blocs pour les récolter, fabrique dans l’inventaire, et gare aux chutes et à la noyade (10 cœurs). Pas de vol.':'Créatif : tous les blocs à volonté, casse instantanée et vol libre.';
-  if(CFG.spider)$('mtxt').textContent+=' Mode Spider-Man activé : toile, escalade et skin araignée, dans un monde à part plein de pitons rocheux, de falaises et d’arbres géants (ton monde normal t’attend si tu le désactives).';
+  if(CFG.spider)$('mtxt').textContent+=' Mode Spider-Man activé : toile, escalade, planeur et skin araignée, dans un New York en vrais blocs (ton monde normal t’attend si tu le désactives).';
   $('spider').setAttribute('aria-pressed',CFG.spider);$('bHook').hidden=!CFG.spider;$('help').innerHTML=helpHTML();
   $('sv').hidden=!sv;$('bFly').hidden=sv;$('bInv').textContent=sv?'Sac':'Blocs';SV.hp=-1;SV.ai=-1;if(sv)drawSV();}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
@@ -941,20 +1316,20 @@ function setSpider(on){if(on===CFG.spider)return;if(started)persist();CFG.spider
   EPOCH++;for(const c of chunks.values())dispose(c);chunks.clear();uploads.length=0;
   save=loadSave();SH.setStyle(on);SH.initSeed(save.seed);for(const w of workers){w.busy=0;w.postMessage({t:'init',seed:save.seed,tall:on?1:0});}
   hot=save.mode==='s'?save.hotS:save.hotC;sel=0;W.st=0;W.air=false;P.fly=false;spawn();started=false;$('play').textContent='Chargement…';syncMode();drawBar();}
-// Mode Spider-Man : ouvre le New York en blocs (spider/index.html), ton monde Voxelia est sauvegardé avant
-function openSpider(){if(started)persist();try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}location.href='spider/index.html';}
-$('spider').onclick=openSpider;
+$('spider').onclick=()=>setSpider(!CFG.spider);
 $('invClose').onclick=closeInv;
 
 function helpHTML(){const sp=CFG.spider;
-  const pad=sp?'<br><br><b>Manette (mode Spider-Man)</b> : stick gauche se déplacer · stick droit regarder · <kbd>R2</kbd>/<kbd>RT</kbd> toile (maintenir, comme dans Tisseur) · <kbd>✕</kbd>/<kbd>A</kbd> sauter, lâcher la toile, tire-toile · <kbd>◯</kbd>/<kbd>B</kbd> descendre / plonger · <kbd>R1</kbd>/<kbd>RB</kbd> casser · <kbd>L2</kbd>/<kbd>LT</kbd> poser · <kbd>L1</kbd>/<kbd>LB</kbd> ou croix ◀ ▶ choisir · <kbd>△</kbd>/<kbd>Y</kbd> inventaire · <kbd>R3</kbd> vue · <kbd>L3</kbd> courir · <kbd>Start</kbd> pause'
-   :'<br><br><b>Manette</b> : stick gauche se déplacer · stick droit regarder · <kbd>A</kbd>/<kbd>✕</kbd> sauter · <kbd>B</kbd>/<kbd>◯</kbd> descendre · <kbd>RT</kbd>/<kbd>R2</kbd> casser · <kbd>LT</kbd>/<kbd>L2</kbd> poser · <kbd>LB</kbd> <kbd>RB</kbd> ou croix ◀ ▶ choisir · <kbd>Y</kbd>/<kbd>△</kbd> inventaire · <kbd>R3</kbd> changer de vue · croix ▲ voler (créatif) · <kbd>L3</kbd> courir · <kbd>Start</kbd> jouer / pause';
-  const web=sp?'<br><br><b>Toile</b> (comme dans Tisseur) : maintiens <kbd>R</kbd> (ou TOILE), les toiles s\'enchaînent seules vers les pitons, arbres et falaises devant toi (au sol : petit bond puis toile). La direction oriente le balancement. Saut pendant le balancement = lâcher : en fin d\'arc, quand tu remontes, lâcher parfait qui fait monter haut. Saut en l\'air après une toile = tire-toile. Regarder vers le haut = toiles plus hautes. Descendre en l\'air = plongeon. Avancer contre un mur en l\'air = grimper.':'';
+  const pad=sp?'<br><br><b>Manette</b> : stick gauche se déplacer · stick droit regarder · <kbd>R2</kbd>/<kbd>RT</kbd> toile (maintenir) · <kbd>✕</kbd>/<kbd>A</kbd> sauter, lâcher la toile, tire-toile, puis planeur · <kbd>◯</kbd>/<kbd>B</kbd> plonger · <kbd>R1</kbd>/<kbd>RB</kbd> casser · <kbd>L2</kbd>/<kbd>LT</kbd> poser · <kbd>L1</kbd> ou croix ◀ ▶ choisir · <kbd>△</kbd>/<kbd>Y</kbd> inventaire · <kbd>R3</kbd> vue · <kbd>L3</kbd> courir · <kbd>Start</kbd> pause'
+   :'<br><br><b>Manette</b> : stick gauche se déplacer · stick droit regarder · <kbd>A</kbd>/<kbd>✕</kbd> sauter · <kbd>B</kbd>/<kbd>◯</kbd> descendre · <kbd>RT</kbd>/<kbd>R2</kbd> casser · <kbd>LT</kbd>/<kbd>L2</kbd> poser · <kbd>LB</kbd> <kbd>RB</kbd> ou croix ◀ ▶ choisir · <kbd>Y</kbd>/<kbd>△</kbd> inventaire · <kbd>R3</kbd> changer de vue · croix ▲ voler (créatif) · <kbd>L3</kbd> courir · <kbd>Start</kbd> pause';
+  const menu='<br><br><b>Menu à la manette</b> : stick ou croix pour choisir · <kbd>✕</kbd>/<kbd>A</kbd> valider · ◀ ▶ régler un curseur · <kbd>◯</kbd>/<kbd>B</kbd> ou <kbd>Start</kbd> reprendre';
+  const web=sp?'<br><br><b>Spider-Man</b> : maintiens <kbd>R</kbd> (ou TOILE) pour te balancer, les toiles s\'enchaînent seules sur les immeubles devant toi. Saut pendant le balancement = lâcher (en fin d\'arc : lâcher parfait). Saut en l\'air juste après une toile = tire-toile ; saut en l\'air sinon (ou <kbd>G</kbd>) = planeur : regarde vers le bas pour prendre de la vitesse, vers le haut pour remonter. <kbd>Maj</kbd> en l\'air = plongeon. Avance contre un mur pour l\'escalader.':'';
   return (MOB?'Glisse à gauche pour te déplacer, à droite pour regarder. Maintiens « Casser » sur un bloc pour le récolter en survie. « Vue » change de caméra, « Vol » active le vol libre en créatif, « Sac » ouvre l\'inventaire.':
- '<kbd>ZQSD</kbd>/<kbd>WASD</kbd> se déplacer · <kbd>Espace</kbd> sauter · <kbd>Ctrl</kbd> courir · <kbd>Maj</kbd> descendre · clic gauche casser (maintenir en survie) · clic droit poser · <kbd>1-9</kbd>/molette choisir · clic molette copier · <kbd>E</kbd> inventaire'+(sp?' · <kbd>R</kbd> toile (maintenir)':'')+' · <kbd>V</kbd> ou <kbd>F5</kbd> changer de vue · double <kbd>Espace</kbd> ou <kbd>F</kbd> voler (créatif) · <kbd>Échap</kbd> pause')+web+pad;}
+ '<kbd>ZQSD</kbd>/<kbd>WASD</kbd> se déplacer · <kbd>Espace</kbd> sauter · <kbd>Ctrl</kbd> courir · <kbd>Maj</kbd> descendre · clic gauche casser (maintenir en survie) · clic droit poser · <kbd>1-9</kbd>/molette choisir · clic molette copier · <kbd>E</kbd> inventaire'+(sp?' · <kbd>R</kbd> toile · <kbd>G</kbd> planeur':'')+' · <kbd>V</kbd> ou <kbd>F5</kbd> changer de vue · double <kbd>Espace</kbd> ou <kbd>F</kbd> voler (créatif) · <kbd>Échap</kbd> pause')+web+pad+menu;}
 
 function syncUI(){$('sRd').max=MOB?14:24;$('sRd').value=CFG.rd;$('vRd').textContent=CFG.rd+' chunks';$('sRes').value=CFG.res;$('vRes').textContent=CFG.res+' %';
   $('sFov').value=CFG.fov;$('vFov').textContent=CFG.fov+'°';$('sSens').value=CFG.sens;$('vSens').textContent=(+CFG.sens).toFixed(1);
+  $('cMap').checked=CFG.map;$('cStats').checked=CFG.stats;$('cSpeed').checked=CFG.speed;$('map').hidden=!CFG.map;$('stats').hidden=!CFG.stats;$('spd').hidden=!CFG.speed;
   $('cFancy').checked=CFG.fancy;$('cCycle').checked=CFG.cycle;$('cAa').checked=CFG.aa;$('cClouds').checked=CFG.clouds;$('cDyn').checked=CFG.dyn;dyn=1;for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.p===CFG.preset);store.set('voxelia-cfg',CFG);}
 function remeshAll(){for(const c of chunks.values())c.ver++;}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.p],ff=CFG.fancy;Object.assign(CFG,p,{preset:b.dataset.p});buildOffs();if(ff!==CFG.fancy)remeshAll();syncUI();});
@@ -964,6 +1339,9 @@ $('sFov').oninput=e=>{CFG.fov=+e.target.value;syncUI();};
 $('sSens').oninput=e=>{CFG.sens=+e.target.value;syncUI();};
 $('cFancy').onchange=e=>{CFG.fancy=e.target.checked;CFG.preset='';remeshAll();syncUI();};
 $('cCycle').onchange=e=>{CFG.cycle=e.target.checked;syncUI();};
+$('cMap').onchange=e=>{CFG.map=e.target.checked;syncUI();};
+$('cStats').onchange=e=>{CFG.stats=e.target.checked;syncUI();};
+$('cSpeed').onchange=e=>{CFG.speed=e.target.checked;syncUI();};
 $('cAa').onchange=e=>{CFG.aa=e.target.checked;CFG.preset='';syncUI();};
 $('cClouds').onchange=e=>{CFG.clouds=e.target.checked;CFG.preset='';syncUI();};
 $('cDyn').onchange=e=>{CFG.dyn=e.target.checked;CFG.preset='';syncUI();};
@@ -992,6 +1370,7 @@ addEventListener('keydown',e=>{
   if((e.code==='KeyV'||e.code==='F5')&&!e.repeat){e.preventDefault();cycleView();}
   if(e.code==='KeyF'&&!e.repeat&&save.mode==='c'){P.fly=!P.fly;P.vy=0;}
   if(e.code==='KeyE'&&!e.repeat)openInv();
+  if(e.code==='KeyG'&&!e.repeat)glideToggle();
   if(e.code==='Escape'&&lockFailed)pause();
   if(/^Digit[1-9]$/.test(e.code))selectSlot(+e.code[5]-1);
   if(e.code.startsWith('Control')||e.code==='Tab'||e.code.startsWith('Arrow'))e.preventDefault();});
@@ -1014,7 +1393,7 @@ function look(dx,dy){P.yaw-=dx*CFG.sens;P.pitch=Math.max(-1.55,Math.min(1.55,P.p
 
 // Tactile
 let joyId=null,lookId=null,jox=0,joy=0,lx0=0,ly0=0,tBreak=false,tPlace=false;
-const joyEl=$('joy'),knob=$('knob');if(MOB)$('stats').style.top='58px';
+const joyEl=$('joy'),knob=$('knob');if(MOB){$('stats').style.top='58px';$('tr').style.top='58px';}
 function joyHome(){joyEl.style.left='90px';joyEl.style.top=(innerHeight-170)+'px';knob.style.transform='';}
 joyHome();
 $('touch').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();
@@ -1042,6 +1421,29 @@ function toast(t){$('bname').textContent=t;$('bname').style.opacity=1;nameT=2.2;
 addEventListener('gamepadconnected',e=>toast('Manette connectée'));
 addEventListener('gamepaddisconnected',()=>toast('Manette déconnectée'));
 function invMark(){const bs=$('grid').querySelectorAll('button');if(!bs.length)return;invIdx=(invIdx+bs.length)%bs.length;for(let i=0;i<bs.length;i++)bs[i].classList.toggle('sel',i===invIdx);bs[invIdx].scrollIntoView({block:'nearest'});}
+// Menu à la manette : stick gauche ou croix pour se déplacer, ✕/A valider, ◀ ▶ règle les curseurs,
+// ◯/B reprendre la partie, Start jouer
+let mFoc=null,mNav=0;
+function menuEls(){return [...document.querySelectorAll('#menu button,#menu input')].filter(e=>!e.disabled&&e.offsetParent!==null);}
+function markEl(e){return e.closest('label.tog,label.row')||e;}
+function focusEl(e){if(mFoc)markEl(mFoc).classList.remove('padf');mFoc=e;if(!e)return;markEl(e).classList.add('padf');try{e.focus({preventScroll:true});}catch(err){}markEl(e).scrollIntoView({block:'nearest'});}
+function navMove(dx,dy){const els=menuEls();
+  if(!mFoc||!els.includes(mFoc)){focusEl(!$('play').disabled?$('play'):els[0]);return;}
+  if(dx&&mFoc.type==='range'){const st=+mFoc.step||1,v=Math.min(+mFoc.max,Math.max(+mFoc.min,+mFoc.value+dx*st));mFoc.value=v;mFoc.dispatchEvent(new Event('input',{bubbles:true}));return;}
+  const a=markEl(mFoc).getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const e of els){if(e===mFoc||markEl(e)===markEl(mFoc))continue;const r=markEl(e).getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,ex=cx-ax,ey=cy-ay;
+    const al=dx?ex*dx:ey*dy;if(al<=4)continue;const sc=al+(dx?Math.abs(ey):Math.abs(ex))*2.4;if(sc<bs){bs=sc;best=e;}}
+  if(best)focusEl(best);}
+addEventListener('pointerdown',()=>{if(mFoc){markEl(mFoc).classList.remove('padf');mFoc=null;}},true);
+function menuPad(dt,B,pr,ax,ay){
+  mNav-=dt;let dx=0,dy=0;
+  if(pr(12)||pr(13)||pr(14)||pr(15))mNav=0;
+  if(B(15)||ax>0.5)dx=1;else if(B(14)||ax<-0.5)dx=-1;else if(B(13)||ay>0.5)dy=1;else if(B(12)||ay<-0.5)dy=-1;
+  if((dx||dy)&&mNav<=0){navMove(dx,dy);mNav=mFoc&&mFoc.type==='range'&&dx?0.09:0.2;}
+  if(!dx&&!dy&&mNav>0.1)mNav=0.1;
+  if(pr(0)){if(!mFoc||!menuEls().includes(mFoc))focusEl($('play'));else if(mFoc===$('play')){if(!$('play').disabled)play(true);}else mFoc.click();}
+  if(pr(9)&&!$('play').disabled)play(true);
+  if(pr(1)&&started&&!$('play').disabled)play(true);}
 function pollPad(dt){
   let ps=[];try{ps=navigator.getGamepads?navigator.getGamepads()||[]:[];}catch(e){}let g=null;for(const p of ps)if(p&&p.connected){g=p;break;}
   gx=gy=0;padJump=padDown=padSprint=padBreak=padPlace=padWeb=false;if(!g)return;
@@ -1055,7 +1457,7 @@ function pollPad(dt){
     if(pr(0)){const b=$('grid').querySelectorAll('button')[invIdx];if(b&&!b.disabled){invPick(b);if(invOpen)invMark();}}
     else if(pr(1)||pr(3))closeInv();return;}
   if(state==='dead'){if(pr(0)||pr(9))respawn();return;}
-  if(state!=='play'){if((pr(9)||pr(0))&&!$('play').disabled)play(true);return;}
+  if(state!=='play'){menuPad(dt,B,pr,ax,ay);return;}
   gx=ax;gy=ay;look(rx*Math.abs(rx)*2.8*dt,ry*Math.abs(ry)*2.2*dt);
   const spd=CFG.spider,bB=spd?5:7;   // mode Spider-Man : R2 = toile (comme Tisseur), R1 = casser
   padJump=B(0);padDown=B(1);padSprint=B(10);padBreak=B(bB);padPlace=B(6);padWeb=spd&&(B(7)||B(2));
@@ -1076,7 +1478,7 @@ function inFr(x0,y0,z0,x1,y1,z1){for(let i=0;i<20;i+=4){const a=PL[i],b=PL[i+1],
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 let dayT=save.t||0.06,time=0,last=performance.now(),fpsN=0,fpsT=0,fps=0,tris=0,vis=[];
-let resPct=100,pix=false,blitOk=false;
+let resPct=100,pix=false,blitOk=false,camDS=4.4;
 function resize(){resPct=Math.max(20,Math.round(CFG.res*(CFG.dyn?dyn:1)));const r=Math.min(devicePixelRatio||1,2)*resPct/100,w=Math.max(1,Math.round(cv.clientWidth*r)),h=Math.max(1,Math.round(cv.clientHeight*r));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const px=resPct<65;if(px!==pix){pix=px;cv.style.imageRendering=px?'pixelated':'auto';}}
 // Personnage (vue à la 3e personne)
@@ -1105,7 +1507,10 @@ function drawActors(ex,ey,ez,light,fog,fr,dt){
     const sh=0.67,ly=0.75+sh*Math.cos(lean),lz=sh*Math.sin(lean),hz=0.7*Math.sin(lean),hy=0.75+0.7*Math.cos(lean);
     if(W.st===1){const dxa=W.ax-P.x,dza=W.az-P.z,hd=Math.hypot(dxa,dza);aR=Math.PI/2+Math.atan2(W.ay-(P.y+ly),hd);aL=0.4;lL=0.85;lR=0.25;lean=-0.18;}
     else if(W.zf>0)aR=Math.PI/2;
+    if(W.gl){lL=0.06;lR=-0.06;aL=aR=-0.12;lean=0;}
     mI(BM);mT(BM,P.x-ex,P.y-ey-(sneak?0.12:0),P.z-ez);mRY(BM,P.yaw);
+    // planeur : corps allongé dans le sens de la vitesse, tête en avant
+    if(W.gl){const th=Math.atan2(-P.vy,Math.max(0.1,Math.hypot(P.vx,P.vz)));mT(BM,0,0.9,0);mRX(BM,-Math.PI/2-clamp(th,-0.6,1.2));mT(BM,0,-0.9,0);}
     if(!CFG.spider){
       // joueur classique façon Minecraft : t-shirt cyan, pantalon bleu, cheveux bruns
       for(const [sx,a] of [[-0.125,lL],[0.125,lR]]){part(sx,0.75,0,a,0,-0.3,0,0.25,0.6,0.25,STV.pants);part(sx,0.75,0,a,0,-0.67,0,0.255,0.15,0.255,STV.shoe);}
@@ -1134,6 +1539,8 @@ function drawActors(ex,ey,ez,light,fog,fr,dt){
       for(const sx of [-0.11,0.11]){part(0,hy,hz,hp,sx,0.29,-0.252,0.17,0.12,0.01,COL.dark);part(0,hy,hz,hp,sx*1.04,0.29,-0.259,0.12,0.075,0.01,COL.white);}
       part(0,hy,hz,hp,0,0.25,-0.251,0.018,0.5,0.008,COL.red2);part(0,hy,hz,hp,0,0.13,-0.251,0.5,0.018,0.008,COL.red2);
       part(0,hy,hz,hp,0,0.4,-0.251,0.5,0.018,0.008,COL.red2);part(0,hy,hz,hp,0,0.5,0,0.018,0.006,0.5,COL.red2);
+      // ailes de toile entre les bras et le corps
+      if(W.gl)for(const sx of [-0.62,0.62]){part(sx,1.05,0.02,0,0,0,0,0.5,0.72,0.025,COL.web);part(sx*1.38,1.05,0.02,0,0,0,0,0.04,0.72,0.03,COL.red2);}
   }
     }
   const h=handPos();
@@ -1151,7 +1558,12 @@ function render(dt){
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),sp=Math.sin(P.pitch),cp=Math.cos(P.pitch);
   let r=[cy,0,-sy],f=[-sy*cp,sp,-cy*cp];const u=[sy*sp,cp,cy*sp];
   let ex=px,ey=py,ez=pz,camD=0;
-  if(VIEW){const s=VIEW===1?-1:1;ray(px,py,pz,f[0]*s,f[1]*s,f[2]*s,4.5,RT);camD=Math.max(0.3,(RT.ok?RT.t:4.5)-0.3);ex=px+f[0]*s*camD;ey=py+f[1]*s*camD;ez=pz+f[2]*s*camD;}
+  if(VIEW===1&&CFG.spider){
+    // caméra Spider-Man (comme Tisseur) : au-dessus de l'épaule droite, elle recule quand on va vite
+    const sv=Math.hypot(P.vx,P.vy,P.vz),want=4.4+clamp((sv-12)/40,0,1)*3.2+(W.gl?0.8:0)+(W.st?0.4:0);camDS+=(want-camDS)*Math.min(1,dt*3);
+    const qx=px+r[0]*0.55,qy=py+0.32,qz=pz+r[2]*0.55;ray(qx,qy,qz,-f[0],-f[1],-f[2],camDS,RT);camD=Math.max(0.3,(RT.ok?RT.t:camDS)-0.3);
+    ex=qx-f[0]*camD;ey=qy-f[1]*camD;ez=qz-f[2]*camD;}
+  else if(VIEW){const s=VIEW===1?-1:1;ray(px,py,pz,f[0]*s,f[1]*s,f[2]*s,4.5,RT);camD=Math.max(0.3,(RT.ok?RT.t:4.5)-0.3);ex=px+f[0]*s*camD;ey=py+f[1]*s*camD;ez=pz+f[2]*s*camD;}
   if(VIEW===2){AIM.ox=px;AIM.oy=py;AIM.oz=pz;AIM.dx=f[0];AIM.dy=f[1];AIM.dz=f[2];AIM.extra=0;f=[-f[0],-f[1],-f[2]];r=[-r[0],0,-r[2]];}
   else{AIM.ox=ex;AIM.oy=ey;AIM.oz=ez;AIM.dx=f[0];AIM.dy=f[1];AIM.dz=f[2];AIM.extra=camD;}
   let fov=CFG.fov*Math.PI/180;if(asp<1)fov=Math.min(2*Math.atan(Math.tan(fov/2)/asp),1.95);
@@ -1200,6 +1612,27 @@ function render(dt){
   if(tqOn){gl.endQuery(TQ.TIME_ELAPSED_EXT);tqOn=false;}
 }
 
+// ---------- Carte et vitesse (options) ----------
+const MAPC=new Float32Array(256*3);
+for(let id=1;id<SH.NB;id++){const l=BT[id*3];let r=0,g=0,b=0,n=0;for(let i=0;i<256;i++){const k=(l*256+i)*4;if(tex[k+3]<128)continue;r+=tex[k];g+=tex[k+1];b+=tex[k+2];n++;}
+  if(n){MAPC[id*3]=r/n;MAPC[id*3+1]=g/n;MAPC[id*3+2]=b/n;}}
+const mctx=$('map').getContext('2d'),MS=180,mimg=mctx.createImageData(MS,MS);let mapT=0;
+function drawMap(){
+  const sc=CFG.spider?2:1,cx0=Math.floor(P.x),cz0=Math.floor(P.z),d=mimg.data;let lc=null,lk=-1,lt=null;
+  for(let py=0;py<MS;py++)for(let px=0;px<MS;px++){const wx=cx0+(px-90)*sc,wz=cz0+(py-90)*sc,k=K(wx>>4,wz>>4),o=(py*MS+px)*4;
+    if(k!==lk){lk=k;lc=chunks.get(k);lt=lc&&lc.data?topOf(lc):null;}
+    if(!lt){d[o]=d[o+1]=d[o+2]=12;d[o+3]=255;continue;}
+    const i=((wx&15)|((wz&15)<<4))*2,id=lt[i],h=lt[i+1];
+    const f=CFG.spider?0.5+0.6*Math.min(1,Math.max(0,(h-15)/150)):0.72+0.3*Math.max(-1,Math.min(1,(h-SEA)/40));
+    d[o]=MAPC[id*3]*f;d[o+1]=MAPC[id*3+1]*f;d[o+2]=MAPC[id*3+2]*f;d[o+3]=255;}
+  mctx.putImageData(mimg,0,0);
+  mctx.save();mctx.translate(90,90);mctx.rotate(-P.yaw);mctx.beginPath();mctx.moveTo(0,-8);mctx.lineTo(6,6);mctx.lineTo(0,3);mctx.lineTo(-6,6);mctx.closePath();
+  mctx.fillStyle=CFG.spider?'#ff3b3b':'#fff';mctx.strokeStyle='#000';mctx.lineWidth=2;mctx.stroke();mctx.fill();mctx.restore();
+  mctx.fillStyle='rgba(255,255,255,.85)';mctx.font='bold 12px Inter,sans-serif';mctx.textAlign='center';mctx.fillText('N',90,13);}
+function hudTick(dt){
+  if(state!=='play')return;
+  if(CFG.map){mapT-=dt;if(mapT<=0){mapT=0.15;drawMap();}}
+  if(CFG.speed){const v=Math.round(Math.hypot(P.vx,P.vy,P.vz)*3.6);$('spd').innerHTML=v+' <small>km/h</small>';}}
 function progress(){const pcx=Math.floor(P.x/16),pcz=Math.floor(P.z/16);let n=0,t=0;for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){t++;const c=chunks.get(K(pcx+dx,pcz+dz));if(c&&c.meshedVer>=0)n++;}return n/t;}
 function frame(now){
   requestAnimationFrame(frame);
@@ -1223,6 +1656,7 @@ function frame(now){
   if(state==='play'){raycast();survTick(dt);const brk=mouseL||tBreak||padBreak,plc=mouseR||tPlace||padPlace;
     if(save.mode==='s'){mineTick(dt,brk);if(plc){rep-=dt;if(rep<=0){rep=0.25;act('place');}}}
     else{$('mine').hidden=true;if(brk||plc){rep-=dt;if(rep<=0){rep=0.22;act(brk?'break':'place');}}}}
+  hudTick(dt);
   if(nameT>0){nameT-=dt;if(nameT<=0)$('bname').style.opacity=0;}
   if(saveT>0){saveT-=dt;if(saveT<=0){save.t=dayT;persist();}}
   $('bDown').hidden=!P.fly;$('bFly').classList.toggle('on',P.fly);
